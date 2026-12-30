@@ -1,4 +1,80 @@
 {
+"fox": {
+"start": [
+[
+"Good evening. Shuffle up and deal.",
+"晚上好。洗牌，发牌。"
+],
+[
+"Welcome. I deal. You suffer.",
+"欢迎。我负责发牌，你们负责受苦。"
+],
+[
+"Seats, please. The cards are getting lonely.",
+"请入座。牌都等得寂寞了。"
+]
+],
+"thanks": [
+[
+"Much obliged.",
+"多谢。"
+],
+[
+"Thank you. The cubs will eat tonight.",
+"谢谢。今晚小狐狸们有饭吃了。"
+],
+[
+"Very generous. It changes nothing.",
+"真大方。不过牌不会因此变好。"
+],
+[
+"Thank you. I saw nothing.",
+"谢谢。我什么都没看见。"
+],
+[
+"How kind. I shall remember your face.",
+"真客气，我会记住你这张脸的。"
+]
+],
+"allin": [
+[
+"All in. Nobody breathe.",
+"全下。都别喘气。"
+],
+[
+"All in. My favourite words.",
+"全下。我最爱听的两个字。"
+],
+[
+"We have an all in, ladies and gentlemen.",
+"女士们先生们，有人全下了。"
+]
+],
+"up": [
+[
+"Blinds are up. Courage, please.",
+"盲注上涨。请拿出点勇气。"
+],
+[
+"The blinds go up. So does my heart rate.",
+"盲注涨了，我的心跳也涨了。"
+]
+],
+"bye": [
+[
+"The house thanks you for your donation.",
+"本店感谢您的捐款。"
+],
+[
+"Mind the step.",
+"小心台阶。"
+],
+[
+"One fewer to deal to.",
+"又少发一家。"
+]
+]
+},
 "croc": {
 "bluff": [
 [

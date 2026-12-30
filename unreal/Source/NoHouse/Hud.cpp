@@ -23,7 +23,7 @@ void FHud::Tick(double Dt)
 		P.Shown = FMath::Lerp(P.Shown, double(P.Amount), 1 - FMath::Exp(-Dt * 9));
 		if (FMath::Abs(P.Shown - P.Amount) < 1) P.Shown = P.Amount;
 	}
-	if (bPaused || !bShow) bWheel = false;
+	if (bPaused || !bShow) bWheel = bPeek = false;
 }
 
 void FHud::Say(int32 Seat, const FString& Text, const FLinearColor& Colour, double Hold)
@@ -40,6 +40,13 @@ void FHud::Quote(int32 Seat, const FString& Text, double Hold)
 	P.Quote = Text;
 	P.QuoteFrom = Time;
 	P.QuoteUntil = Time + Hold;
+}
+
+void FHud::HouseSays(const FString& Text, double Hold)
+{
+	House = Text;
+	HouseFrom = Time;
+	HouseUntil = Time + Hold;
 }
 
 void FHud::ShowBanner(const FString& Text, const FString& InSmall, double Hold)
@@ -127,12 +134,22 @@ bool FHud::Key(const FKey& K, bool bDown, bool bRepeat)
 		}
 		return true;
 	}
+	if (K == EKeys::RightMouseButton || K == EKeys::Q)
+	{
+		bPeek = bDown;
+		return true;
+	}
 	if (!bDown || bRepeat) return false;
 	static const FKey Digits[] = {EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five, EKeys::Six, EKeys::Seven, EKeys::Eight};
 	for (int32 I = 0; I < 8; ++I)
 	{
 		if (K != Digits[I]) continue;
 		if (Talk) Talk(I + 1);
+		return true;
+	}
+	if (K == EKeys::G)
+	{
+		if (Tip) Tip();
 		return true;
 	}
 	if (!bAsking) return false;
@@ -254,13 +271,27 @@ int32 SHudView::OnPaint(const FPaintArgs&, const FGeometry& G, const FSlateRect&
 	const FVector2f View = Full / S;
 	FPen P{Out, G, Layer, S};
 	const double Now = H.Time;
+	// What I hold is named only while I look at it.
+	const bool bHand = H.bPeek && H.bCanPeek && !H.Hand.IsEmpty();
 	const auto At = [&](const FSpot& Q) { return FVector2f(Q.At.X * View.X, Q.At.Y * View.Y); };
 	const auto Gone = [Now](double Until, double Long) { return float(FMath::Clamp(1 - (Now - Until) / Long, 0.0, 1.0)); };
 
 	// Chips on the table
-	if (H.Pot > 0 && H.PotAt.bSeen) P.Text(T(TEXT("pot")) + TEXT("  ") + Str(H.Pot), At(H.PotAt) - FVector2f(0, 16), 28, Look::Cream, 8);
+	if (H.Pot > 0 && H.PotAt.bSeen) P.Text(T(TEXT("pot")) + TEXT("  ") + Str(H.Pot), At(H.PotAt) - FVector2f(0, 42), 28, Look::Cream, 8);
 	for (const FHud::FPlate& Q : H.Plates) if (Q.Bet > 0 && Q.BetAt.bSeen) P.Middle(Str(Q.Bet), At(Q.BetAt) - FVector2f(0, 14), 24, Look::Cream, 8);
 	if (H.bOfferShown && H.OfferAt.bSeen) P.Middle(Str(H.To), At(H.OfferAt) - FVector2f(0, 16), 28, Look::Brass, 8);
+
+	const auto Bubble = [&](const FString& Text, double From, double Until, TFunctionRef<FVector2f(const FVector2f&)> Place) {
+		const TArray<FString> Lines = Wrap(P, Text, 21, 270);
+		float Most = 0;
+		for (const FString& L : Lines) Most = FMath::Max(Most, P.Size(L, 21).X);
+		const FVector2f Size(Most + 28, Lines.Num() * 25 + 14), Where = Place(Size);
+		P.Alpha = FMath::Min(float(FMath::Clamp((Now - From) / 0.1, 0.0, 1.0)), Gone(Until, 0.4));
+		P.Box(Where, Size, Look::C(0.93f, 0.88f, 0.76f, 0.94f));
+		for (int32 K = 0; K < Lines.Num(); ++K) P.Middle(Lines[K], Where + FVector2f(Size.X / 2, 6 + K * 25), 21, Look::C(0.10f, 0.06f, 0.04f));
+		P.Alpha = 1;
+	};
+	if (Now < H.HouseUntil + 0.4 && H.HouseAt.bSeen) Bubble(H.House, H.HouseFrom, H.HouseUntil, [&](const FVector2f& Size) { return At(H.HouseAt) - FVector2f(Size.X / 2, Size.Y); });
 
 	// Plates
 	for (int32 I = 0; I < H.Plates.Num(); ++I)
@@ -269,7 +300,12 @@ int32 SHudView::OnPaint(const FPaintArgs&, const FGeometry& G, const FSlateRect&
 		const bool bPlate = Q.Plate.bSeen && !Q.bGone;
 		const FString Money = Str(FMath::RoundToInt64(Q.Shown));
 		const float Wide = FMath::Max(P.Size(Q.Name, 19).X, P.Size(Money, 28).X) + 28;
-		const FVector2f Big(Wide, 62), Mid = At(Q.Plate), Corner = Mid - Big / 2;
+		const FVector2f Big(Wide, 62);
+		FVector2f Mid = At(Q.Plate);
+		// Whoever sits at the edge of the picture is still named in full.
+		const float Side = Wide / 2 + 10;
+		Mid.X = Mid.X < Side ? Side + FMath::Min(0.0f, Mid.X) : Mid.X > View.X - Side ? View.X - Side + FMath::Max(0.0f, Mid.X - View.X) : Mid.X;
+		const FVector2f Corner = Mid - Big / 2;
 		if (bPlate)
 		{
 			P.Alpha = Q.bOut ? 0.45f : 1;
@@ -288,30 +324,31 @@ int32 SHudView::OnPaint(const FPaintArgs&, const FGeometry& G, const FSlateRect&
 		if (Q.Plate.bSeen && Now < Q.SayUntil + 0.5)
 		{
 			P.Alpha = Gone(Q.SayUntil, 0.5);
-			P.Middle(Q.Say, FVector2f(Mid.X, Corner.Y - 42), 30, Q.SayColour, 10);
+			// Mine goes above the box that tells what I hold.
+			const float Half = P.Size(Q.Say, 30).X / 2 + 16;
+			P.Middle(Q.Say, FVector2f(I ? Mid.X : FMath::Max(Mid.X, Half), I || !bHand ? Corner.Y - 42 : View.Y - 256), 30, Q.SayColour, 10);
 			P.Alpha = 1;
 		}
 		if (bPlate && Now < Q.QuoteUntil + 0.4)
 		{
-			const TArray<FString> Lines = Wrap(P, Q.Quote, 21, 270);
-			float Most = 0;
-			for (const FString& L : Lines) Most = FMath::Max(Most, P.Size(L, 21).X);
-			const FVector2f Bubble(Most + 28, Lines.Num() * 25 + 14);
-			const FVector2f Where = I ? FVector2f(Mid.X - Bubble.X / 2, Corner.Y + Big.Y + 14) : FVector2f(28, View.Y - Bubble.Y - 234);
-			P.Alpha = FMath::Min(float(FMath::Clamp((Now - Q.QuoteFrom) / 0.1, 0.0, 1.0)), Gone(Q.QuoteUntil, 0.4));
-			P.Box(Where, Bubble, Look::C(0.93f, 0.88f, 0.76f, 0.94f));
-			for (int32 K = 0; K < Lines.Num(); ++K) P.Middle(Lines[K], Where + FVector2f(Bubble.X / 2, 6 + K * 25), 21, Look::C(0.10f, 0.06f, 0.04f));
-			P.Alpha = 1;
+			Bubble(Q.Quote, Q.QuoteFrom, Q.QuoteUntil, [&](const FVector2f& Size) { return I ? FVector2f(Mid.X - Size.X / 2, Corner.Y + Big.Y + 14) : FVector2f(28, View.Y - Size.Y - 264); });
 		}
 	}
 
 	// Corners
 	TArray<FString> Info;
 	H.Info.ParseIntoArrayLines(Info);
+	// Snow and lamps are as light as the letters, so they get something dark to stand on.
+	float Broad = 0;
+	for (const FString& L : Info) Broad = FMath::Max(Broad, P.Size(L, 22).X);
+	if (Broad > 0) P.Box(FVector2f(16, 14), FVector2f(Broad + 24, Info.Num() * 27 + 14), Look::C(0.03f, 0.02f, 0.017f, 0.5f));
 	for (int32 I = 0; I < Info.Num(); ++I) P.Text(Info[I], FVector2f(28, 20 + I * 27), 22, Look::Fade(Look::Cream, 0.8f), 6);
-	P.Alpha = 0.6f;
-	const TPair<FString, FString> Hints[] = {{TEXT("Esc"), T(TEXT("menu"))}, {TEXT("T"), T(TEXT("talk"))}};
-	for (int32 I = 0; I < 2; ++I)
+	const TPair<FString, FString> Hints[] = {{TEXT("Esc"), T(TEXT("menu"))}, {TEXT("T"), T(TEXT("talk"))}, {T(TEXT("rmb")), T(TEXT("peek"))}, {TEXT("G"), T(TEXT("tip"))}};
+	Broad = 0;
+	for (const TPair<FString, FString>& L : Hints) Broad = FMath::Max(Broad, P.Key(L.Key, L.Value, FVector2f(0, 0), 18, Look::Cream, false));
+	P.Box(FVector2f(View.X - 40 - Broad, 14), FVector2f(Broad + 24, 140), Look::C(0.03f, 0.02f, 0.017f, 0.5f));
+	P.Alpha = 0.75f;
+	for (int32 I = 0; I < 4; ++I)
 	{
 		const float Wide = P.Key(Hints[I].Key, Hints[I].Value, FVector2f(0, 0), 18, Look::Cream, false);
 		P.Key(Hints[I].Key, Hints[I].Value, FVector2f(View.X - 28 - Wide, 22 + I * 34), 18);
@@ -320,7 +357,7 @@ int32 SHudView::OnPaint(const FPaintArgs&, const FGeometry& G, const FSlateRect&
 	if (!H.Late.IsEmpty()) P.Middle(H.Late, FVector2f(View.X / 2, 24), 24, Look::C(1, 0.62f, 0.35f), 8);
 
 	// What you are holding
-	if (!H.Hand.IsEmpty())
+	if (bHand)
 	{
 		const float Wide = FMath::Max(P.Size(H.Hand, 32).X, P.Size(T(TEXT("your_hand")), 19).X) + 32;
 		const FVector2f Where(28, View.Y - 138 - 76);

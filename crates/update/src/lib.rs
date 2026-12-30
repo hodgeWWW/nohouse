@@ -2,19 +2,26 @@
 //!
 //! 1. [`Update::start`] asks for the newest release. If it is newer than this
 //!    program, it downloads the zip, checks it against the SHA-256 that GitHub
-//!    lists, and unpacks it into the temporary folder.
+//!    lists, unpacks it into the temporary folder, and lays every file as
+//!    `NAME.new` beside the one it will replace.
 //! 2. [`Update::install`] starts the unpacked copy with `--install` and the
 //!    path of this program, and the game closes.
 //! 3. That copy calls [`finish_install`] first thing. It waits until the old
 //!    program is gone, puts its own files in its place and starts it.
 //!
 //! A program cannot replace itself on Windows; this way nothing has to.
+//!
+//! What was put in place is written down in `release.txt`. So a release whose
+//! files still call themselves by an older number is not fetched for ever, and
+//! if the files could not be put in place the game is told so instead of
+//! trying again by itself.
 
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering::Relaxed};
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 use std::{fs, io, thread};
@@ -23,6 +30,7 @@ use std::{fs, io, thread};
 pub const ASSET: &str = if cfg!(windows) { "windows.zip" } else { "linux.zip" };
 const MOST: u64 = 2 << 30;
 const PREFIX: &str = "nohouse-update-";
+const NOT_PLACED: &str = "--update-not-placed";
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(tag = "ev", rename_all = "snake_case")]
@@ -31,6 +39,8 @@ pub enum News {
     Current,
     Found { version: String },
     Loading { done: u64, total: u64 },
+    /// Everything is here and is being laid beside the old files.
+    Placing,
     /// Unpacked and ready for [`Update::install`].
     Ready { version: String },
     Failed { why: String },
@@ -38,7 +48,7 @@ pub enum News {
 
 pub struct Update {
     news: mpsc::Receiver<News>,
-    ready: mpsc::Receiver<PathBuf>,
+    ready: mpsc::Receiver<(PathBuf, String)>,
     /// How many folders up the game begins.
     deep: usize,
 }
@@ -61,8 +71,8 @@ struct Release {
 fn agent() -> ureq::Agent {
     ureq::Agent::config_builder()
         .user_agent("NoHouse")
-        .timeout_connect(Some(Duration::from_secs(10)))
-        .timeout_recv_response(Some(Duration::from_secs(20)))
+        .timeout_connect(Some(Duration::from_secs(5)))
+        .timeout_recv_response(Some(Duration::from_secs(8)))
         .build()
         .into()
 }
@@ -142,34 +152,46 @@ impl Update {
     /// as "NoHouse.exe" or "NoHouse/Binaries/Win64/NoHouse.exe"; whatever is
     /// around that folder in the zip does not matter. `api` is normally
     /// "https://api.github.com".
-    pub fn start(api: &str, repo: &str, mine: &str, program: &str) -> Self {
+    /// `home` is the file that will be replaced, or nothing to only fetch.
+    pub fn start(api: &str, repo: &str, mine: &str, program: &str, home: Option<PathBuf>) -> Self {
         let (tx, news) = mpsc::channel();
         let (done, ready) = mpsc::channel();
         let deep = Path::new(program).components().count().max(1);
         let (api, repo, mine, program) = (api.to_string(), repo.to_string(), mine.to_string(), program.to_string());
         thread::spawn(move || {
             tidy();
+            let mine = version(&mine).max(home.as_deref().and_then(|h| installed(h, deep)));
             let say = |n| drop(tx.send(n));
             let web = agent();
             // No internet or no release yet is nothing to bother anybody with.
             let r = match newest(&web, &api, &repo) {
-                Ok(r) if version(&r.tag) > version(&mine) => r,
+                Ok(r) if version(&r.tag) > mine => r,
                 _ => return say(News::Current),
             };
             let v = r.tag.trim_start_matches(['v', 'V']).to_string();
             say(News::Found { version: v.clone() });
+            // The last try came back empty-handed. Whoever sits there decides whether to try again.
+            static TOLD: AtomicBool = AtomicBool::new(false);
+            if std::env::args_os().any(|a| a == NOT_PLACED) && !TOLD.swap(true, Relaxed) {
+                return say(News::Failed { why: "the files of the game could not be replaced".into() });
+            }
             let go = || -> Res<PathBuf> {
-                let dir = std::env::temp_dir().join(format!("{PREFIX}{}", std::process::id()));
+                static TRY: AtomicU32 = AtomicU32::new(0);
+                let dir = std::env::temp_dir().join(format!("{PREFIX}{}-{}", std::process::id(), TRY.fetch_add(1, Relaxed)));
                 fs::create_dir_all(&dir)?;
                 let zip = dir.join("new.zip");
                 download(&web, &r, &zip, &say)?;
                 let at = unpack(&zip, &dir, &program)?;
                 let _ = fs::remove_file(zip);
+                if let Some(h) = &home {
+                    say(News::Placing);
+                    lay(&at, h, deep, false)?;
+                }
                 Ok(at)
             };
             match go() {
                 Ok(p) => {
-                    let _ = done.send(p);
+                    let _ = done.send((p, v.clone()));
                     say(News::Ready { version: v });
                 }
                 Err(e) => say(News::Failed { why: e.to_string() }),
@@ -184,8 +206,8 @@ impl Update {
 
     /// Hands over to the new version. The game must close right after.
     pub fn install(&self) -> bool {
-        let (Ok(new), Ok(me)) = (self.ready.try_recv(), std::env::current_exe()) else { return false };
-        Command::new(&new).current_dir(new.parent().unwrap_or(Path::new("."))).arg("--install").arg(me).arg(self.deep.to_string()).spawn().is_ok()
+        let (Ok((new, v)), Ok(me)) = (self.ready.try_recv(), std::env::current_exe()) else { return false };
+        Command::new(&new).current_dir(new.parent().unwrap_or(Path::new("."))).arg("--install").arg(me).arg(self.deep.to_string()).arg(v).spawn().is_ok()
     }
 }
 
@@ -206,43 +228,43 @@ pub fn finish_install() -> bool {
     let Some(target) = args.next().map(PathBuf::from) else { return false };
     let deep = args.next().and_then(|n| n.to_str()?.parse().ok()).unwrap_or(1);
     if let Ok(me) = std::env::current_exe() {
-        if put(&me, &target, deep, Duration::from_secs(40)).is_ok() {
-            // Whatever happened, the player gets a game back.
+        let ok = put(&me, &target, deep, Duration::from_secs(40)).is_ok();
+        if let (true, Some(v)) = (ok, args.next()) {
+            let _ = note(&target, deep, &v.to_string_lossy());
         }
-        let _ = Command::new(&target).current_dir(target.parent().unwrap_or(Path::new("."))).spawn();
+        // Whatever happened, the player gets a game back.
+        let mut game = Command::new(&target);
+        if !ok {
+            game.arg(NOT_PLACED);
+        }
+        let _ = game.current_dir(target.parent().unwrap_or(Path::new("."))).spawn();
     }
     true
+}
+
+/// What tells this very file from another one of the same name.
+fn print(exe: &Path) -> Option<String> {
+    let m = fs::metadata(exe).ok()?;
+    let t = m.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok()?;
+    Some(format!("{} {}", m.len(), t.as_secs()))
+}
+
+fn note(exe: &Path, deep: usize, v: &str) -> Option<()> {
+    fs::write(exe.ancestors().nth(deep)?.join("release.txt"), format!("{v}\n{}\n", print(exe)?)).ok()
+}
+
+/// The release that the last update put in place, unless somebody has changed the files since.
+fn installed(exe: &Path, deep: usize) -> Option<[u32; 3]> {
+    let text = fs::read_to_string(exe.ancestors().nth(deep)?.join("release.txt")).ok()?;
+    let mut l = text.lines();
+    let v = version(l.next()?)?;
+    (l.next()? == print(exe)?).then_some(v)
 }
 
 /// Copies the game that `new` belongs to over the one of `target`. Both lie
 /// `deep` folders down in theirs.
 pub fn put(new: &Path, target: &Path, deep: usize, patience: Duration) -> io::Result<()> {
-    let (from, to) = (new.ancestors().nth(deep).ok_or(io::ErrorKind::NotFound)?, target.ancestors().nth(deep).ok_or(io::ErrorKind::NotFound)?);
-    let mut files = vec![];
-    let mut dirs = vec![from.to_path_buf()];
-    while let Some(d) = dirs.pop() {
-        for f in fs::read_dir(d)? {
-            let f = f?;
-            if f.file_type()?.is_dir() { dirs.push(f.path()) } else { files.push(f.path()) }
-        }
-    }
-    // Everything is copied before anything is replaced, so a full disk does no harm.
-    let mut moves = vec![];
-    for f in files {
-        let end = if f == new { target.to_path_buf() } else { to.join(f.strip_prefix(from).map_err(io::Error::other)?) };
-        let mut tmp = end.clone().into_os_string();
-        tmp.push(".new");
-        let tmp = PathBuf::from(tmp);
-        fs::create_dir_all(end.parent().unwrap_or(to))?;
-        if let Err(e) = fs::copy(&f, &tmp) {
-            for (t, _) in &moves {
-                let _ = fs::remove_file(t);
-            }
-            let _ = fs::remove_file(&tmp);
-            return Err(e);
-        }
-        moves.push((tmp, end));
-    }
+    let mut moves = lay(new, target, deep, true)?;
     // The program itself goes first: it can only be replaced once the old one has closed.
     moves.sort_by_key(|m| m.1 != target);
     let until = Instant::now() + patience;
@@ -260,4 +282,37 @@ pub fn put(new: &Path, target: &Path, deep: usize, patience: Duration) -> io::Re
         }
     }
     Ok(())
+}
+
+/// Copies every file beside the one it will replace, so that a full disk does
+/// no harm, and returns what is to be renamed to what. With `again`, those
+/// that are already there are left alone.
+fn lay(new: &Path, target: &Path, deep: usize, again: bool) -> io::Result<Vec<(PathBuf, PathBuf)>> {
+    let (from, to) = (new.ancestors().nth(deep).ok_or(io::ErrorKind::NotFound)?, target.ancestors().nth(deep).ok_or(io::ErrorKind::NotFound)?);
+    let mut files = vec![];
+    let mut dirs = vec![from.to_path_buf()];
+    while let Some(d) = dirs.pop() {
+        for f in fs::read_dir(d)? {
+            let f = f?;
+            if f.file_type()?.is_dir() { dirs.push(f.path()) } else { files.push(f.path()) }
+        }
+    }
+    let mut moves = vec![];
+    for f in files {
+        let end = if f == new { target.to_path_buf() } else { to.join(f.strip_prefix(from).map_err(io::Error::other)?) };
+        let mut tmp = end.clone().into_os_string();
+        tmp.push(".new");
+        let tmp = PathBuf::from(tmp);
+        fs::create_dir_all(end.parent().unwrap_or(to))?;
+        let there = again && matches!((fs::metadata(&f), fs::metadata(&tmp)), (Ok(a), Ok(b)) if a.len() == b.len());
+        if let Err(e) = if there { Ok(0) } else { fs::copy(&f, &tmp) } {
+            for (t, _) in &moves {
+                let _ = fs::remove_file(t);
+            }
+            let _ = fs::remove_file(&tmp);
+            return Err(e);
+        }
+        moves.push((tmp, end));
+    }
+    Ok(moves)
 }

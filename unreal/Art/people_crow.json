@@ -7,15 +7,15 @@
   "fur_long": {
    "shader": "fur",
    "params": {
-    "Len": 1.0,
-    "Cell": 0.003
+    "Cell": 0.001,
+    "Clump": 0.0065
    }
   },
   "fur_short": {
    "shader": "fur",
    "params": {
-    "Len": 0.35,
-    "Cell": 0.0014
+    "Cell": 0.0008,
+    "Clump": 0.0045
    }
   }
  },
@@ -29,20 +29,11 @@
   "crow_hand_fist": [
    "puppet"
   ],
-  "crow_hand_fist_fur": [
-   "fur_short"
-  ],
   "crow_hand_hold": [
    "puppet"
   ],
-  "crow_hand_hold_fur": [
-   "fur_short"
-  ],
   "crow_hand_rest": [
    "puppet"
-  ],
-  "crow_hand_rest_fur": [
-   "fur_short"
   ],
   "crow_head": [
    "puppet"

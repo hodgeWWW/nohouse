@@ -80,6 +80,35 @@ impl Net {
     }
 }
 
+/// Chips given to the dealer are gone for everybody alike, and never the last ones.
+#[test]
+fn tips_leave_the_match() {
+    let (mut given, mut taken) = (0, 0);
+    for seed in 0..8 {
+        let n = 2 + seed as usize % 5;
+        let mut net = Net::new(n, 100 + seed);
+        let mut hands = 0;
+        while net.start(&mut honest) {
+            hands += 1;
+            assert!(hands < 200);
+            while net.deliver(&mut honest) || net.random_act(&mut honest) {
+                let i = net.rng.gen_range(0..n);
+                given += net.nodes[i].tip().unwrap_or(0);
+            }
+            assert!(net.nodes.iter().all(|x| x.fault.is_none()));
+            let at = net.nodes.iter().position(|x| x.game.hand_no == hands).unwrap();
+            assert!(net.nodes.iter().filter(|x| x.game.hand_no == hands).all(|x| x.game.stacks == net.nodes[at].game.stacks));
+            let tips: u64 = net.events[at].iter().map(|e| if let Event::Tip { amount, stack, .. } = e { assert!(*stack >= 20); *amount } else { 0 }).sum();
+            assert_eq!(net.nodes[at].game.stacks.iter().sum::<u64>() + tips, 200 * n as u64);
+            for e in net.events[at].windows(2) {
+                assert!(!matches!((&e[0], &e[1]), (Event::Turn { .. }, Event::Turn { .. })), "asked twice");
+            }
+            taken = taken.max(tips);
+        }
+    }
+    assert!(given > 0 && taken > 0);
+}
+
 fn honest(_: usize, _: usize, m: Msg) -> Msg {
     m
 }
@@ -114,7 +143,7 @@ fn honest_matches_agree_everywhere() {
 fn cheaters_are_named() {
     type Trick = fn(&Msg) -> Option<Msg>;
     let tricks: [(&str, Trick); 9] = [
-        ("key", |m| if let Msg::Key(k) = m { let mut k = k.clone(); k[40] ^= 1; Some(Msg::Key(k)) } else { None }),
+        ("key", |m| if let Msg::Key(k, tip) = m { let mut k = k.clone(); k[40] ^= 1; Some(Msg::Key(k, *tip)) } else { None }),
         ("shuffle", |m| if let Msg::Shuffle(k) = m { let mut k = k.clone(); k.swap(64 * 3, 64 * 9); for i in 0..64 { k.swap(64 * 3 + i, 64 * 9 + i) } Some(Msg::Shuffle(k)) } else { None }),
         ("hole", |m| if let Msg::Hole(n) = m { let mut n = n.clone(); n[1][77] ^= 1; Some(Msg::Hole(n)) } else { None }),
         ("false accusation", |m| if let Msg::Ready = m { Some(Msg::Complain(1, vec![9; 128])) } else { None }),

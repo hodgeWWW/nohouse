@@ -222,3 +222,30 @@ for _ in range(14):
 save('slam', x, .95)
 t = T(.22)
 save('kiss', filt(noise(.22), 'bandpass', [1400, 5200]) * np.exp(-((t - .13) / .012) ** 2) + .5 * np.sin(2 * np.pi * (900 + 5200 * t) * t) * np.exp(-((t - .10) / .035) ** 2), .5)
+
+# --- the dealer ---------------------------------------------------------------
+x = np.zeros(int(1.5 * SR))                            # a riffle: two halves run into each other, faster and faster, then the bridge
+at = .04
+for k in range(52):
+    g = .35 + .65 * np.sin((k + 2) / 54 * np.pi)
+    put(x, filt(noise(.016), 'bandpass', [2200 + 25 * k, 9500]) * np.exp(-T(.016) * 230), at, g)
+    put(x, filt(noise(.02), 'lowpass', 900) * np.exp(-T(.02) * 200), at, g * .5)
+    at += .0205 - .0085 * np.sin(k / 52 * np.pi) + rng.random() * .003
+put(x, filt(noise(.26), 'bandpass', [1500, 7000]) * np.sin(np.pi * T(.26) / .26) ** 2 * (1 + .6 * np.sign(np.sin(2 * np.pi * 95 * T(.26)))), at + .05, .5)
+put(x, knock(240), at + .30, .5)
+save('riffle', x, .6)
+x = np.zeros(int(1.1 * SR))                            # the rake: a wooden edge over cloth, chips in front of it
+t = T(.8)
+put(x, filt(noise(.8), 'bandpass', [260, 1900]) * np.sin(np.pi * t / .8) ** .8, 0, .55)
+for a in np.sort(rng.random(34)) * .72: put(x, clay(rng.uniform(.84, 1.05), rng.uniform(.15, .55)), a)
+put(x, knock(130), .74, .25)
+save('rake', x, .7)
+t = T(.42)                                             # three cards pushed apart
+x = filt(noise(.42), 'bandpass', [1600, 8000]) * np.sin(np.pi * t / .42) ** 1.4
+for a in (.10, .20): put(x, filt(noise(.02), 'bandpass', [2000, 8000]) * np.exp(-T(.02) * 180), a, 1.8)
+save('spread', x, .42)
+x = np.zeros(int(.6 * SR))                             # a chip falls into a brass box
+put(x, clay(.8, 1), 0), put(x, clay(1.1, .6), .06), put(x, clay(.95, .35), .10)
+t = T(.5)
+put(x, sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t * d) for f, a, d in [(860, .5, 14), (2310, .35, 18), (3920, .2, 24)]), .004, .8)
+save('tipbox', x, .6)

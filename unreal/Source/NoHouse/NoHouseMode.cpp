@@ -24,7 +24,28 @@ ANoHousePawn::ANoHousePawn()
 	P.AutoExposureApplyPhysicalCameraExposure = false;
 	P.bOverride_AutoExposureBias = true;
 	P.bOverride_MotionBlurAmount = true;
-	P.MotionBlurAmount = 0.0f;
+	// Enough for a card in flight, not for a turned head.
+	P.MotionBlurAmount = 0.22f;
+	P.bOverride_MotionBlurMax = true;
+	P.MotionBlurMax = 1.6f;
+	P.bOverride_DepthOfFieldSensorWidth = true;
+	P.DepthOfFieldSensorWidth = 36.0f;
+	P.bOverride_DepthOfFieldFocalDistance = true;
+	P.bOverride_DepthOfFieldFstop = true;
+	P.bOverride_VignetteIntensity = true;
+	P.bOverride_SceneFringeIntensity = true;
+	P.SceneFringeIntensity = 0.10f;
+	P.bOverride_FilmGrainIntensity = true;
+	P.FilmGrainIntensity = 0.10f;
+	// The eye sees into the corners and into the lamp at the same time; a camera has to be helped.
+	P.bOverride_LocalExposureHighlightContrastScale = true;
+	P.LocalExposureHighlightContrastScale = 0.82f;
+	P.bOverride_LocalExposureShadowContrastScale = true;
+	P.LocalExposureShadowContrastScale = 0.86f;
+	P.bOverride_LumenMaxTraceDistance = true;
+	P.LumenMaxTraceDistance = 20000.0f;
+	P.bOverride_LumenSceneLightingQuality = true;
+	P.LumenSceneLightingQuality = 1.5f;
 	P.bOverride_LumenSceneDetail = true;
 	P.LumenSceneDetail = 2.0f;
 	P.bOverride_LumenFinalGatherQuality = true;
@@ -40,6 +61,16 @@ ANoHousePawn::ANoHousePawn()
 	P.FilmSlope = 0.82f;
 	P.bOverride_ColorSaturation = true;
 	P.ColorSaturation = FVector4(0.90, 0.90, 0.90, 1.0);
+	Lens(200, 8, 0);
+}
+
+void ANoHousePawn::Lens(double Focus, double Stop, double Drama)
+{
+	FPostProcessSettings& P = Camera->PostProcessSettings;
+	P.DepthOfFieldFocalDistance = FMath::Max(10.0, Focus);
+	P.DepthOfFieldFstop = Stop;
+	P.VignetteIntensity = 0.42 + 0.50 * Drama;
+	P.ColorSaturation = FVector4(1, 1, 1, 0) * (0.90 - 0.16 * Drama) + FVector4(0, 0, 0, 1);
 }
 
 void ANoHousePawn::Show(const FVector& Eye, const FRotator& Look, double Fov, double Aspect, float Exposure)
@@ -65,6 +96,17 @@ public:
 	{
 		const TSharedPtr<FFront> F = Front.Pin();
 		return F && F->Key(E.GetKey(), false, false);
+	}
+	virtual bool HandleMouseButtonDownEvent(FSlateApplication&, const FPointerEvent& E) override
+	{
+		const TSharedPtr<FFront> F = Front.Pin();
+		return F && F->Key(E.GetEffectingButton(), true, false);
+	}
+	virtual bool HandleMouseButtonUpEvent(FSlateApplication&, const FPointerEvent& E) override
+	{
+		const TSharedPtr<FFront> F = Front.Pin();
+		if (F) F->Key(E.GetEffectingButton(), false, false);
+		return false;
 	}
 	virtual bool HandleMouseMoveEvent(FSlateApplication&, const FPointerEvent& E) override
 	{

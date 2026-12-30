@@ -22,6 +22,7 @@ CAST = {
     'bear': (7, .94, .86),
     'toad': (4, .98, .90),
     'cat': (8, .98, .92),
+    'fox': (5, .97, .96),
 }
 # How fast people say it, compared to their usual pace.
 MOOD = {'hurry': 1.08, 'laugh': 1.05, 'trust': .95, 'ouch': 1.04, 'allin': .97, 'fall': 1.0}
@@ -32,6 +33,25 @@ WHAT = ['bluff', 'nice', 'hurry', 'laugh', 'ouch', 'trust', 'cheers', 'self', 'a
 
 # English is spoken; the Chinese is a subtitle.
 LINES = {
+    # Deals the cards, and is the only one at the table who never wants to win.
+    'fox': {
+        'start': [("Good evening. Shuffle up and deal.", "晚上好。洗牌，发牌。"),
+                  ("Welcome. I deal. You suffer.", "欢迎。我负责发牌，你们负责受苦。"),
+                  ("Seats, please. The cards are getting lonely.", "请入座。牌都等得寂寞了。")],
+        'thanks': [("Much obliged.", "多谢。"),
+                   ("Thank you. The cubs will eat tonight.", "谢谢。今晚小狐狸们有饭吃了。"),
+                   ("Very generous. It changes nothing.", "真大方。不过牌不会因此变好。"),
+                   ("Thank you. I saw nothing.", "谢谢。我什么都没看见。"),
+                   ("How kind. I shall remember your face.", "真客气，我会记住你这张脸的。")],
+        'allin': [("All in. Nobody breathe.", "全下。都别喘气。"),
+                  ("All in. My favourite words.", "全下。我最爱听的两个字。"),
+                  ("We have an all in, ladies and gentlemen.", "女士们先生们，有人全下了。")],
+        'up': [("Blinds are up. Courage, please.", "盲注上涨。请拿出点勇气。"),
+               ("The blinds go up. So does my heart rate.", "盲注涨了，我的心跳也涨了。")],
+        'bye': [("The house thanks you for your donation.", "本店感谢您的捐款。"),
+                ("Mind the step.", "小心台阶。"),
+                ("One fewer to deal to.", "又少发一家。")],
+    },
     'croc': {
         'bluff': [("You call that a bluff? My grandmother bluffs better, and she's a handbag.", "你管这叫诈唬？我奶奶都比你会演，她现在是个手提包。"),
                   ("I smell a bluff. I got a very long nose.", "我闻到诈唬的味道了。我鼻子可长着呢。"),
@@ -321,7 +341,7 @@ def main():
     say, hear = speaker(models), listener(models)
     for name in names:
         voice, pace, pitch = CAST[name]
-        for what in WHAT:
+        for what in LINES[name]:
             for i, (en, _) in enumerate(LINES[name][what]):
                 # The performance: what is written for the eye, spelled for the ear.
                 text = re.sub(r'([a-z])\1{2,}', r'\1\1', en)

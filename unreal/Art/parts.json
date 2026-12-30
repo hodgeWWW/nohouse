@@ -104,7 +104,21 @@
    "rough": 0.04,
    "metal": null,
    "glow": null,
-   "glass": 0.93,
+   "glass": 0.86,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "d_rim": {
+   "tex": null,
+   "tint": [
+    0.62,
+    0.66,
+    0.68
+   ],
+   "rough": 0.03,
+   "metal": null,
+   "glow": null,
+   "glass": 0.35,
    "bump": 1.0,
    "scale": 1.0
   },
@@ -443,6 +457,48 @@
    "glass": 0.0,
    "bump": 1.0,
    "scale": 1.0
+  },
+  "tray_steel": {
+   "tex": null,
+   "tint": [
+    0.3,
+    0.31,
+    0.33
+   ],
+   "rough": 0.34,
+   "metal": 1,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "rake_brass": {
+   "tex": null,
+   "tint": [
+    0.66,
+    0.45,
+    0.17
+   ],
+   "rough": 0.22,
+   "metal": 1,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "rake_wood": {
+   "tex": "wood",
+   "tint": [
+    0.34,
+    0.15,
+    0.09
+   ],
+   "rough": 1.4,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 0.8333333333333334
   }
  },
  "lamps": [],
@@ -475,24 +531,31 @@
    "d_foam"
   ],
   "drink_cat_001": [
+   "d_rim",
    "d_clear",
    "d_milk"
   ],
   "drink_crow_001": [
    "d_clear",
+   "d_rim",
    "d_wine"
   ],
   "drink_toad_001": [
    "d_clear",
+   "d_rim",
    "d_lime",
-   "d_olive"
+   "d_olive",
+   "cig_tip"
   ],
   "drink_hare_001": [
    "d_clear",
+   "d_rim",
    "d_rose",
-   "d_cherry"
+   "d_cherry",
+   "cig_tip"
   ],
   "drink_croc_001": [
+   "d_rim",
    "d_clear",
    "d_whiskey"
   ],
@@ -519,6 +582,25 @@
   "deck_001": [
    "deck_edge",
    "card_back"
+  ],
+  "tray_001": [
+   "tray_steel",
+   "rake_brass"
+  ],
+  "tipbox_001": [
+   "d_clear",
+   "rake_brass"
+  ],
+  "rake_head_001": [
+   "rake_wood",
+   "rake_brass"
+  ],
+  "rake_rod_001": [
+   "rake_brass"
+  ],
+  "rake_grip_001": [
+   "rake_wood",
+   "rake_brass"
   ],
   "puff_001": [
    "puff"

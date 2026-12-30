@@ -17,6 +17,7 @@ struct FSeating
 	bool bOnline = false;
 	bool bDemo = false;        // the player's seat plays itself; used for testing
 	bool bShort = false;
+	int32 Shift = 0;           // the chair in the room that is mine
 	int32 Me = 0;              // my seat number in the core; on screen I am always 0
 	int64 Room = 0;            // what the core calls the room, or 0 to start a practice game
 	int32 RaiseEvery = 8;
@@ -27,9 +28,11 @@ struct FSeating
 struct FEye
 {
 	FVector At = FVector(0, 1.55, 1.11);
-	double Yaw = 0, Pitch = 0;
+	double Yaw = 0, Pitch = 0, Roll = 0;
+	double Focus = 1.6;        // metres to what is seen sharp
+	double Stop = 8;           // the lens, as photographers count it
 	double Fov = 59;           // from top to bottom, in degrees
-	FAxes Axes() const { return FAxes::Turn(FMath::RadiansToDegrees(Pitch), FMath::RadiansToDegrees(Yaw), 0); }
+	FAxes Axes() const { return FAxes::Turn(FMath::RadiansToDegrees(Pitch), FMath::RadiansToDegrees(Yaw), FMath::RadiansToDegrees(Roll)); }
 	/** Where a place in the room is on screen. */
 	FSpot See(const FVector& P, double Aspect) const;
 };
@@ -60,6 +63,8 @@ public:
 	TFunction<void(int32 Place)> Finished;
 	TFunction<void(const FString& Winner)> Champion;
 	TFunction<void(const FString& Why, const FString& Detail)> Trouble;
+	/** The owner of the room is gone, and somebody else can start the next match. */
+	TFunction<void(int32 Seat)> Heir;
 	/** The room starts another match. */
 	TFunction<void(const FNews& Begin, const TArray<FNews>& Rest)> Again;
 
@@ -75,6 +80,8 @@ private:
 	FCo Play(FNews E);
 	void Shout(int32 I, int32 Id);
 	void Speak(int32 I, const FString& What, int32 Which);
+	void HouseSpeak(const FString& What, int32 Of, double Chance = 1);
+	void Toss(int32 I);
 	FCo Banter(int32 From, double Chance, TArray<int32> What);
 	FCo Boast(int32 I);
 	void Activate(int32 I);
@@ -93,12 +100,18 @@ private:
 	FCo OnMatchEnd(int32 Winner);
 	void Broke(const FString& Why, const FString& Detail = FString());
 
+	FStage& Stage;
 	FVoices& Sound;
+	double Drama = 0, DramaTo = 0, Jolt = 0, Lag = 0;
 	TArray<FNews> Queue;
 	int64 Id = 0;
-	int64 Bb = 10, Pot = 0, Level = 0, Mine = 0;
+	void Show(int32 I);
+	int64 Bb = 10, Sb = 5, Pot = 0, Level = 0, Mine = 0;
 	TArray<int64> Stacks;
+	TArray<int64> Owed;        // thrown to the dealer, but not yet taken from the match
 	TArray<bool> Out;
+	bool bSettling = false;    // tips from before this hand are still to be counted
+	double HouseSaid = -99, Asked = -9;
 	TArray<int32> Order, Leaving;
 	FVector2D Facing = FVector2D::ZeroVector, FacingTo = FVector2D::ZeroVector, Told = FVector2D(9, 9);
 	double Time = 0, Due = -1, AskedAt = 0, ToldAt = 0;

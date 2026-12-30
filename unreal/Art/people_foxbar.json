@@ -1,0 +1,78 @@
+{
+ "materials": {
+  "puppet": {
+   "shader": "puppet",
+   "params": {}
+  },
+  "fur_long": {
+   "shader": "fur",
+   "params": {
+    "Cell": 0.001,
+    "Clump": 0.0065
+   }
+  },
+  "fur_short": {
+   "shader": "fur",
+   "params": {
+    "Cell": 0.0008,
+    "Clump": 0.0045
+   }
+  }
+ },
+ "objects": {
+  "foxbar_body": [
+   "puppet"
+  ],
+  "foxbar_fore": [
+   "puppet"
+  ],
+  "foxbar_hand_fist": [
+   "puppet"
+  ],
+  "foxbar_hand_fist_fur": [
+   "fur_short"
+  ],
+  "foxbar_hand_hold": [
+   "puppet"
+  ],
+  "foxbar_hand_hold_fur": [
+   "fur_short"
+  ],
+  "foxbar_hand_rest": [
+   "puppet"
+  ],
+  "foxbar_hand_rest_fur": [
+   "fur_short"
+  ],
+  "foxbar_head": [
+   "puppet"
+  ],
+  "foxbar_head_fur": [
+   "fur_long"
+  ],
+  "foxbar_jaw": [
+   "puppet"
+  ],
+  "foxbar_jaw_fur": [
+   "fur_long"
+  ],
+  "foxbar_upper": [
+   "puppet"
+  ]
+ },
+ "colours": true,
+ "nanite": [
+  "foxbar_body",
+  "foxbar_fore",
+  "foxbar_hand_fist",
+  "foxbar_hand_hold",
+  "foxbar_hand_rest",
+  "foxbar_head",
+  "foxbar_jaw",
+  "foxbar_upper"
+ ],
+ "lamps": [],
+ "views": [],
+ "exposure": 0,
+ "scatter": []
+}

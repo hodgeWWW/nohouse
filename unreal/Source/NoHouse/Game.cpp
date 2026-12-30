@@ -21,19 +21,22 @@ FSpot FEye::See(const FVector& P, double Aspect) const
 	return {FVector2D(0.5 + 0.5 * V.X * K / Aspect, 0.5 - 0.5 * V.Y * K), true};
 }
 
-FGame::FGame(FStage& Stage, FVoices& InSound, const FSeating& InWho) : Who(InWho), Hud(InSound), Sound(InSound), Id(InWho.Room)
+FGame::FGame(FStage& InStage, FVoices& InSound, const FSeating& InWho) : Who(InWho), Hud(InSound), Stage(InStage), Sound(InSound), Id(InWho.Room)
 {
-	Table = MakeUnique<FTable>(Stage, Sound, Who.Kinds, true);
+	Table = MakeUnique<FTable>(Stage, Sound, Who.Kinds, true, Who.Shift);
 	for (int32 I = 0; I < N(); ++I)
 	{
 		if (Who.bOnline && I && !Who.Bots.Contains(I)) Table->Looks.Add(I, FVector2D(0, -0.35));
 		FHud::FPlate P;
 		P.Name = I ? (Who.Names.IsValidIndex(I) ? Who.Names[I] : T(Who.Kinds[I])) : T(TEXT("you"));
+		// So that nobody takes the regulars for real people.
+		if (I && (!Who.bOnline || Who.Bots.Contains(I))) P.Name += TEXT(" \u00B7 ") + T(TEXT("bot"));
 		P.Amount = 1000;
 		Hud.Plates.Add(P);
 		Table->Stacks[I].Set(1000);
 	}
 	Stacks.Init(1000, N());
+	Owed.Init(0, N());
 	Out.Init(false, N());
 	Hud.Kind = Who.Kinds[0];
 	Hud.Chose = [this](const FString& Kind, int64 To) {
@@ -49,6 +52,13 @@ FGame::FGame(FStage& Stage, FVoices& InSound, const FSeating& InWho) : Who(InWho
 		Shout(0, Line);
 		Banter(0, 0.35, {4, 5, 6, 7});
 	};
+	Hud.Tip = [this] {
+		if (!Table->Live[0] || Time - Asked < 0.4) return;
+		Asked = Time;
+		Tell(TEXT("tip"));
+		if (bInHand && !Out[0]) Hud.Say(0, T(TEXT("tip_wait")), Look::Dim, 2.2);
+		else if (Owed[0] + Sb > FMath::Min(Stacks[0] - 4 * Bb, 3 * Bb)) Hud.Say(0, T(TEXT("tip_poor")), Look::Dim, 2.2);
+	};
 	if (!Id)
 	{
 		Id = FNews(NoHouseCore::Ask(TEXT("practice"), {{TEXT("seats"), NoHouseCore::N(N())}, {TEXT("stack"), NoHouseCore::N(1000)}, {TEXT("bb"), NoHouseCore::N(10)}, {TEXT("raise_every"), NoHouseCore::N(Who.RaiseEvery)}, {TEXT("short"), NoHouseCore::B(Who.bShort)}, {TEXT("scene"), NoHouseCore::N(Who.Scene)}, {TEXT("demo"), NoHouseCore::B(Who.bDemo)}})).Int(TEXT("id"));
@@ -58,6 +68,7 @@ FGame::FGame(FStage& Stage, FVoices& InSound, const FSeating& InWho) : Who(InWho
 
 FGame::~FGame()
 {
+	Stage.Drama = 0;
 	if (!Who.bOnline) Tell(TEXT("close"));
 }
 
@@ -97,7 +108,13 @@ void FGame::Feed(const TArray<FNews>& News)
 			for (const int64 I : E.Ints(TEXT("seats"))) Names.Add(Hud.Plates[Seat(I)].Name);
 			Hud.Late = Names.IsEmpty() ? FString() : Words::Fill(TEXT("waiting"), {FString::Join(Names, TEXT(", ")), Str(E.Int(TEXT("secs")))});
 		}
-		else if (E.Ev == TEXT("emote")) Shout(Seat(E), int32(E.Int(TEXT("id"))));
+		else if (E.Ev == TEXT("host")) { if (Heir) Heir(int32(E.Int(TEXT("seat")))); }
+		else if (E.Ev == TEXT("emote"))
+		{
+			if (E.Int(TEXT("id")) == 200) Toss(Seat(E));
+			else Shout(Seat(E), int32(E.Int(TEXT("id"))));
+		}
+		else if (E.Ev == TEXT("toss") && E.Int(TEXT("seat")) == Who.Me) Toss(0);
 		else if (E.Ev == TEXT("look")) Table->Looks.Add(Seat(E), FVector2D(E.Num(TEXT("yaw")), E.Num(TEXT("pitch"))));
 		else if (E.Ev != TEXT("lobby") && E.Ev != TEXT("invite") && E.Ev != TEXT("listing")) Queue.Add(E);
 	}
@@ -143,6 +160,7 @@ FCo FGame::Play(FNews E)
 	{
 		co_await Table->PickUp(E.Words(TEXT("cards")));
 		ReadHand();
+		if (HandsPlayed < 2) Hud.Say(0, T(TEXT("peek_hint")), Look::Brass, 3.5);
 	}
 	else if (Ev == TEXT("turn")) co_await OnTurn(E);
 	else if (Ev == TEXT("board"))
@@ -161,6 +179,7 @@ FCo FGame::Play(FNews E)
 	else if (Ev == TEXT("reveal"))
 	{
 		bShowing = true;
+		if (Table->Board.Num() < 5) DramaTo = 1;
 		co_await BetsIn();
 		co_await Table->Reveal(Seat(E), E.Words(TEXT("cards")));
 		co_await FTable::Wait(0.25);
@@ -199,6 +218,15 @@ FCo FGame::Play(FNews E)
 		Sound.Play(TEXT("heart"), 2);
 		co_await FTable::Wait(2);
 	}
+	else if (Ev == TEXT("toss")) Toss(Seat(E));
+	else if (Ev == TEXT("tip"))
+	{
+		// Now it is counted, for everybody at once.
+		const int32 I = Seat(E);
+		Stacks[I] = E.Int(TEXT("stack"));
+		Owed[I] = FMath::Max<int64>(0, Owed[I] - E.Int(TEXT("amount")));
+		Show(I);
+	}
 	else if (Ev == TEXT("removed")) Broke(TEXT("removed"));
 	else if (Ev == TEXT("broken")) Broke(TEXT("broken"), T(E.Str(TEXT("why"))));
 	else if (Ev == TEXT("failed")) Broke(E.Str(TEXT("why")), E.Str(TEXT("detail")));
@@ -229,6 +257,34 @@ void FGame::Speak(int32 I, const FString& What, int32 Which)
 	const double Long = Sound.Say(FString::Printf(TEXT("%s_%s%d"), *Who.Kinds[I], *What, Which), I ? &From : nullptr);
 	Table->People[I]->Speaking = Long;
 	Hud.Quote(I, Line[Words::bChinese ? 1 : 0], Long + 1);
+}
+
+void FGame::HouseSpeak(const FString& What, int32 Of, double Chance)
+{
+	if (Time - HouseSaid < 6 || FMath::FRand() > Chance) return;
+	HouseSaid = Time;
+	const int32 Which = FMath::RandHelper(Of);
+	const FVector From = Table->House->Head->Global().O;
+	const double Long = Sound.Say(FString::Printf(TEXT("fox_%s%d"), *What, Which), &From);
+	Table->House->Speaking = Long;
+	Hud.HouseSays(FVoices::Line(TEXT("fox"), What, Which)[Words::bChinese ? 1 : 0], Long + 1);
+}
+
+void FGame::Show(int32 I)
+{
+	Hud.Plates[I].Amount = FMath::Max<int64>(0, Stacks[I] - Owed[I]);
+	Table->Stacks[I].Set(Hud.Plates[I].Amount);
+}
+
+void FGame::Toss(int32 I)
+{
+	// Everybody sees it fly at once. The rules take it from the match when the next hand starts.
+	if (!Table->Live[I]) return;
+	Owed[I] += Sb;
+	Show(I);
+	Table->Tip(I, Sb);
+	Hud.Say(I, T(TEXT("tips")) + TEXT(" ") + Str(Sb), Look::Brass, 1.6);
+	if (HandsPlayed < 1 || FMath::FRand() < 0.7) Script.After(2.2, [this] { HouseSpeak(TEXT("thanks"), 5); });
 }
 
 FCo FGame::Banter(int32 From, double Chance, TArray<int32> What)
@@ -269,8 +325,7 @@ void FGame::Money(const TArray<int64>& All)
 	for (int32 I = 0; I < N(); ++I)
 	{
 		Hud.Plates[I].Bet = 0;
-		Hud.Plates[I].Amount = All[I];
-		Table->Stacks[I].Set(All[I]);
+		Show(I);
 	}
 }
 
@@ -280,8 +335,13 @@ FCo FGame::OnHandStart(FNews E)
 	if (!Shuffles) Table->Clear();
 	Shuffles = 0;
 	bInHand = true;
+	const int64 Was = Bb;
 	Bb = E.Int(TEXT("bb"));
+	Sb = FMath::Max<int64>(1, E.Int(TEXT("sb")));
 	Level = Pot = 0;
+	bSettling = true;
+	if (HandsPlayed == 0) HouseSpeak(TEXT("start"), 3);
+	else if (Bb > Was) HouseSpeak(TEXT("up"), 2);
 	Money(Stacked(E));
 	for (int32 I = 0; I < N(); ++I) Out[I] = Stacks[I] == 0;
 	Activate(-1);
@@ -330,7 +390,10 @@ FCo FGame::OnBet(FNews E)
 		if (bAllIn)
 		{
 			Sound.Play(TEXT("heart"), -2);
+			DramaTo = FMath::Max(DramaTo, 0.45);
+			Jolt = FMath::Max(Jolt, 0.5);
 			if (!bBlind && FMath::FRand() < 0.6 && !(Said.Contains(I) && Time - Said[I] < 4)) Speak(I, TEXT("allin"), Paid % 2);
+			else HouseSpeak(TEXT("allin"), 3);
 			Banter(I, 0.4, {1, 5, 6});
 		}
 		else if (Kind == TEXT("raise")) Banter(I, 0.12, {1, 1, 3, 5});
@@ -356,7 +419,14 @@ FCo FGame::OnTurn(FNews E)
 {
 	const int32 I = Seat(E);
 	const double Call = E.Num(TEXT("to_call"));
+	if (bSettling)
+	{
+		// Whatever was thrown before this hand is counted by now, or was not taken after all.
+		bSettling = false;
+		for (int32 K = 0; K < N(); ++K) if (Owed[K]) { Owed[K] = 0; Show(K); }
+	}
 	Activate(I);
+	Table->Ask(I);
 	if (Who.bOnline)
 	{
 		// Everybody has the same time. The others see it burn down.
@@ -370,8 +440,8 @@ FCo FGame::OnTurn(FNews E)
 		AskedAt = Time;
 		Mine = Level - E.Int(TEXT("to_call"));
 		Hud.Ask(E, Level, Pot, Bb);
-		// The game goes on without me if I take too long.
-		co_await FScript::Until([this] { return bAnswered || !Queue.IsEmpty() || bOver; });
+		// The game goes on without me if I take too long, but not because somebody else gets up.
+		co_await FScript::Until([this] { return bAnswered || bOver || Queue.ContainsByPredicate([](const FNews& Q) { return Q.Ev != TEXT("left"); }); });
 		Hud.bAsking = false;
 		if (!bAnswered) Table->TakeBack(Stacks[0]);
 		co_return;
@@ -408,6 +478,7 @@ FCo FGame::OnPot(FNews E)
 		Total += P.Amount;
 	}
 	Pot -= E.Int(TEXT("amount"));
+	DramaTo = 0;
 	if (Winners.IsEmpty()) co_return;
 	TSet<FString> Best;
 	for (const TSharedPtr<FJsonValue>& H : E.List(TEXT("best"))) for (const TSharedPtr<FJsonValue>& C : H->AsArray()) Best.Add(C->AsString());
@@ -427,17 +498,20 @@ FCo FGame::OnPot(FNews E)
 		}
 	}
 	if (bRank) co_await FTable::Wait(0.9);
+	for (TPair<int32, int64>& P : New) P.Value -= Owed[P.Key];
 	co_await Table->Win(Winners, Pot, New);
-	for (const TPair<int32, int64>& P : New) Hud.Plates[P.Key].Amount = P.Value;
+	for (const TPair<int32, int64>& P : New) Hud.Plates[P.Key].Amount = Stacks[P.Key] - Owed[P.Key];
 	co_await FTable::Wait(bRank ? 1.1 : 0.3);
 }
 
 FCo FGame::OnHandEnd()
 {
 	bShowing = false;
+	DramaTo = 0;
 	Activate(-1);
 	bInHand = false;
 	++HandsPlayed;
+	co_await Table->Gather();
 	bNext = true;
 	const TArray<int32> Now = MoveTemp(Leaving);
 	Leaving.Reset();
@@ -484,6 +558,8 @@ FCo FGame::OnBust(FNews E)
 		Hud.bShow = false;
 	}
 	Hud.Plates[I].bGone = true;
+	if (I) HouseSpeak(TEXT("bye"), 3, 0.6);
+	Script.After(0.9 * FTable::Tempo, [this] { Jolt = 1; });
 	co_await Table->Bust(I);
 	if (I == 0 && Finished) Finished(int32(E.Int(TEXT("place"))));
 }
@@ -497,9 +573,8 @@ FCo FGame::OnMatchEnd(int32 Winner)
 		Leaving.Reset();
 		for (const int32 I : Now) co_await DropOut(I);
 	}
-	Table->People[Winner]->Mood = 1;
-	if (bFalling && !bWatching) co_return;
-	co_await FTable::Wait(0.8);
+	Table->Triumph(Winner);
+	co_await FScript::Wait(bFalling ? 0.8 : 3.0);
 	if (Winner == 0) { if (Finished) Finished(1); }
 	else if (Champion) Champion(Hud.Plates[Winner].Name);
 }
@@ -533,24 +608,54 @@ void FGame::Tick(double Dt, double Aspect)
 	Hud.Total = TurnLong;
 	if (Who.bOnline && Hud.bAsking && Time - AskedAt > TurnLong) Hud.Choose(Hud.CanCheck() ? TEXT("call") : TEXT("fold"));
 
+	const FVector2D Before = Facing;
 	Facing = FMath::Lerp(Facing, FacingTo, 1 - FMath::Exp(-Dt * 32));
-	Eye.Fov = Fov;
-	Eye.Yaw = Facing.X;
+	Drama = FMath::FInterpTo(Drama, DramaTo, Dt, DramaTo > Drama ? 1.4 : 2.2);
+	Stage.Drama = Drama;
+	Jolt = FMath::Max(0.0, FMath::Max(Jolt - Dt * 1.9, Stage.Bump > 0.98 ? 0.8 : 0.0));
+	// A neck has some weight: the head tips a little into the turn.
+	Lag = FMath::FInterpTo(Lag, FMath::Clamp((Facing.X - Before.X) / FMath::Max(Dt, 1e-3), -4.0, 4.0), Dt, 7);
+	// When everything is in, one leans in.
+	Eye.Fov = Fov * (1 - 0.13 * FMath::SmoothStep(0.0, 1.0, Drama));
+	Table->bPeek = Hud.bPeek;
+	const FPlace Chair = Table->Seats[0].Root->At;
+	const double Ahead = FMath::Atan2(-Chair.B.Z.X, -Chair.B.Z.Z);
+	Eye.Yaw = Ahead + Facing.X;
+	Hud.bCanPeek = Table->CanPeek();
 	if (bWatching || (bFalling && Hud.bPaused))
 	{
-		Eye.At = FVector(FMath::Sin(Time * 0.05) * 0.5, 2.05, 1.45);
+		Eye.At = Chair * FVector(-FMath::Sin(Time * 0.05) * 0.5, 2.05, -0.36);
 		Eye.Pitch = FMath::DegreesToRadians(-38.0) + Facing.Y;
 	}
 	else
 	{
-		Eye.At = FVector(0, 1.55 + FMath::Sin(Time * 1.2) * 0.0025 - Table->Fall, 1.11);
-		Eye.Pitch = Down + Facing.Y;
+		// To see their cards a person bends down over them.
+		const double K = FMath::SmoothStep(0.0, 1.0, Table->Peek);
+		// The eyes sit in front of the neck, so whoever turns their head also looks round things.
+		const double A = Facing.X, B = Down + Facing.Y;
+		const FVector Turned = FVector(0, 1.483, -0.140) + FAxes::Turn(-FMath::RadiansToDegrees(B), FMath::RadiansToDegrees(A), 0) * FVector(0, 0.112, 0.100) + FVector(FMath::Sin(A) * 0.035, 0, 0);
+		const FVector Breath(FMath::Sin(Time * 0.53) * 0.0022, FMath::Sin(Time * 1.2) * 0.0026, FMath::Sin(Time * 0.41 + 1) * 0.0020);
+		Eye.At = Chair * FMath::Lerp(Turned + Breath + FVector(0, -0.015, 0.05) * Drama, FVector(0, 1.30, 0.14), K) - FVector(0, Table->Fall, 0);
+		Eye.Pitch = FMath::Lerp(Down + Facing.Y, FMath::DegreesToRadians(-56.0) + Facing.Y * 0.06, K);
+		Eye.Yaw = Ahead + Facing.X * (1 - K * 0.94);
+		Eye.Fov = FMath::Lerp(Eye.Fov, 25.0, K);
+	}
+	{
+		const double J = Jolt * Jolt, Q = 1 - 0.8 * Table->Peek;
+		Eye.Roll = (-Lag * 0.0042 + J * 0.010 * FMath::Sin(Time * 47)) * Q;
+		Eye.Pitch += (J * 0.011 * FMath::Sin(Time * 61 + 1) + 0.0011 * FMath::Sin(Time * 0.77)) * Q;
+		Eye.At.Y += J * 0.006 * FMath::Sin(Time * 53) * Q;
+		// Sharp is what lies where one looks: on the table, or whoever sits behind it.
+		const FVector Way = Eye.Axes() * FVector(0, 0, -1);
+		const double Felt = Way.Y < -0.05 ? (0.80 - Eye.At.Y) / Way.Y : 9;
+		Eye.Focus = FMath::Lerp(Eye.Focus, FMath::Clamp(Felt, 0.3, 2.3), 1 - FMath::Exp(-Dt * 6));
+		Eye.Stop = FMath::Lerp(FMath::Lerp(7.0, 4.0, Drama), 5.6, Table->Peek);
 	}
 	Table->Eye = Eye.At;
 	Table->Tick(Dt);
 
 	// The others see my head turn.
-	const FVector2D Now(Facing.X, Down + Facing.Y);
+	const FVector2D Now(Eye.Yaw - Ahead, Eye.Pitch);
 	if (Who.bOnline && !bDone && Table->Live[0] && Time - ToldAt > 0.1 && (Now - Told).Size() > 0.03)
 	{
 		Told = Now;
@@ -562,13 +667,14 @@ void FGame::Tick(double Dt, double Aspect)
 	for (int32 I = 0; I < N(); ++I)
 	{
 		FHud::FPlate& P = Hud.Plates[I];
-		P.BetAt = Eye.See(Table->Bets[I].Node->At.O + FVector(0, 0, 0.055), Aspect);
+		P.BetAt = Eye.See(Table->Bets[I].Node->At.O + Table->Mid.B * FVector(0, 0, 0.055), Aspect);
 		if (I == 0) P.Plate = {FVector2D(110.0 / (900 * Aspect), 1 - 84.0 / 900), !bWatching};
 		else P.Plate = Eye.See(Table->Spot(I, 0, 0.13, 0.93), Aspect);
 		if (!Table->Live[I]) P.Plate.bSeen = false;
 	}
+	Hud.HouseAt = Eye.See(Table->HouseHead(), Aspect);
 	Hud.Pot = Pot;
-	Hud.PotAt = Eye.See(FTable::PotAt + FVector(0.05, 0.02, 0), Aspect);
+	Hud.PotAt = Eye.See(Table->PotAt() + Table->Mid.B * FVector(0.05, 0.02, 0), Aspect);
 	Hud.bOfferShown = Table->Offer.Amount > 0;
 	Hud.OfferAt = Eye.See(Table->Offer.Node->At.O + FVector(0, 0.075, 0), Aspect);
 }

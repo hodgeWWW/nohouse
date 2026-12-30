@@ -3,7 +3,7 @@ class_name Lang
 
 static var zh := false
 const S := {
-	tagline = ["No server. No dealer. No mercy.", "没有服务器，没有荷官，没有怜悯。"],
+	tagline = ["No server. No secrets. No mercy.", "没有服务器，没有暗箱，没有怜悯。"],
 	practice = ["PLAY AGAINST BOTS", "人机对战"],
 	lobby = ["PUBLIC LOBBY", "公开大厅"],
 	lobby_sub = ["Rooms opened by anyone, anywhere. Once you join, players connect directly and can see each other's network address.", "任何人开的公开房间都在这里。进入房间后玩家之间直接连接，彼此能看到网络地址。"],

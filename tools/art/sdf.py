@@ -10,6 +10,10 @@ import fast_simplification
 import trimesh
 
 CLOTH, SKIN, FUR, HARD, METAL = 0.0, 0.25, 0.5, 0.75, 1.0
+# What it is woven like, or what kind of skin; puppet.hlsl knows the numbers.
+# Ten times the kind is added to the material.
+TWEED, HERRING, STRIPE, KNIT, SILK, LEATHER, VELVET, GABARDINE, RIPSTOP, CHECK, RIB = (10.0 * k for k in range(1, 12))
+SCALES, WARTY, NOSE, PAD = (10.0 * k + SKIN for k in range(1, 5))
 
 
 def rgb(h):
@@ -108,6 +112,7 @@ def shell(f, t):
 class Sculpt:
     def __init__(self):
         self.ops = []
+        self.hairs = []
 
     def add(self, f, col, k=0.0, rough=0.8, mat=CLOTH):
         self.ops.append(('add', f, rgb(col) if isinstance(col, str) else col, k, rough, mat))
@@ -122,6 +127,21 @@ class Sculpt:
         self.ops.append(('paint', mask, rgb(col), 0, rough, mat))
         return self
 
+    def mark(self):
+        """What is there now is the body that layers lie on."""
+        self.ops.append(('mark', None, None, 0, None, None))
+        return self
+
+    def layer(self, region, high, col, mat=CLOTH, rough=.85, edge=.0022, k=.0):
+        """Cloth lying HIGH above the body wherever region(p) < 0, with a rounded edge."""
+        self.ops.append(('layer', (region, high, edge), rgb(col) if isinstance(col, str) else col, k, rough, mat))
+        return self
+
+    def hair(self, pts, r0, r1, col, rough=.4, mat=HARD):
+        """Something too thin to sculpt: a tube through PTS."""
+        self.hairs.append((np.asarray(pts, np.float32), r0, r1, rgb(col), rough, mat))
+        return self
+
     def bump(self, f):
         """f(p) -> outward displacement."""
         self.ops.append(('bump', f, None, 0, None, None))
@@ -134,7 +154,11 @@ class Sculpt:
             C = np.zeros((n, 3), np.float32)
             R = np.zeros(n, np.float32)
             M = np.zeros(n, np.float32)
+        D0 = d
         for op, f, col, k, rough, mat in self.ops:
+            if op == 'mark':
+                D0 = d
+                continue
             if op == 'paint':
                 if colour:
                     w = np.clip(f(p), 0, 1)
@@ -147,7 +171,13 @@ class Sculpt:
             if op == 'bump':
                 d = d - f(p).astype(np.float32)
                 continue
-            e = f(p).astype(np.float32)
+            if op == 'layer':
+                region, high, edge = f
+                a, b = D0 - (high(p) if callable(high) else high), region(p)
+                h = np.clip(0.5 + 0.5 * (a - b) / edge, 0, 1)
+                e = (b + (a - b) * h + edge * h * (1 - h)).astype(np.float32)
+            else:
+                e = f(p).astype(np.float32)
             if op == 'cut':
                 if k > 0:
                     h = np.clip(0.5 - 0.5 * (d + e) / k, 0, 1)
@@ -173,22 +203,32 @@ class Sculpt:
                 M = np.where(h > 0.5, mat, M)
         return (d, C, R, M) if colour else d
 
-    def mesh(self, lo, hi, res=0.004, tris=None, ao=0.05, splits=3):
+    def mesh(self, lo, hi, res=0.004, tris=None, ao=0.05, splits=3, most=60000):
         lo, hi = np.asarray(lo, np.float32), np.asarray(hi, np.float32)
-        # Coarse pass, then fine samples only near the surface.
-        step = 6
-        n = np.ceil((hi - lo) / res / step).astype(int) * step + 1
-        ax = [lo[i] + np.arange(n[i]) * res for i in range(3)]
-        cg = np.stack(np.meshgrid(*[a[::step] for a in ax], indexing='ij'), -1).reshape(-1, 3).astype(np.float32)
-        cd = self(cg).reshape([(m - 1) // step + 1 for m in n])
-        from scipy.ndimage import zoom, minimum_filter
-        vol = zoom(cd, [n[i] / cd.shape[i] for i in range(3)], order=1, grid_mode=False).astype(np.float32)
-        near = zoom((minimum_filter(np.abs(cd), 3) < res * step * 1.6).astype(np.uint8),
-                    [n[i] / cd.shape[i] for i in range(3)], order=0).astype(bool)
-        idx = np.argwhere(near)
-        for s in range(0, len(idx), 400_000):
-            j = idx[s:s + 400_000]
-            vol[j[:, 0], j[:, 1], j[:, 2]] = self((lo + j * res).astype(np.float32))
+        # Coarse to fine: each pass only looks near the surface that the last one found.
+        from scipy.ndimage import zoom, minimum_filter, binary_dilation
+        n = (np.ceil((hi - lo) / res / 9).astype(int) * 9 + 1)
+        vol = None
+        for step in (9, 3, 1):
+            size = (n - 1) // step + 1
+            if vol is None:
+                ask = np.ones(size, bool)
+                vol = np.zeros(size, np.float32)
+            else:
+                near = binary_dilation(np.abs(vol) < res * step * 3 * (1.35 if step == 1 else 1.6), iterations=1)
+                ask = np.repeat(np.repeat(np.repeat(near, 3, 0), 3, 1), 3, 2)[1:-1, 1:-1, 1:-1]
+                a = [np.arange(m) / 3 for m in size]
+                i0 = [np.minimum(x.astype(int), k - 2) for x, k in zip(a, vol.shape)]
+                w = [(x - k).astype(np.float32) for x, k in zip(a, i0)]
+                for ax_ in range(3):
+                    sh = [1, 1, 1]
+                    sh[ax_] = -1
+                    lo_, hi_ = np.take(vol, i0[ax_], ax_), np.take(vol, i0[ax_] + 1, ax_)
+                    vol = lo_ + (hi_ - lo_) * w[ax_].reshape(sh)
+            idx = np.argwhere(ask)
+            for s in range(0, len(idx), 200_000):
+                j = idx[s:s + 200_000]
+                vol[j[:, 0], j[:, 1], j[:, 2]] = self((lo + j * (res * step)).astype(np.float32))
         v, f, _, _ = marching_cubes(vol, 0, spacing=(res,) * 3)
         v = (v + lo).astype(np.float32)
         f = f[:, ::-1].astype(np.int32)
@@ -205,7 +245,7 @@ class Sculpt:
             mixed = np.flatnonzero((np.abs(key - np.roll(key, 1, axis=1)).max(2) > .10).any(1))
             size = np.linalg.norm(v[f[mixed, 0]] - v[f[mixed, 1]], axis=1)
             mixed = mixed[size > res * .3]
-            if len(mixed) == 0 or len(mixed) > 60000:
+            if len(mixed) == 0 or len(mixed) > most:
                 break
             v, f = trimesh.remesh.subdivide(v, f, face_index=mixed)
             v = v.astype(np.float32)
@@ -222,11 +262,41 @@ class Sculpt:
         fn = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
         if (fn * nrm[f[:, 0]]).sum() < 0:
             f = f[:, ::-1]
+        # Every triangle is of one stuff only.
+        pick = M[f]
+        one = np.where((pick[:, 1] == pick[:, 2]), pick[:, 1], pick[:, 0])
+        key = np.stack([f.ravel(), np.repeat(np.round(one * 100), 3)], 1).astype(np.int64)
+        _, at, back = np.unique(key[:, 0] * 100000 + key[:, 1], return_index=True, return_inverse=True)
+        old = f.ravel()[at]
+        v, nrm, C, R, A, M = v[old], nrm[old], C[old], R[old], A[old], np.repeat(one, 3)[at]
+        f = back.reshape(-1, 3).astype(np.int32)
         col = np.concatenate([C, A[:, None]], 1).clip(0, 1)
-        vis = trimesh.visual.TextureVisuals(uv=np.stack([R, 1 - M], 1))
-        m = trimesh.Trimesh(v, f, vertex_normals=nrm, visual=vis, process=False)
-        m.vertex_attributes['color'] = (col * 255).round().astype(np.uint8)
-        return m
+        kind = np.floor(M / 10 + 1e-3)
+        for pts, r0, r1, c, rough, mat in self.hairs:
+            t = np.linspace(0, 1, 13)
+            at_ = np.linspace(0, 1, len(pts))
+            # A smooth way through the points
+            from scipy.interpolate import PchipInterpolator
+            line_ = PchipInterpolator(at_, pts)(t).astype(np.float32)
+            way = np.gradient(line_, axis=0)
+            way /= np.linalg.norm(way, axis=1, keepdims=True)
+            side = np.cross(way, (.31, .9, .3))
+            side /= np.linalg.norm(side, axis=1, keepdims=True)
+            up = np.cross(way, side)
+            a = np.arange(7) * 2 * np.pi / 7
+            out = (side[:, None] * np.cos(a)[None, :, None] + up[:, None] * np.sin(a)[None, :, None]).astype(np.float32)
+            vv = (line_[:, None] + out * (r0 + (r1 - r0) * t)[:, None, None]).reshape(-1, 3)
+            i, j = np.meshgrid(np.arange(12), np.arange(7), indexing='ij')
+            q = np.stack([i * 7 + j, i * 7 + (j + 1) % 7, (i + 1) * 7 + (j + 1) % 7, (i + 1) * 7 + j], -1).reshape(-1, 4)
+            ff = np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]]])
+            nn = out.reshape(-1, 3)
+            w = np.cross(vv[ff[:, 1]] - vv[ff[:, 0]], vv[ff[:, 2]] - vv[ff[:, 0]])
+            if (w * nn[ff[:, 0]]).sum() < 0: ff = ff[:, ::-1]
+            f = np.concatenate([f, ff + len(v)]).astype(np.int32)
+            v, nrm = np.concatenate([v, vv]), np.concatenate([nrm, nn])
+            col = np.concatenate([col, np.tile([*c, 1.0], (len(vv), 1))]).astype(np.float32)
+            R, M, kind = np.concatenate([R, np.full(len(vv), rough)]), np.concatenate([M, np.full(len(vv), mat)]), np.concatenate([kind, np.full(len(vv), np.floor(mat / 10 + 1e-3))])
+        return dict(v=v, f=f, n=nrm, c=col, uv=np.stack([kind + R.clip(0, .98), M - 10 * kind], 1))
 
     def normal(self, v, e=0.003):
         g = np.stack([self(v + d) - self(v - d) for d in np.eye(3, dtype=np.float32) * e], 1)
@@ -238,19 +308,42 @@ def smooth(e0, e1, x):
     return t * t * (3 - 2 * t)
 
 
-def write(parts, path):
-    """parts: {name: mesh}. Raw binary that the Godot importer script reads:
-    count, then per part: name, vertex count, index count, pos, normal, colour, uv, index."""
-    import struct
+def poly(pts, fold=True):
+    """Signed distance to a polygon seen from the front, in x and y. FOLD: the same on both sides."""
+    P = np.asarray(pts, np.float32)
+    def f(p):
+        q = np.stack([np.abs(p[:, 0]) if fold else p[:, 0], p[:, 1]], 1)
+        best, inside = np.full(len(q), 1e9, np.float32), np.ones(len(q), np.float32)
+        for i in range(len(P)):
+            a, b = P[i], P[i - 1]
+            e, w = b - a, q - a
+            t = np.clip((w @ e) / (e @ e), 0, 1)
+            best = np.minimum(best, ((w - t[:, None] * e) ** 2).sum(1))
+            c = np.stack([q[:, 1] >= a[1], q[:, 1] < b[1], e[0] * w[:, 1] > e[1] * w[:, 0]])
+            inside = np.where(c.all(0) | (~c).all(0), -inside, inside)
+        return inside * np.sqrt(best)
+    return f
+
+
+def line(pts, fold=True):
+    """Distance to a line drawn on the front."""
+    P = np.asarray(pts, np.float32)
+    def f(p):
+        q = np.stack([np.abs(p[:, 0]) if fold else p[:, 0], p[:, 1]], 1)
+        best = np.full(len(q), 1e9, np.float32)
+        for a, b in zip(P, P[1:]):
+            e, w = b - a, q - a
+            t = np.clip((w @ e) / (e @ e), 0, 1)
+            best = np.minimum(best, ((w - t[:, None] * e) ** 2).sum(1))
+        return np.sqrt(best)
+    return f
+
+
+def write(m, path):
+    """One part as people.py reads it: counts, places, normals, colours, uv, corners.
+    u is roughness plus the kind of stuff, v the stuff."""
+    v, i = np.asarray(m['v'], np.float32), np.asarray(m['f'], np.uint32)
     with open(path, 'wb') as o:
-        o.write(b'NHM1' + struct.pack('<I', len(parts)))
-        for name, m in parts.items():
-            b = name.encode()
-            o.write(struct.pack('<I', len(b)) + b)
-            v = np.asarray(m.vertices, np.float32)
-            i = np.asarray(m.faces, np.int32)[:, ::-1]  # Godot front faces are clockwise
-            uv = np.asarray(m.visual.uv, np.float32).copy()
-            uv[:, 1] = 1 - uv[:, 1]
-            o.write(struct.pack('<II', len(v), i.size))
-            o.write(v.tobytes() + np.asarray(m.vertex_normals, np.float32).tobytes())
-            o.write((m.vertex_attributes['color'].astype(np.float32) / 255).tobytes() + uv.tobytes() + i.tobytes())
+        o.write(np.array([len(v), i.size], np.uint32).tobytes())
+        for k in ('v', 'n', 'c', 'uv'): o.write(np.asarray(m[k], np.float32).tobytes())
+        o.write(i.tobytes())

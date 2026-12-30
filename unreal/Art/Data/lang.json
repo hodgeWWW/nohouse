@@ -1,7 +1,7 @@
 {
 "tagline": [
-"No server. No dealer. No mercy.",
-"没有服务器，没有荷官，没有怜悯。"
+"No server. No secrets. No mercy.",
+"没有服务器，没有暗箱，没有怜悯。"
 ],
 "practice": [
 "PLAY AGAINST BOTS",
@@ -376,8 +376,8 @@
 "鼠标灵敏度"
 ],
 "controls": [
-"Mouse  look around\nF  fold\nSpace  check / call\nWheel + R  raise\nHold T  talk   (or 1 to 8)",
-"鼠标  转动视角\nF  弃牌\n空格  过牌 / 跟注\n滚轮 + R  加注\n按住 T  说话（或数字 1 到 8）"
+"Mouse  look around\nF  fold\nSpace  check / call\nWheel + R  raise\nHold right mouse / Q  peek at your cards\nG  tip the dealer\nHold T  talk   (or 1 to 8)",
+"鼠标  转动视角\nF  弃牌\n空格  过牌 / 跟注\n滚轮 + R  加注\n按住鼠标右键 / Q  看自己的牌\nG  给荷官小费\n按住 T  说话（或数字 1 到 8）"
 ],
 "croc": [
 "Vito",
@@ -792,24 +792,44 @@
 "切换后画面可能会短暂卡顿。"
 ],
 "update_found": [
-"Downloading version %s",
-"正在下载新版本 %s"
+"Updating to version %s",
+"正在更新到 %s 版"
 ],
-"update_loading": [
-"Downloading version %s   %d%%",
-"正在下载新版本 %s   %d%%"
+"update_check": [
+"Looking for a new version...",
+"正在检查更新……"
+],
+"update_placing": [
+"Putting it in place...",
+"下载完成，正在安装……"
+],
+"update_restart": [
+"Done. Starting again...",
+"安装完成，马上重新启动……"
+],
+"update_needed": [
+"Version %s is needed to play.",
+"需要更新到 %s 版才能继续玩。"
+],
+"update_retry": [
+"TRY AGAIN",
+"重试"
+],
+"update_hand": [
+"DOWNLOAD BY HAND",
+"手动下载"
+],
+"update_stuck": [
+"the download stands still",
+"下载没有动静，请检查网络"
+],
+"update_start": [
+"the new version did not start",
+"新版本没有启动起来"
 ],
 "loading": [
 "Setting the table...",
 "正在布置场地……"
-],
-"update_ready": [
-"Version %s is ready.",
-"新版本 %s 已就绪。"
-],
-"update_now": [
-"UPDATE AND RESTART",
-"更新并重启"
 ],
 "update_failed": [
 "The update did not work: %s",
@@ -822,5 +842,33 @@
 "no_core": [
 "nohouse_core.dll is missing, so nothing can be dealt.",
 "缺少 nohouse_core.dll，无法发牌。"
+],
+"rmb": [
+"RMB",
+"右键"
+],
+"peek": [
+"hold to peek",
+"按住看牌"
+],
+"peek_hint": [
+"HOLD RIGHT MOUSE TO PEEK",
+"按住鼠标右键看牌"
+],
+"tip": [
+"tip the dealer",
+"给荷官小费"
+],
+"tips": [
+"TIPS",
+"小费"
+],
+"tip_wait": [
+"TIP AFTER YOU FOLD OR WHEN THE HAND IS OVER",
+"弃牌后或这手牌结束时才能给小费"
+],
+"tip_poor": [
+"KEEP THOSE. YOU WILL NEED THEM.",
+"筹码不多了，留着自己用吧"
 ]
 }

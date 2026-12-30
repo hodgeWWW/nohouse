@@ -115,7 +115,7 @@ fn answer(ask: &str) -> Value {
             None => json!({ "error": "not an invite" }),
         },
         "finder" => keep(Running::Finder(Lobby::open())),
-        "updater" => keep(Running::Updater(update::Update::start(&text(&v, "api"), &text(&v, "repo"), &text(&v, "version"), &text(&v, "program")))),
+        "updater" => keep(Running::Updater(update::Update::start(&text(&v, "api"), &text(&v, "repo"), &text(&v, "version"), &text(&v, "program"), std::env::current_exe().ok()))),
         // True if this copy was only started to replace an older one.
         "finish_install" => json!({ "done": update::finish_install() }),
         "close" => close(number(&v, "id") as u64, v["wait"].as_bool().unwrap_or(false)),
@@ -146,12 +146,14 @@ fn tell(r: &Running, op: &str, v: &Value) -> Option<Value> {
             "next_hand" => t.next_hand(),
             "act" => t.act(action(v)?),
             "bot_act" => t.bot_act(),
+            "tip" => t.tip(),
             _ => return None,
         },
         Running::Online(r) => r.send(match op {
             "next_hand" => Cmd::NextHand,
             "act" => Cmd::Act(action(v)?),
             "emote" => Cmd::Emote(number(v, "what") as u8),
+            "tip" => Cmd::Tip,
             // Radians left and up.
             "look" => Cmd::Look(v["yaw"].as_f64()? as f32, v["pitch"].as_f64()? as f32),
             "rules" => Cmd::Rules(rules(v)),

@@ -8,7 +8,7 @@ L, R, H = 1.0, 3.75, 3.05       # an oval room: half circles pulled apart by L e
 shell = mat('s_shell', tint=(.50, .50, .50), rough=.42)
 skin = mat('s_skin', 'panel', (.95, .95, .95), .9, scale=1.0)
 shell2 = mat('s_shell2', tint=(.30, .31, .33), rough=.45)
-dark = mat('s_dark', 'steel', (.10, .105, .12), 1.0, scale=1.5)
+dark = mat('s_dark', 'steel', (.10, .105, .12), 1.8, scale=1.5)
 steel = mat('s_steel', 'steel', (.55, .56, .58), .8, scale=1.5)
 black = mat('s_black', tint=(.012, .013, .016), rough=.30)
 rubber = mat('s_rubber', tint=(.025, .026, .030), rough=.75)

@@ -25,7 +25,8 @@
   ],
   "ears": {},
   "shoulder": 0.1998,
-  "arm": 1.08
+  "arm": 1.08,
+  "furry": []
  },
  "crow": {
   "eyes": {
@@ -49,7 +50,10 @@
   ],
   "ears": {},
   "shoulder": 0.1813,
-  "arm": 0.98
+  "arm": 0.98,
+  "furry": [
+   "head"
+  ]
  },
  "hare": {
   "eyes": {
@@ -81,7 +85,15 @@
    ]
   },
   "shoulder": 0.1628,
-  "arm": 0.88
+  "arm": 0.88,
+  "furry": [
+   "head",
+   "ear_l",
+   "ear_r",
+   "hand_rest",
+   "hand_hold",
+   "hand_fist"
+  ]
  },
  "bear": {
   "eyes": {
@@ -105,7 +117,14 @@
   ],
   "ears": {},
   "shoulder": 0.2405,
-  "arm": 1.32
+  "arm": 1.32,
+  "furry": [
+   "head",
+   "jaw",
+   "hand_rest",
+   "hand_hold",
+   "hand_fist"
+  ]
  },
  "toad": {
   "eyes": {
@@ -126,7 +145,8 @@
   "jaw": null,
   "ears": {},
   "shoulder": 0.2183,
-  "arm": 1.12
+  "arm": 1.12,
+  "furry": []
  },
  "cat": {
   "eyes": {
@@ -146,6 +166,136 @@
   "jaw": null,
   "ears": {},
   "shoulder": 0.1739,
-  "arm": 0.95
+  "arm": 0.95,
+  "furry": [
+   "head",
+   "hand_rest",
+   "hand_hold",
+   "hand_fist"
+  ]
+ },
+ "foxbar": {
+  "eyes": {
+   "pos": [
+    0.059,
+    0.19,
+    0.078
+   ],
+   "r": 0.03,
+   "iris": "#c98a1c",
+   "pupil": "slit",
+   "lid": "#a34c1c",
+   "droop": 0.24,
+   "tilt": 14
+  },
+  "smoke": null,
+  "jaw": [
+   0,
+   0.105,
+   0.035
+  ],
+  "ears": {},
+  "shoulder": 0.1739,
+  "arm": 0.92,
+  "furry": [
+   "head",
+   "jaw",
+   "hand_rest",
+   "hand_hold",
+   "hand_fist"
+  ]
+ },
+ "foxlake": {
+  "eyes": {
+   "pos": [
+    0.059,
+    0.19,
+    0.078
+   ],
+   "r": 0.03,
+   "iris": "#c98a1c",
+   "pupil": "slit",
+   "lid": "#a34c1c",
+   "droop": 0.24,
+   "tilt": 14
+  },
+  "smoke": null,
+  "jaw": [
+   0,
+   0.105,
+   0.035
+  ],
+  "ears": {},
+  "shoulder": 0.1739,
+  "arm": 0.92,
+  "furry": [
+   "head",
+   "jaw",
+   "hand_rest",
+   "hand_hold",
+   "hand_fist"
+  ]
+ },
+ "foxship": {
+  "eyes": {
+   "pos": [
+    0.059,
+    0.19,
+    0.078
+   ],
+   "r": 0.03,
+   "iris": "#c98a1c",
+   "pupil": "slit",
+   "lid": "#a34c1c",
+   "droop": 0.24,
+   "tilt": 14
+  },
+  "smoke": null,
+  "jaw": [
+   0,
+   0.105,
+   0.035
+  ],
+  "ears": {},
+  "shoulder": 0.1739,
+  "arm": 0.92,
+  "furry": [
+   "head",
+   "jaw",
+   "hand_rest",
+   "hand_hold",
+   "hand_fist"
+  ]
+ },
+ "foxsub": {
+  "eyes": {
+   "pos": [
+    0.059,
+    0.19,
+    0.078
+   ],
+   "r": 0.03,
+   "iris": "#c98a1c",
+   "pupil": "slit",
+   "lid": "#a34c1c",
+   "droop": 0.24,
+   "tilt": 14
+  },
+  "smoke": null,
+  "jaw": [
+   0,
+   0.105,
+   0.035
+  ],
+  "ears": {},
+  "shoulder": 0.1739,
+  "arm": 0.92,
+  "furry": [
+   "head",
+   "jaw",
+   "hand_rest",
+   "hand_hold",
+   "hand_fist"
+  ]
  }
 }

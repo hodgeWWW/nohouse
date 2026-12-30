@@ -125,7 +125,7 @@ void FFront::Start()
 	Foes = FMath::Clamp(int32(Prefs::Num(TEXT("foes"), 3)), 1, 5);
 	Every = int32(Prefs::Num(TEXT("every"), 8));
 	bShort = Prefs::Yes(TEXT("short"), false);
-	Sens = Prefs::Num(TEXT("sens"), 1);
+	Sens = Prefs::Num(TEXT("sens"), 0.4);
 	Scene = FMath::Clamp(int32(Prefs::Num(TEXT("scene"), 0)), 0, 3);
 	FTable::Tempo = 1.7 / FMath::Clamp(Prefs::Num(TEXT("speed"), 1), 0.5, 2.0);
 	Quality();
@@ -144,11 +144,8 @@ void FFront::Start()
 	if (GEngine && GEngine->GameViewport) GEngine->GameViewport->AddViewportWidgetContent(Root.ToSharedRef(), 5);
 
 	SetScene(Scene);
-#if !WITH_EDITOR
-	FString Version = TEXT("0.0.0");
-	GConfig->GetString(TEXT("/Script/EngineSettings.GeneralProjectSettings"), TEXT("ProjectVersion"), Version, GGameIni);
-	Updater = FNews(NoHouseCore::Ask(TEXT("updater"), {{TEXT("api"), S(TEXT("https://api.github.com"))}, {TEXT("repo"), S(TEXT("hodgeWWW/nohouse"))}, {TEXT("version"), S(Version)}, {TEXT("program"), S(TEXT("NoHouse/Binaries/Win64/") + FPaths::GetCleanFilename(FPlatformProcess::ExecutablePath()))}})).Int(TEXT("id"));
-#endif
+	LookForUpdate();
+	if (Updater) { Gate(); return; }
 	Title();
 }
 
@@ -168,6 +165,12 @@ void FFront::SetScene(int32 I)
 	if (Stage.Name == Name) return;
 	if (!Stage.Build(World.Get(), Name)) UE_LOG(LogNoHouse, Error, TEXT("No scene called %s"), *Name);
 	Sound.Scene(Name);
+	// The dealer behind the menu changes clothes with the place.
+	if (Idle)
+	{
+		Idle.Reset();
+		Extras();
+	}
 }
 
 void FFront::Dark(FAct Then, int32 Which)
@@ -189,7 +192,15 @@ void FFront::Tick(double Dt)
 	// The other scenes are loaded one by one while the menu is up, so that nobody has to wait for them later.
 	if (Time > 4)
 	{
-		for (const FString& S : FStage::Names())
+		static const TArray<FString> All = [] {
+			// The people first: whoever sits down next is one of them.
+			TArray<FString> A;
+			for (const FString& K : FPuppet::Kinds()) A.Add(TEXT("people_") + K);
+			for (const FString& S : FStage::Names()) A.Add(TEXT("people_fox") + S);
+			A.Append(FStage::Names());
+			return A;
+		}();
+		for (const FString& S : All)
 		{
 			if (S == Stage.Name) continue;
 			FStage::Fetch(S);
@@ -208,19 +219,7 @@ void FFront::Tick(double Dt)
 
 	if (Net && !Game) RoomNews();
 	if (Finder) LobbyNews();
-	if (Updater)
-	{
-		bool bNew = false;
-		for (const FNews& E : FNews::Poll(Updater))
-		{
-			UpdateState = E.Ev;
-			bNew = true;
-			if (!E.Str(TEXT("version")).IsEmpty()) NewVersion = E.Str(TEXT("version"));
-			if (E.Ev == TEXT("loading")) Percent = int32(E.Num(TEXT("done")) * 100 / FMath::Max(1.0, E.Num(TEXT("total"))));
-			if (E.Ev == TEXT("failed")) UpdateWhy = E.Str(TEXT("why"));
-		}
-		if (bNew && !Net && !Finder) Refresh();
-	}
+	UpdateNews();
 
 	APlayerController* Player = Pawn.IsValid() ? Cast<APlayerController>(Pawn->GetController()) : nullptr;
 	if (Player && Seated() != bSeatedWas)
@@ -254,6 +253,9 @@ void FFront::Tick(double Dt)
 		Eye.Yaw = FMath::Atan2(-To.X, -To.Z);
 		Eye.Pitch = FMath::Atan2(To.Y, FMath::Sqrt(To.X * To.X + To.Z * To.Z));
 		Eye.Fov = 46;
+		// On the dealer, with the wall behind a little soft.
+		Eye.Focus = 3.1;
+		Eye.Stop = 2.2;
 	}
 	if (Idle)
 	{
@@ -263,8 +265,7 @@ void FFront::Tick(double Dt)
 		{
 			Idle->Next = FMath::FRandRange(3.0, 7.0);
 			const int32 I = 1 + FMath::RandHelper(3);
-			Idle->Table->Active = I;
-			if (FMath::FRand() < 0.4) Idle->Table->Gesture(I, FHud::What()[FMath::RandHelper(8)]);
+			if (I != Idle->Table->Active && FMath::FRand() < 0.45) Idle->Table->Gesture(I, FHud::What()[FMath::RandHelper(8)]);
 		}
 		Idle->Table->Tick(Dt);
 	}
@@ -273,7 +274,13 @@ void FFront::Tick(double Dt)
 	if (Pawn.IsValid())
 	{
 		if (Fixed) Pawn->Show(Fixed->Eye, Fixed->Look, Fixed->Fov, Aspect, Stage.Exposure);
-		else Pawn->Show(ToUnreal(Eye.At), ToUnreal(Eye.Axes() * FVector(0, 0, -1)).Rotation(), Eye.Fov, Aspect, Stage.Exposure);
+		else
+		{
+			FRotator Look = ToUnreal(Eye.Axes() * FVector(0, 0, -1)).Rotation();
+			Look.Roll = -FMath::RadiansToDegrees(Eye.Roll);
+			Pawn->Show(ToUnreal(Eye.At), Look, Eye.Fov, Aspect, Stage.Exposure);
+			Pawn->Lens(Eye.Focus * 100, Eye.Stop, Game ? Stage.Drama : 0);
+		}
 		Stage.Tick(Dt, Pawn->GetActorLocation());
 	}
 	Sound.Tick(Dt);
@@ -317,7 +324,7 @@ TSharedRef<SVerticalBox> FFront::Page(float Right)
 		Finder = 0;
 	}
 	Parts_.Reset();
-	bHosting = bGuest = false;
+	bHosting = bGuest = bGate = false;
 	bPage = true;
 	const TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
 	Paper->SetContent(SNew(SOverlay)
@@ -495,28 +502,102 @@ void FFront::Extras()
 {
 	if (Idle) return;
 	Idle = MakeUnique<FIdle>();
-	Idle->Table = MakeUnique<FTable>(Stage, Sound, TArray<FString>{TEXT("cat"), TEXT("croc"), TEXT("hare"), TEXT("bear")}, false);
-	Idle->Table->People[0]->Root->bShow = false;
-	for (int32 I = 0; I < 4; ++I) Idle->Table->Stacks[I].Set(I ? 700 + 190 * I : 0);
-	Idle->Table->Pot.Set(385);
-	Idle->Table->Active = 1;
+	Idle->Table = MakeUnique<FTable>(Stage, Sound, TArray<FString>{TEXT("cat"), TEXT("croc"), TEXT("hare"), TEXT("bear"), TEXT("toad")}, false, 2);
+	// Nobody sits where the picture is taken from.
+	for (const int32 I : {0, 4}) Idle->Table->Vacate(I);
+	for (int32 I = 1; I < 4; ++I) Idle->Table->Stacks[I].Set(700 + 190 * I);
+	Idle->Table->Attract({1, 2, 3});
 }
 
-TSharedRef<SWidget> FFront::UpdateNote()
+void FFront::LookForUpdate()
 {
-	if (UpdateState == TEXT("ready"))
+#if !WITH_EDITOR
+	if (Updater) NoHouseCore::Ask(TEXT("close"), {{TEXT("id"), N(Updater)}});
+	FString Version = TEXT("0.0.0");
+	GConfig->GetString(TEXT("/Script/EngineSettings.GeneralProjectSettings"), TEXT("ProjectVersion"), Version, GGameIni);
+	Updater = FNews(NoHouseCore::Ask(TEXT("updater"), {{TEXT("api"), S(TEXT("https://api.github.com"))}, {TEXT("repo"), S(TEXT("hodgeWWW/nohouse"))}, {TEXT("version"), S(Version)}, {TEXT("program"), S(TEXT("NoHouse/Binaries/Win64/") + FPaths::GetCleanFilename(FPlatformProcess::ExecutablePath()))}})).Int(TEXT("id"));
+#endif
+	UpdateState.Reset();
+	bLeaving = false;
+	Percent = 0;
+	Moved = Time;
+}
+
+void FFront::UpdateNews()
+{
+	if (!Updater) return;
+	const FString Was = UpdateState;
+	for (const FNews& E : FNews::Poll(Updater))
 	{
-		return Row({Label(Words::Fill(TEXT("update_ready"), {NewVersion}), 24, Look::Brass), Button(T(TEXT("update_now")), [this] {
-			if (FNews(NoHouseCore::Ask(TEXT("install"), {{TEXT("id"), N(Updater)}})).Yes(TEXT("done"))) FPlatformMisc::RequestExit(false);
-		}, 24, 0, true)});
+		UpdateState = E.Ev;
+		Moved = Time;
+		if (!E.Str(TEXT("version")).IsEmpty()) NewVersion = E.Str(TEXT("version"));
+		if (E.Ev == TEXT("loading"))
+		{
+			Loaded = E.Num(TEXT("done")) / 1048576;
+			Percent = int32(E.Num(TEXT("done")) * 100 / FMath::Max(1.0, E.Num(TEXT("total"))));
+		}
+		if (E.Ev == TEXT("failed")) UpdateWhy = E.Str(TEXT("why"));
 	}
-	if (UpdateState == TEXT("loading") || UpdateState == TEXT("found")) return Label(Words::Fill(TEXT("update_loading"), {NewVersion, Str(Percent)}), 22, Look::Dim);
-	if (UpdateState == TEXT("failed")) return Label(Words::Fill(TEXT("update_failed"), {UpdateWhy}), 20, Look::Dim);
-	return SNullWidget::NullWidget;
+	// Nobody waits at a door for a server that does not answer, nor in front of a bar that stands still.
+	if (UpdateState.IsEmpty() && bGate && Time - Moved > 9) { Title(); return; }
+	if ((UpdateState == TEXT("found") || UpdateState == TEXT("loading")) && Time - Moved > 45)
+	{
+		UpdateState = TEXT("failed");
+		UpdateWhy = T(TEXT("update_stuck"));
+	}
+	if (UpdateState != Was)
+	{
+		if (UpdateState == TEXT("current")) { if (bGate) Title(); }
+		else if (!bGate) { if (!Net && !Finder && !Game) Gate(); }
+		else Refresh();
+	}
+	if (UpdateState == TEXT("ready") && bGate && !bLeaving && Time - Moved > 0.8)
+	{
+		bLeaving = true;
+		if (FNews(NoHouseCore::Ask(TEXT("install"), {{TEXT("id"), N(Updater)}})).Yes(TEXT("done"))) { FPlatformMisc::RequestExit(false); return; }
+		UpdateState = TEXT("failed");
+		UpdateWhy = T(TEXT("update_start"));
+		Refresh();
+	}
+}
+
+void FFront::Gate()
+{
+	// An old version does not get past this page: everybody at a table must play by the same rules.
+	Extras();
+	const TSharedRef<SVerticalBox> V = Page(0.9f);
+	bGate = true;
+	Add(V, Label(TEXT("NO HOUSE"), 92, Look::C(1, 0.24f, 0.18f), Look::EFace::Neon), 30);
+	Add(V, Live([this]() -> TSharedRef<SWidget> {
+		const TSharedRef<SVerticalBox> Q = SNew(SVerticalBox);
+		if (UpdateState == TEXT("failed"))
+		{
+			Add(Q, Label(Words::Fill(TEXT("update_needed"), {NewVersion}), 34, Look::Cream), 8);
+			Add(Q, Label(Words::Fill(TEXT("update_failed"), {UpdateWhy}), 24, Look::Red, Look::EFace::Plain, 900), 26);
+			Add(Q, Button(T(TEXT("update_retry")), [this] { LookForUpdate(); Refresh(); }, 30, 360, true));
+			Add(Q, Button(T(TEXT("update_hand")), [] { FPlatformProcess::LaunchURL(TEXT("https://github.com/hodgeWWW/nohouse/releases/latest"), nullptr, nullptr); }, 30, 360));
+			Add(Q, Button(T(TEXT("quit")), [] { FPlatformMisc::RequestExit(false); }, 30, 360));
+			return Q;
+		}
+		if (UpdateState.IsEmpty()) { Add(Q, Label(T(TEXT("update_check")), 30, Look::Dim)); return Q; }
+		Add(Q, Label(Words::Fill(TEXT("update_found"), {NewVersion}), 34, Look::Cream), 18);
+		const auto Done = [this] { return UpdateState == TEXT("ready") || UpdateState == TEXT("placing") ? 1.0f : Percent / 100.0f; };
+		Add(Q, SNew(SBorder).BorderImage(Look::Box(Look::C(0, 0, 0, 0.6f), Look::Fade(Look::Brass, 0.5f), 1)).Padding(3)[
+			SNew(SBox).WidthOverride(720).HeightOverride(16).HAlign(HAlign_Left)[
+				SNew(SBox).WidthOverride_Lambda([Done] { return FOptionalSize(720 * Done()); })[SNew(SBorder).BorderImage(Look::White()).BorderBackgroundColor(Look::Brass)]]], 10);
+		Add(Q, SNew(STextBlock).Font(Look::Font(24)).ColorAndOpacity(Look::Dim).Text_Lambda([this] {
+			if (UpdateState == TEXT("placing")) return FText::FromString(T(TEXT("update_placing")));
+			if (UpdateState == TEXT("ready")) return FText::FromString(T(TEXT("update_restart")));
+			return FText::FromString(FString::Printf(TEXT("%d%%   %.0f MB"), Percent, Loaded));
+		}));
+		return Q;
+	}));
 }
 
 void FFront::Title()
 {
+	if (Updater && !UpdateState.IsEmpty() && UpdateState != TEXT("current")) { Gate(); return; }
 	Extras();
 	const TSharedRef<SVerticalBox> V = Page();
 	Add(V, Label(TEXT("NO HOUSE"), 92, Look::C(1, 0.24f, 0.18f), Look::EFace::Neon), 4);
@@ -526,7 +607,6 @@ void FFront::Title()
 	Add(V, Button(T(TEXT("friends")), [this] { Friends(); }, 30, 360));
 	Add(V, Button(T(TEXT("settings")), [this] { Settings([this] { Title(); }); }, 30, 360));
 	Add(V, Button(T(TEXT("quit")), [this] { HangUp(true); FPlatformMisc::RequestExit(false); }, 30, 360), 24);
-	Add(V, Live([this] { return UpdateNote(); }));
 }
 
 void FFront::Setup()
@@ -629,10 +709,14 @@ void FFront::Ending(const FString& Text, const FString& Small, bool bCanWatch)
 	Add(V, Label(Text, 72, bRed ? Look::Red : Look::Brass, Words::bChinese ? Look::EFace::Plain : Look::EFace::Show));
 	if (!Small.IsEmpty()) Add(V, Label(Small, 28, Look::Dim));
 	Add(V, SNew(SBox).HeightOverride(24));
-	if (bCanWatch && !Game->bOver) Add(V, Button(T(TEXT("watch")), [this] { ClearPage(); if (Game) Game->Watch(); }, 30, 360));
+	if (bCanWatch) Add(V, Button(T(TEXT("watch")), [this] { ClearPage(); if (Game) Game->Watch(); }, 30, 360, false, {}, [this] { return Game && !Game->bOver; }));
 	if (!Game->Who.bOnline) Add(V, Button(T(TEXT("again")), [this] { Practice(false, Foes); }, 30, 360));
-	else if (Game->bOver && Me == 0) Add(V, Button(T(TEXT("again")), [this] { Tell(TEXT("begin")); }, 30, 360));
-	else if (Game->bOver) Add(V, Label(T(TEXT("host_starts")), 26, Look::Dim));
+	else Add(V, Live([this, bCanWatch]() -> TSharedRef<SWidget> {
+		// The match may end, or the owner may leave, while this page is open.
+		if (!Game || !Game->bOver) return SNullWidget::NullWidget;
+		if (Boss == Me) return Button(T(TEXT("again")), [this] { Tell(TEXT("begin")); }, 30, 360);
+		return Label(T(TEXT("host_starts")), 26, Look::Dim);
+	}));
 	Add(V, Button(T(TEXT("leave")), [this] { Dark([this] { LeaveTable(); HangUp(); Title(); }); }, 30, 360));
 }
 
@@ -957,6 +1041,7 @@ void FFront::Sit(const FSeating& Seating)
 	};
 	Game->Champion = [this](const FString& Winner) { Todo.Add([this, Winner] { Ending(Words::Fill(TEXT("winner_is"), {Winner}), FString(), false); }); };
 	Game->Trouble = [this](const FString& Why, const FString& Detail) { Todo.Add([this, Why, Detail] { Ending(T(TEXT("oops")), Words::Why(Why, Detail), false); }); };
+	Game->Heir = [this](int32 Seat) { Boss = Seat; Todo.Add([this] { Refresh(); }); };
 	Game->Again = [this](const FNews& Begin, const TArray<FNews>& Rest) { Todo.Add([this, Begin, Rest] { PlayOnline(Begin, Rest); }); };
 }
 
@@ -972,17 +1057,20 @@ void FFront::Practice(bool bDemo, int32 Others)
 	Seating.bShort = bShort;
 	Seating.bDemo = bDemo;
 	Seating.Scene = Scene;
+	Seating.Shift = bDemo ? Scene : FMath::RandHelper(Seating.Kinds.Num());
 	Dark([this, Seating] { Sit(Seating); }, Seating.Scene);
 }
 
 void FFront::PlayOnline(FNews E, TArray<FNews> Rest)
 {
 	Me = int32(E.Int(TEXT("me")));
+	Boss = 0;
 	const TArray<TSharedPtr<FJsonValue>>& All = E.List(TEXT("players"));
 	FSeating Seating;
 	Seating.bOnline = true;
 	Seating.Room = Net;
 	Seating.Me = Me;
+	Seating.Shift = (Me + int32(E.Int(TEXT("turn")))) % FMath::Max(1, All.Num());
 	Seating.bShort = E.In(TEXT("rules")).Yes(TEXT("short"));
 	Seating.Scene = int32(E.In(TEXT("rules")).Int(TEXT("scene")));
 	for (int32 I = 0; I < All.Num(); ++I)

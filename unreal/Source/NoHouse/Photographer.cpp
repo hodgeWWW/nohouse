@@ -44,7 +44,16 @@ FPhotographer::FPhotographer(FFront& InFront, const FString& InFolder) : Front(I
 			Front.Scene = S;
 			Front.Practice(true, 5);
 		}});
-		Shots.Add({Name + TEXT("_hand"), 9, [] {}});
+		Shots.Add({Name + TEXT("_hand"), 9, [this] { if (Front.Game) Front.Game->Hud.bPeek = true; }});
+		Shots.Add({Name + TEXT("_dealer"), 3, [this] {
+			if (Front.Game) Front.Game->Hud.bPeek = false;
+			FStageView W;
+			W.Eye = ToUnreal(FVector(0.35, 1.45, 0.45));
+			W.Look = (ToUnreal(FVector(0, 1.05, -1.0)) - W.Eye).Rotation();
+			W.Fov = 40;
+			Front.Fixed = W;
+		}});
+		Shots.Add({Name + TEXT("_back"), 1, [this] { Front.Fixed.Reset(); }, false});
 		// What costs how much: the same view with one thing after another switched off. No pictures of these.
 		static const TCHAR* Off[][3] = {
 			{TEXT("all"), TEXT(""), TEXT("")},
@@ -64,6 +73,7 @@ FPhotographer::FPhotographer(FFront& InFront, const FString& InFolder) : Front(I
 	}
 	for (int32 I = 0; I < 6; ++I) Shots.Add({FString::Printf(TEXT("play_%d"), I), 5, [this, I] {
 		if (!Front.Game) return;
+		Front.Game->Hud.bPeek = false;
 		if (I < 5) Front.Game->Table->Gesture(1 + I, TEXT("self"));
 	}});
 	Shots.Add({TEXT("wheel"), 1, [this] { if (Front.Game) { Front.Game->Hud.bWheel = true; Front.Game->Hud.Pick = 2; Front.Game->Hud.Pointer = FVector2D(90, 0); } }});

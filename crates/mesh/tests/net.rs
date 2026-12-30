@@ -196,3 +196,80 @@ fn doors() {
     let mut late = Client::new(Room::join(&code, "Late", 0).unwrap());
     assert!(["started", "closed", "unreachable"].contains(&late.wait("failed")["why"].as_str().unwrap()));
 }
+
+/// Host, guests and bots. The host goes all in until broke and then only
+/// watches; the others must be able to finish.
+#[test]
+fn bots_play_on_when_the_host_is_broke() {
+    mesh::net::HASTY_BOTS.store(true, std::sync::atomic::Ordering::Relaxed);
+    let mut watched = 0;
+    for round in 0..8 {
+        let mut c = Client::new(Room::host("Host", 0, Rules { stack: 1000, bb: 10, raise_every: 2, short: false, scene: 0 }));
+        c.wait("invite");
+        for name in ["Bot A", "Bot B", "Bot C"] {
+            c.room.send(Cmd::Bot { name: name.into(), look: 1 });
+        }
+        let t = Instant::now();
+        while c.log.iter().rev().find(|e| e["ev"] == "lobby").unwrap()["players"].as_array().unwrap().len() < 4 {
+            c.poll();
+            assert!(t.elapsed() < Duration::from_secs(30));
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        c.room.send(Cmd::Begin);
+        c.wait("begin");
+        c.room.send(Cmd::NextHand);
+        let (t, mut out) = (Instant::now(), false);
+        let mut seen = c.log.iter().position(|e| e["ev"] == "begin").unwrap();
+        while !c.has("match_end") {
+            assert!(t.elapsed() < Duration::from_secs(60), "round {round}, out {out}: {:?}", c.log.iter().rev().take(6).collect::<Vec<_>>());
+            c.poll();
+            for e in c.log[seen..].to_vec() {
+                match e["ev"].as_str().unwrap() {
+                    "hand_start" if out => watched += 1,
+                    "hand_end" | "void" => c.room.send(Cmd::NextHand),
+                    "bust" if e["seat"] == 0 => out = true,
+                    "turn" if e["seat"] == 0 => c.room.send(Cmd::Act(if e["can_raise"] == true { Action::Raise { to: e["max_to"].as_u64().unwrap() } } else { Action::Call })),
+                    _ => {}
+                }
+            }
+            seen = c.log.len();
+            std::thread::sleep(Duration::from_millis(3));
+        }
+        assert!(!c.has("broken") && !c.has("cheat"));
+        println!("round {round}: host out {out}, {watched} hands watched so far, {:?}", t.elapsed());
+        c.room.close();
+    }
+}
+
+/// The host leaves in the middle of a hand and takes two bots along. Two
+/// guests are left: they finish, and can then play another match on their own.
+#[test]
+fn guests_play_on_when_host_and_bots_leave() {
+    mesh::net::HASTY_BOTS.store(true, std::sync::atomic::Ordering::Relaxed);
+    let mut c = gather(3);
+    for name in ["Bot A", "Bot B"] {
+        c[0].room.send(Cmd::Bot { name: name.into(), look: 1 });
+    }
+    let t = Instant::now();
+    while c[0].log.iter().rev().find(|e| e["ev"] == "lobby").unwrap()["players"].as_array().unwrap().len() < 5 {
+        c[0].poll();
+        assert!(t.elapsed() < Duration::from_secs(30));
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    c[0].room.send(Cmd::Begin);
+    for c in &mut c {
+        c.wait("begin");
+    }
+    play(&mut c, Some(0));
+    println!("finished after {:?}", t.elapsed());
+    // The first of those left has the say now.
+    let mut c = c.split_off(1);
+    assert_eq!(c[0].wait("host")["seat"], 1);
+    assert_eq!(c[1].wait("host")["seat"], 1);
+    c.iter_mut().for_each(|c| c.log.clear());
+    c[0].room.send(Cmd::Begin);
+    for c in &mut c {
+        assert_eq!(c.wait("begin")["players"].as_array().unwrap().len(), 2);
+    }
+    play(&mut c, None);
+}

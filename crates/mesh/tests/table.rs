@@ -218,3 +218,92 @@ fn a_two_faced_player_is_exposed() {
         assert!(t.over);
     }
 }
+
+/// The host's computer goes dark and takes its bots with it. Whoever is left
+/// must get on with the match, and soon.
+#[test]
+fn a_whole_computer_goes_dark() {
+    for seed in 0..24 {
+        let n = 4 + seed as usize % 3;
+        let stay = 1 + seed as usize % 2;
+        let mut w = World::new(n, 500 + seed, 0.0);
+        let at = w.rng.gen_range(1.0..40.0);
+        while w.now < at && !w.t[n - 1].node().game.over {
+            w.step();
+        }
+        if (n - stay..n).any(|i| w.t[i].node().game.over || w.t[i].node().game.stacks[i] == 0) {
+            continue;
+        }
+        for i in 0..n - stay {
+            w.dead[i] = true;
+        }
+        let gone = w.now;
+        // A connection counts as lost after twelve seconds of silence.
+        while w.now < gone + 12.0 {
+            w.step();
+        }
+        for i in n - stay..n {
+            for d in 0..n - stay {
+                w.t[i].set_link(d, false, w.now);
+            }
+        }
+        let free = |w: &World| (n - stay..n).all(|i| (0..n - stay).all(|d| w.t[i].node().game.gone(d) || w.t[i].node().game.stacks[d] == 0) || w.t[i].node().game.over);
+        while !free(&w) {
+            w.step();
+            assert!(w.now < gone + 200.0, "seed {seed}: {}", w.t[n - 1].status());
+        }
+        println!("seed {seed}: {} of {n} gone, on again after {:.0} s", n - stay, w.now - gone);
+        while !(n - stay..n).all(|i| w.t[i].node().game.over) {
+            w.step();
+            assert!(w.now < gone + 900.0, "seed {seed}: {}", w.t[n - 1].status());
+        }
+        assert!((n - stay..n).all(|i| w.notes[i].is_empty()), "{:?}", w.notes);
+    }
+}
+
+/// The host leaves and the bots on the same computer say goodbye with it. Their
+/// last words reach only some of the others, and some only each other.
+#[test]
+fn several_leave_at_once() {
+    for seed in 0..60 {
+        let n = 4 + seed as usize % 3;
+        let stay = 2;
+        let mut w = World::new(n, 900 + seed, 0.0);
+        let at = w.rng.gen_range(1.0..30.0);
+        while w.now < at {
+            w.step();
+        }
+        if (n - stay..n).any(|i| w.t[i].node().game.over || w.t[i].node().game.stacks[i] == 0) {
+            continue;
+        }
+        // They go one after another, still hearing each other for a while.
+        let mut leaving: Vec<(usize, f64)> = (0..n - stay).map(|i| (i, w.now + w.rng.gen_range(0.0..0.6))).collect();
+        let gone = w.now;
+        while !(n - stay..n).all(|i| w.t[i].node().game.over) {
+            for (i, at) in std::mem::take(&mut leaving) {
+                if w.now < at {
+                    leaving.push((i, at));
+                    continue;
+                }
+                w.t[i].quit();
+                for (_, f) in w.t[i].take_out() {
+                    for p in (0..n).filter(|&p| p != i) {
+                        if w.rng.gen_bool(0.6) {
+                            w.air.push((w.now + 0.1, i, p, f.clone()));
+                        }
+                    }
+                }
+                let rng = &mut w.rng;
+                w.air.retain(|a| a.1 != i || rng.gen_bool(0.6));
+                w.dead[i] = true;
+                for k in n - stay..n {
+                    w.t[k].set_link(i, false, w.now);
+                }
+            }
+            w.step();
+            assert!(w.now < gone + 600.0, "seed {seed}: {}\n{}", w.t[n - 2].status(), w.t[n - 1].status());
+        }
+        assert!((n - stay..n).all(|i| w.notes[i].is_empty()), "seed {seed}: {:?}", w.notes);
+        w.agree(&[n - 2, n - 1]);
+    }
+}

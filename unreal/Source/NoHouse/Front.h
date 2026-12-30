@@ -75,7 +75,10 @@ private:
 	TSharedRef<SWidget> SceneChoice(FAct Changed);
 	TSharedRef<SWidget> RaiseChoice(FAct Changed);
 	TSharedRef<SWidget> Seats(bool bMine);
-	TSharedRef<SWidget> UpdateNote();
+	void LookForUpdate();
+	void UpdateNews();
+	/** Looks for a new version, fetches it and starts again. There is no way past it with an old one. */
+	void Gate();
 
 	void HostPage();
 	void GuestPage();
@@ -124,14 +127,17 @@ private:
 	FString Who;
 	int32 Foes = 3, Every = 8;
 	bool bShort = false;
-	double Time = 0, Sens = 1, Tried = -9;
+	double Time = 0, Sens = 0.4, Tried = -9;
 
 	int64 Net = 0, Finder = 0, Updater = 0;
 	FNews Company, Invite;             // who is in the room, and how to get in
 	int32 Me = 0;
+	int32 Boss = 0;                    // who can start the next match
 	int32 Open = 0;                    // who can come in: 0 invited, 1 anyone, 2 password
 	FString Pass, Listing = TEXT("off"), Note, NewVersion, UpdateState, UpdateWhy;
 	int32 Percent = 0;
+	double Loaded = 0, Moved = 0;      // megabytes, and when something last happened
+	bool bGate = false, bLeaving = false;
 	bool bCopied = false;
 	TFunction<void(const FString&)> Home;
 	TArray<FNews> Rooms;

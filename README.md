@@ -2,7 +2,7 @@
 
 A Texas hold'em game in Unreal Engine 5. Six animals, one table, four places to lose: a cellar
 bar, a lodge at a mountain lake, a station round a black hole and a saloon at the bottom of the
-sea. No server, no dealer, no mercy.
+sea. No server, no secrets, no mercy.
 
 * No-limit hold'em for 2 to 6: side pots, rising blinds, eliminations through the floor.
 * Play with friends over the internet or a local network. One opens a room and sends an
@@ -54,8 +54,8 @@ cargo build --release -p unreal-bridge --target x86_64-pc-windows-gnu   # then c
 ```
 
 The scenes come from `python tools/scenes/bar.py TEXTURES OUT export` (needs `pip install bpy`),
-likewise `lake`, `ship`, `sub`, `props` and `parts`; the people from `tools/scenes/parts.gd` and
-`people.py`. `python tools/shaders.py DXC LIBDIR` compiles every material without Unreal.
+likewise `lake`, `ship`, `sub`, `props` and `parts`; the people from `tools/art/characters.py` and
+`tools/scenes/people.py`. `python tools/shaders.py DXC LIBDIR` compiles every material without Unreal.
 
 ## Licence
 

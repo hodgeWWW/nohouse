@@ -26,6 +26,7 @@ use blind_deck::Bad;
 use poker_core::cards::Card;
 use poker_core::hand::{Action, Phase};
 use poker_core::table::{Event, Match, Rules};
+use poker_core::Chips;
 use rand::rngs::OsRng;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -33,7 +34,8 @@ use std::collections::VecDeque;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Msg {
-    Key(Vec<u8>),
+    /// My key for this deal, and what I give the dealer.
+    Key(Vec<u8>, Chips),
     Shuffle(Vec<u8>),
     /// For each player, a sealed note with tokens for their two hole cards.
     /// The sender's own place is empty.
@@ -84,6 +86,9 @@ struct Round {
     sent_shuffle: bool,
     sent_hole: bool,
     ready: Vec<bool>,
+    /// For the dealer, and whether it has been taken.
+    tips: Vec<Chips>,
+    tipped: bool,
     sent_board: usize,
     sent_show: bool,
     sent_end: bool,
@@ -106,6 +111,8 @@ pub struct Node {
     log: [u8; 32],
     /// What happened in this hand so far.
     record: Vec<Vec<u8>>,
+    /// What I give the dealer when the next hand starts.
+    tip: Chips,
     pub fault: Option<Fault>,
 }
 
@@ -125,7 +132,7 @@ impl Node {
         Node {
             me, game: Match::new(seats, button, rules), table: table.to_vec(), round: None,
             inbox: vec![VecDeque::new(); seats], outbox: vec![], events: vec![], held: vec![],
-            log: Sha256::digest(table).into(), record: vec![], fault: None,
+            log: Sha256::digest(table).into(), record: vec![], tip: 0, fault: None,
         }
     }
 
@@ -215,13 +222,15 @@ impl Node {
         let deal = Deal::new(at, n, Card::count(self.game.rules.short), &ctx, &mut OsRng);
         self.round = Some(Round {
             deal, order, hole: None, mine: [vec![None; n], vec![None; n]], notes: vec![vec![]; n], sent_shuffle: false, sent_hole: false,
-            ready: vec![false; n], sent_board: 0, sent_show: false, sent_end: false, record: [0; 32], ends: vec![None; n],
+            ready: vec![false; n], tips: vec![0; n], tipped: false, sent_board: 0, sent_show: false, sent_end: false, record: [0; 32], ends: vec![None; n],
         });
         if at < n {
             let deal = &mut self.round.as_mut().unwrap().deal;
             let key = deal.my_key(&mut OsRng);
             deal.add_key(at, &key).expect("own key");
-            self.send(Msg::Key(key));
+            let tip = std::mem::take(&mut self.tip);
+            self.round.as_mut().unwrap().tips[at] = tip;
+            self.send(Msg::Key(key, tip));
         }
         self.collect();
         self.run();
@@ -250,6 +259,18 @@ impl Node {
         self.collect();
         self.run();
         true
+    }
+
+    /// A small blind for the dealer, between hands or after folding. It is
+    /// taken when the next hand starts, at the same moment for everybody.
+    pub fn tip(&mut self) -> Option<Chips> {
+        let playing = !self.game.idle() && self.game.hand.as_ref().is_some_and(|h| h.seats[self.me].live());
+        let one = self.game.rules.blinds(self.game.hand_no.max(1)).0.max(1);
+        if self.game.over || playing || self.tip + one > self.game.can_tip(self.me) {
+            return None;
+        }
+        self.tip += one;
+        Some(one)
     }
 
     /// Walks out. Leaves the others what they need to finish the hand.
@@ -355,6 +376,21 @@ impl Node {
 
     fn my_part(&mut self) -> bool {
         let r = self.round.as_mut().unwrap();
+        if !r.tipped && (0..r.order.len()).all(|i| r.deal.has_key(i)) {
+            r.tipped = true;
+            let mut tips: Vec<_> = r.order.iter().copied().zip(r.tips.iter().copied()).collect();
+            tips.sort_unstable();
+            self.game.tips(&tips);
+            self.collect();
+            // A tip repeats whose turn it is; only the last word counts.
+            let last = self.held.iter().rposition(|e| matches!(e, Event::Turn { .. }));
+            let mut i = 0;
+            self.held.retain(|e| {
+                i += 1;
+                !matches!(e, Event::Turn { .. }) || Some(i - 1) == last
+            });
+            return true;
+        }
         let me = r.deal.me;
         if r.deal.shuffler() == Some(me) && !r.sent_shuffle {
             r.sent_shuffle = true;
@@ -495,11 +531,12 @@ impl Node {
         match m {
             // The hand ended early; whatever was still on its way is moot.
             Msg::Act(..) | Msg::Board(_) | Msg::Show(_) if phase == Phase::Done && r.sent_end => {}
-            Msg::Key(k) => {
+            Msg::Key(k, tip) => {
                 if r.deal.has_key(at) {
                     return Ok(false);
                 }
                 r.deal.add_key(at, &k).map_err(why)?;
+                r.tips[at] = tip;
             }
             Msg::Shuffle(s) => {
                 if r.deal.shuffler() != Some(at) {

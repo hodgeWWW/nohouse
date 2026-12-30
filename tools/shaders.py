@@ -32,6 +32,7 @@ def width(name):
 
 
 def wrap(s, part):
+    """One part with everything it needs. Unreal puts what both share before each of them, in one file."""
     ins = [width(i) for i in part['in']]
     ins += [(k, len(v)) for k, v in s['params'].items() if re.search(r'\b%s\b' % k, part['code'])]
     if part is s['main']: ins += [(t, 4) for t in s['tex']]
@@ -41,7 +42,8 @@ def wrap(s, part):
     call = ', '.join(['i'] + [f'i.a[{k % 8}].{"xyzw"[:w]}' for k, (n, w) in enumerate(ins)] + [f'o{k}' for k in range(len(outs))])
     decl = ''.join(f'{T[w]} o{k} = 0; ' for k, (n, w) in enumerate(outs))
     total = ' + '.join(['r.x'] + [f'dot(o{k}, 1)' for k in range(len(outs))])
-    return HEAD + s['shared'] + s['before'] + f + f'float4 main(FP i) : SV_Target {{ {decl}float3 r = Custom({call}); return float4(r, {total}); }}\n'
+    twice = s['shared'] + s['before'] if s['main'] and s['vertex'] else ''
+    return HEAD + twice + s['shared'] + s['before'] + f + f'float4 main(FP i) : SV_Target {{ {decl}float3 r = Custom({call}); return float4(r, {total}); }}\n'
 
 
 if __name__ == '__main__':

@@ -35,6 +35,9 @@ const DEAD: f64 = 240.0;
 /// More messages than any honest match needs.
 const LOG_MAX: usize = 100_000;
 
+/// Said together with a tip, in place of a line.
+pub const TIP: u8 = 200;
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Envelope {
     pub from: u8,
@@ -80,6 +83,8 @@ struct Log {
     read: usize,
     /// Do not read past this: I voted on it.
     stop: Option<usize>,
+    /// Who says they have read further than where I stopped, and how far.
+    promised: Vec<(usize, usize)>,
     votes: Vec<Vote>,
     objected: usize,
     linked: bool,
@@ -130,7 +135,7 @@ impl Table {
         let n = ids.len();
         let button = id[0] as usize % n;
         let log = || Log {
-            said: vec![], chain: vec![[0; 16]], early: BTreeMap::new(), read: 0, stop: None, votes: vec![], objected: 0,
+            said: vec![], chain: vec![[0; 16]], early: BTreeMap::new(), read: 0, stop: None, promised: vec![], votes: vec![], objected: 0,
             linked: true, since_link: now, late_since: None, bye: false,
         };
         Table {
@@ -144,13 +149,17 @@ impl Table {
         &self.node
     }
 
+    pub fn said_bye(&self, seat: usize) -> bool {
+        self.logs[seat].bye
+    }
+
     /// One line on where this table stands, for bug reports.
     pub fn status(&self) -> String {
         let l: Vec<String> = self.logs.iter().map(|l| format!("{}/{}{}{}", l.read, l.said.len(), if l.linked { "" } else { " off" }, l.stop.map_or(String::new(), |s| format!(" stop {s}")))).collect();
         format!(
             "{:.1} P{} hand {} {:?} waiting {:?} voters {:?} logs {:?} votes {:?} fault {:?}",
             self.now, self.me, self.node.game.hand_no, self.node.game.phase(), self.node.waiting_for(), self.node.voters(), l,
-            self.logs.iter().map(|l| l.votes.last()).collect::<Vec<_>>(), self.node.fault
+            self.logs.iter().map(|l| l.votes.iter().map(|v| (v.hand, &v.out)).collect::<Vec<_>>()).collect::<Vec<_>>(), self.node.fault
         )
     }
 
@@ -190,6 +199,17 @@ impl Table {
 
     pub fn emote(&mut self, id: u8) {
         self.say(Body::Emote(id));
+    }
+
+    /// A small blind for the dealer. The others hear of it right away; the
+    /// chips are taken when the next hand starts.
+    pub fn tip(&mut self) -> bool {
+        let ok = !self.over && self.node.tip().is_some();
+        if ok {
+            self.say(Body::Emote(TIP));
+            self.news.push(News::Emote { seat: self.node.me, id: TIP });
+        }
+        ok
     }
 
     pub fn quit(&mut self) {
@@ -350,6 +370,7 @@ impl Table {
             // vote cannot pass and it is safe to read on.
             if self.logs[target].stop.is_some_and(|s| have > s) && !self.agreed(from, target, read) {
                 self.logs[target].stop = Some(have);
+                self.logs[target].promised.push((from, have));
             }
         } else if have < read && self.logs[target].objected < read && !self.agreed(self.me, target, have) {
             self.logs[target].objected = read;
@@ -421,6 +442,12 @@ impl Table {
         if l.linked { normal } else { normal.min(since.max(l.since_link) + OFFLINE - self.now) }
     }
 
+    /// Seconds until a lost connection counts as somebody who is not coming back.
+    fn patience_link(&self, i: usize) -> f64 {
+        let l = &self.logs[i];
+        if l.linked { f64::MAX } else { l.since_link + OFFLINE - self.now }
+    }
+
     /// Players who have yet to join the vote I last cast. If they vanish too,
     /// the vote has to grow to include them.
     fn missing_votes(&self) -> Vec<usize> {
@@ -458,16 +485,21 @@ impl Table {
         // Whoever I already voted against in this hand stays in the vote.
         let hand = self.node.game.hand_no;
         if let Some(last) = self.logs[self.me].votes.iter().rev().find(|v| v.hand == hand) {
-            for &(t, _) in &last.out {
-                let still = !self.node.game.gone(t as usize) && (waiting.contains(&(t as usize)) || fault == Some(t as usize));
+            for &(t, n) in &last.out {
+                // Not a word since then, so nothing has changed. Forgetting them
+                // here would go round in circles when several leave at once.
+                let silent = self.logs[t as usize].read == n as usize;
+                let still = !self.node.game.gone(t as usize) && (silent || waiting.contains(&(t as usize)) || fault == Some(t as usize));
                 if still && !out.iter().any(|o| o.0 == t) {
                     out.push((t, self.logs[t as usize].read as u32));
                 }
             }
             out.sort_unstable();
         }
-        // Someone promised me more of this log; wait for it.
-        if out.iter().any(|&(t, n)| self.logs[t as usize].stop.is_some_and(|s| s > n as usize)) {
+        // Someone promised me more of this log; wait for it, unless they are on
+        // their way out as well and the rest of it went with them.
+        let gone = |v: usize| self.node.game.gone(v) || self.logs[v].bye || self.patience_link(v) <= 0.0 || out.iter().any(|o| o.0 as usize == v);
+        if out.iter().any(|&(t, n)| self.logs[t as usize].promised.iter().any(|&(who, have)| have > n as usize && !gone(who))) {
             return;
         }
         if self.logs[self.me].votes.iter().any(|v| v.hand == hand && v.out == out) {

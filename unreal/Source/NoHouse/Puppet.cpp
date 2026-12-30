@@ -6,7 +6,7 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Stage.h"
 
-int32 FPuppet::FurLayers = 16;
+int32 FPuppet::FurLayers = 26;
 
 namespace
 {
@@ -72,7 +72,9 @@ void FSmoke::Tick(double Dt, const FVector& From, const FVector& Eye)
 		for (FPuff& P : Puffs)
 		{
 			if (P.bUsed) continue;
-			const FVector Off(FMath::FRandRange(-0.008, 0.008), FMath::FRandRange(0.09, 0.13), FMath::FRandRange(-0.008, 0.008));
+			// A cigarette gives off one thread: every puff goes the way of the one before it. A breath is a cloud.
+			const FVector Off = bOnce ? FVector(FMath::FRandRange(-0.008, 0.008), FMath::FRandRange(0.09, 0.13), FMath::FRandRange(-0.008, 0.008))
+				: FVector(FMath::Sin(Age * 1.1) * 0.007, 0.11, FMath::Cos(Age * 0.83) * 0.007);
 			P = {From, bOnce ? Way * FMath::FRandRange(0.2, 0.5) + Off * 0.4 + FMath::VRand() * 0.03 : Off, 0, Life, FMath::FRand(), true};
 			break;
 		}
@@ -89,14 +91,16 @@ void FSmoke::Tick(double Dt, const FVector& From, const FVector& Eye)
 			P.Age += Dt;
 			const double K = P.Age / P.Life;
 			P.Speed = P.Speed * FMath::Exp(-Dt * (bOnce ? 1.4 : 0.1)) + FVector(0.012, 0.018, 0.004) * Dt;
-			P.Speed += FVector(FMath::Sin(P.Age * 1.7 + P.Seed * 20), 0, FMath::Cos(P.Age * 1.3 + P.Seed * 31)) * 0.006 * Dt * 10;
+			// Neighbours feel the same draught, or the thread would fall apart into beads.
+			const double High = bOnce ? P.Seed * 20 : (P.At.Y - From.Y) * 16;
+			P.Speed += FVector(FMath::Sin(P.Age * 1.7 + High - Age * 0.9), 0, FMath::Cos(P.Age * 1.3 + High * 0.8 - Age * 0.7)) * 0.05 * Dt;
 			P.At += P.Speed * Dt;
 			if (K >= 1) P.bUsed = false;
 			else
 			{
 				Alpha = K < 0.08 ? K / 0.08 : K < 0.5 ? FMath::Lerp(1.0, 0.4, (K - 0.08) / 0.42) : FMath::Lerp(0.4, 0.0, (K - 0.5) / 0.5);
-				Alpha *= bOnce ? 0.30 : 0.13;
-				Wide = 0.17 * Size * (K < 0.4 ? FMath::Lerp(0.17, 0.75, K / 0.4) : FMath::Lerp(0.75, 1.7, (K - 0.4) / 0.6));
+				Alpha *= bOnce ? 0.30 : 0.17;
+				Wide = 0.17 * Size * (K < 0.4 ? FMath::Lerp(bOnce ? 0.17 : 0.13, 0.75, K / 0.4) : FMath::Lerp(0.75, 1.7, (K - 0.4) / 0.6));
 			}
 		}
 		// The card faces the eye and slowly turns.
@@ -123,8 +127,9 @@ FNodeRef FPuppet::Part(FNode& To, const FString& Name)
 	const FString Mesh = Kind + TEXT("_") + Name;
 	const FNodeRef N = Parts::Add(To, Mesh);
 	// Its coat, if it has one: the same thin mesh, drawn once per layer.
-	static const TSet<FString> Bald = {TEXT("body"), TEXT("upper"), TEXT("fore")};
-	const bool bFur = Kind != TEXT("croc") && Kind != TEXT("toad") && !Bald.Contains(Name) && !(Kind == TEXT("crow") && Name == TEXT("jaw"));
+	TArray<FString> Furry;
+	Info(Kind).TryGetStringArrayField(TEXT("furry"), Furry);
+	const bool bFur = Furry.Contains(Name);
 	if (bFur && FurLayers > 0)
 	{
 		if (UInstancedStaticMeshComponent* C = Parts::Many(Mesh + TEXT("_fur"), 1))
@@ -247,9 +252,12 @@ void FPuppet::Tick(double Dt)
 	const double Breath = FMath::Sin(Time * 1.3) * 0.5 + 0.5;
 	Shake = FMath::Max(0.0, Shake - Dt);
 	const double Way = bSteered ? FMath::Clamp(FMath::Atan2(HeadWay.X, HeadWay.Z) + Turn.Y, -1.6, 1.6) * 0.32 : 0.0;
-	Turn.X = FMath::Lerp(Turn.X, FMath::DegreesToRadians(Lean * 14 + Slump * 10 + Breath * 0.5), Near(Dt, 5));
-	Turn.Y = FMath::Lerp(Turn.Y, Way, Near(Dt, 5));
-	Turn.Z = FMath::Lerp(Turn.Z, FMath::DegreesToRadians(FMath::Sin(Time * 0.31) * 1.2), Near(Dt, 3));
+	// Nobody reaches with the arm alone: the shoulder goes with it, and the back.
+	const double Out = FMath::Clamp((FMath::Max(Hand[0].Z, Hand[1].Z) - 0.47) * 0.55, 0.0, 0.16);
+	const double Twist = FMath::Clamp((Hand[1].Z - Hand[0].Z) * 0.75, -0.24, 0.24), Tip = FMath::Clamp(-(Hand[0].X + Hand[1].X) * 0.14, -0.07, 0.07);
+	Turn.X = FMath::Lerp(Turn.X, FMath::DegreesToRadians(Lean * 14 + Slump * 10 + Breath * 0.5) + Out, Near(Dt, 6));
+	Turn.Y = FMath::Lerp(Turn.Y, Way + Twist, Near(Dt, 6));
+	Turn.Z = FMath::Lerp(Turn.Z, FMath::DegreesToRadians(FMath::Sin(Time * 0.31) * 1.2) + Tip, Near(Dt, 3.5));
 	Body->At.B = Rad(Turn).Scaled(FVector(1, 1 + Breath * 0.004, 1));
 	Body->At.O.Y = FMath::Abs(FMath::Sin(Time * 15)) * 0.012 * FMath::Min(1.0, Shake);
 	Speaking = FMath::Max(0.0, Speaking - Dt);
@@ -290,13 +298,13 @@ void FPuppet::TickHead(double Dt)
 	const double Far = bSteered ? 1.35 : 1.15;
 	const double Yaw = FMath::Clamp(FMath::Atan2(HeadWay.X, HeadWay.Z), -Far, Far);
 	const double Pitch = FMath::Clamp(-FMath::Asin(FMath::Clamp(HeadWay.Y, -1.0, 1.0)), -0.5, 0.75);
-	const FAxes B = Rad(FVector(Pitch * (bSteered ? 0.95 : 0.75) + Slump * 0.45 + FMath::Sin(Nod * 9) * 0.16 * FMath::Min(1.0, Nod) + FMath::Sin(Time * 12) * 0.035 * FMath::Min(1.0, Talk),
+	const FAxes B = Rad(FVector(Pitch * (bSteered ? 0.95 : 0.85) + Slump * 0.45 + FMath::Sin(Nod * 9) * 0.16 * FMath::Min(1.0, Nod) + FMath::Sin(Time * 12) * 0.035 * FMath::Min(1.0, Talk),
 		Yaw * (bSteered ? 1.0 : 0.85), FMath::Sin(Time * 0.43) * 0.035 - Yaw * 0.08));
 	// Those with no hinge to their jaw talk with the whole head.
 	const FVector Size = Jaw ? FVector(1) : FVector(1 - Talk * 0.010, 1 + FMath::Sin(Time * 17) * Talk * 0.022, 1);
 	Head->At = {B.Scaled(Size * HeadSize), Neck};
 	const FVector G = B.Back(EyeWay);
-	const FAxes Look = Rad(FVector(FMath::Clamp(-FMath::Asin(FMath::Clamp(G.Y, -1.0, 1.0)), -0.35, 0.45), FMath::Clamp(FMath::Atan2(G.X, G.Z), -0.55, 0.55), 0));
+	const FAxes Look = Rad(FVector(FMath::Clamp(-FMath::Asin(FMath::Clamp(G.Y, -1.0, 1.0)), -0.35, 0.24), FMath::Clamp(FMath::Atan2(G.X, G.Z), -0.55, 0.55), 0));
 	for (const FNodeRef& E : Balls) E->At.B = Look.Scaled(E->At.B.X.Size());
 }
 
@@ -305,7 +313,8 @@ void FPuppet::TickLids(double Dt)
 	Blink -= Dt;
 	if (Blink < -0.16) Blink = FMath::FRandRange(1.6, 6.0) * (Tense > 0.5 ? 0.5 : 1.0);
 	const double Shut = FMath::Clamp(1 - FMath::Abs(Blink + 0.08) / 0.08, 0.0, 1.0);
-	const double Hang = FMath::Clamp(Droop - Tense * 0.28 + Slump * 0.25 + FMath::Max(0.0, Mood) * 0.05, 0.0, 0.9);
+	// Bored, but awake: the pupils show even when they look down at the table.
+	const double Hang = FMath::Clamp(Droop * 0.72 - Tense * 0.28 + Slump * 0.25 + FMath::Max(0.0, Mood) * 0.05, 0.0, 0.9);
 	// A closed upper lid sweeps to just below the middle of the eye.
 	const double Up = FMath::Lerp(-22 + Hang * 62, 70.0, Shut);
 	const double Low = FMath::Lerp(180 + 42 - (Tense * 0.4 + FMath::Max(0.0, Mood)) * 16, 180.0 - 68 + 60, Shut);

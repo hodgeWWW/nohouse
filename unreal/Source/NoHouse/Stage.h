@@ -31,6 +31,7 @@ public:
 	int32 Meshes = 0;
 	TArray<FString> Missing;
 	double Bump = 0;         // somebody hit the table
+	double Drama = 0;        // everything but the lamp over the table goes down
 
 	~FStage() { Clear(); }
 	/** Puts up another scene in place of the one that stands. False if there is no such scene. */
@@ -77,5 +78,5 @@ private:
 	TArray<FDrop> Drops;
 	bool bRises = false;
 	TArray<TWeakObjectPtr<UMaterialInstanceDynamic>> Bulbs;
-	double Time = 0, Unsteady = 0;
+	double Time = 0, Unsteady = 0, Dramatic = 0;
 };

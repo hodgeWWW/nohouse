@@ -39,7 +39,7 @@ fn github(tag: &str, body: Vec<u8>, sum: Option<&str>) -> String {
 fn last(u: &Update) -> News {
     let t = Instant::now();
     loop {
-        if let Some(n) = u.poll().into_iter().find(|n| !matches!(n, News::Found { .. } | News::Loading { .. })) {
+        if let Some(n) = u.poll().into_iter().find(|n| !matches!(n, News::Found { .. } | News::Loading { .. } | News::Placing)) {
             return n;
         }
         assert!(t.elapsed() < Duration::from_secs(10));
@@ -57,7 +57,7 @@ fn versions() {
 #[test]
 fn finds_checks_and_refuses() {
     let good = zip(&[("NoHouse/NoHouse.exe", "new"), ("NoHouse/nohouse.dll", "lib")]);
-    let run = |tag: &str, b: Vec<u8>, sum| last(&Update::start(&github(tag, b, sum), "me/game", "0.3.0", "NoHouse.exe"));
+    let run = |tag: &str, b: Vec<u8>, sum| last(&Update::start(&github(tag, b, sum), "me/game", "0.3.0", "NoHouse.exe", None));
     assert_eq!(run("v0.3.1", good.clone(), None), News::Ready { version: "0.3.1".into() });
     assert_eq!(run("v0.3.0", good.clone(), None), News::Current);
     assert_eq!(run("v0.2.9", good.clone(), None), News::Current);
@@ -67,8 +67,8 @@ fn finds_checks_and_refuses() {
     assert!(matches!(run("v1", zip(&[("other.exe", "x")]), None), News::Failed { .. }));
     let deep = "NoHouse/Binaries/Win64/NoHouse.exe";
     let z = zip(&[("Anything/NoHouse.exe", "starter"), (&format!("Anything/{deep}"), "game")]);
-    assert_eq!(last(&Update::start(&github("v9", z, None), "me/game", "0.3.0", deep)), News::Ready { version: "9".into() });
-    assert_eq!(last(&Update::start("http://127.0.0.1:1", "me/game", "0.3.0", "x")), News::Current);
+    assert_eq!(last(&Update::start(&github("v9", z, None), "me/game", "0.3.0", deep, None)), News::Ready { version: "9".into() });
+    assert_eq!(last(&Update::start("http://127.0.0.1:1", "me/game", "0.3.0", "x", None)), News::Current);
 }
 
 #[test]
@@ -103,5 +103,29 @@ fn replaces_from_deep_down() {
     for f in [exe, "NoHouse.exe", "NoHouse/Content/Paks/all.pak", "Engine/x.dll"] {
         assert_eq!(fs::read_to_string(d.join("b").join(f)).unwrap(), "new", "{f}");
     }
+    fs::remove_dir_all(d).unwrap();
+}
+
+/// Files are laid out while the old game still shows its progress, and what was installed is remembered.
+#[test]
+fn lays_out_and_remembers() {
+    let d = std::env::temp_dir().join(format!("nohouse-lay-{}", std::process::id()));
+    fs::create_dir_all(&d).unwrap();
+    let exe = d.join("NoHouse.exe");
+    fs::write(&exe, "old").unwrap();
+    let z = zip(&[("NoHouse/NoHouse.exe", "new"), ("NoHouse/all.pak", "data")]);
+    let run = |tag: &str| last(&Update::start(&github(tag, z.clone(), None), "me/game", "0.3.0", "NoHouse.exe", Some(exe.clone())));
+    assert_eq!(run("v0.3.1"), News::Ready { version: "0.3.1".into() });
+    assert_eq!(fs::read_to_string(&exe).unwrap(), "old");
+    assert_eq!(fs::read_to_string(d.join("NoHouse.exe.new")).unwrap(), "new");
+    assert_eq!(fs::read_to_string(d.join("all.pak.new")).unwrap(), "data");
+    // The files say 0.3.0 still, but this release is the one that was installed.
+    let m = fs::metadata(&exe).unwrap();
+    let t = m.modified().unwrap().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs();
+    fs::write(d.join("release.txt"), format!("0.3.1\n{} {t}\n", m.len())).unwrap();
+    assert_eq!(run("v0.3.1"), News::Current);
+    assert_eq!(run("v0.3.2"), News::Ready { version: "0.3.2".into() });
+    fs::write(&exe, "somebody put something else here").unwrap();
+    assert_eq!(run("v0.3.1"), News::Ready { version: "0.3.1".into() });
     fs::remove_dir_all(d).unwrap();
 }

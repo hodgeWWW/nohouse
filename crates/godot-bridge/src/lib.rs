@@ -200,7 +200,7 @@ impl Updater {
 
     #[func]
     fn start(&mut self, api: GString, repo: GString, version: GString, program: GString) {
-        self.run = Some(update::Update::start(&api.to_string(), &repo.to_string(), &version.to_string(), &program.to_string()));
+        self.run = Some(update::Update::start(&api.to_string(), &repo.to_string(), &version.to_string(), &program.to_string(), None));
     }
 
     #[func]

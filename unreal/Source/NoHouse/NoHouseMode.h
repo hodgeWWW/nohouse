@@ -20,6 +20,8 @@ public:
 	ANoHousePawn();
 	/** FOV from top to bottom, in degrees; ASPECT is width by height. */
 	void Show(const FVector& Eye, const FRotator& Look, double Fov, double Aspect, float Exposure);
+	/** FOCUS in centimetres. DRAMA, 0 to 1, draws the corners in and takes some colour out. */
+	void Lens(double Focus, double Stop, double Drama);
 
 private:
 	UPROPERTY()

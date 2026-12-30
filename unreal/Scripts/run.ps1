@@ -260,6 +260,11 @@ if ($crash -and $crash.LastWriteTime -gt $p.StartTime) {
     Get-ChildItem -LiteralPath $crash.FullName -File | Where-Object { $_.Length -lt 20MB } | Copy-Item -Destination (Join-Path $Out 'crash')
     Say '  游戏崩溃了，已经收集崩溃报告。' 'Yellow'
 }
+# A material that does not compile is replaced by a grey chequered one, and nothing else tells.
+$broken = @()
+if (Test-Path -LiteralPath $log) { $broken = @(Select-String -LiteralPath $log -Pattern 'Failed to compile Material (\S+)' | ForEach-Object { ($_.Matches[0].Groups[1].Value -split '\.')[-1] } | Select-Object -Unique) }
+if ($broken.Count) { Say "  有 $($broken.Count) 个材质没有编译成功: $($broken -join ', ')。这是我要修的，告诉 Claude 就行。" 'Yellow' }
+if (-not (Test-Path -LiteralPath (Join-Path $Out 'result.json'))) { Say '  照片没有拍完，游戏窗口就关了。下次请等它自己关闭。' 'Yellow' }
 $pictures = @(Get-ChildItem -LiteralPath $Out -Filter '*.png')
 if (Test-Path -LiteralPath (Join-Path $Out 'result.json')) {
     $g = Get-Content -LiteralPath (Join-Path $Out 'result.json') -Raw | ConvertFrom-Json

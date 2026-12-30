@@ -26,8 +26,8 @@ sonar = mat('u_sonar', tint=(.1, .5, .2), glow=(.06, .5, .16), shader='screen', 
 pane = mat('u_pane', tint=(.02, .05, .05), rough=.03, glass=.93, shader='glasspane', Color=[.006, .030, .034], Thick=.05)
 clear = mat('u_glass', tint=(.4, .42, .42), rough=.05, glass=.92)
 deep = mat('deep', tint=(0, 0, 0), glow=(.004, .045, .060), shader='deep', Power=1.0)
-bed = mat('seabed', tint=(.16, .15, .115), rough=.95, shader='seabed')
-reef = mat('reef', tint=(.12, .08, .09), rough=.95, shader='seabed', Tint=[.09, .085, .080], Growth=1.0)
+bed = mat('seabed', tint=(.24, .19, .125), rough=.95, shader='seabed', Tint=[.30, .235, .150], Growth=.25)
+reef = mat('reef', tint=(.10, .075, .060), rough=.95, shader='seabed', Tint=[.115, .088, .066], Growth=1.0)
 kelp = mat('kelp', tint=(.07, .08, .015), rough=.5, shader='kelp')
 corals = [mat('coral%d' % i, tint=c, rough=.75) for i, c in enumerate([(.42, .060, .075), (.45, .20, .030), (.24, .10, .30), (.50, .38, .26)])]
 kinds = dict(
@@ -35,8 +35,9 @@ kinds = dict(
     gold=dict(Back=[.42, .17, .015], Side=[.62, .34, .05], Mark=[.70, .66, .55], Stripes=2.6, Sway=1.6),
     blue=dict(Back=[.010, .050, .28], Side=[.03, .16, .45], Mark=[.65, .48, .05], Stripes=0.0, Sway=1.8),
     ray=dict(Back=[.045, .050, .060], Side=[.38, .38, .36], Mark=[.2, .2, .2], Stripes=0.0, Sway=3.0),
-    shark=dict(Back=[.055, .070, .080], Side=[.34, .36, .36], Mark=[.08, .09, .10], Stripes=0.0, Sway=22.0))
+    )
 fish = {k: mat('fish_' + k, tint=v['Side'], rough=.35, shader='fish', **v) for k, v in kinds.items()}
+fish['shark'] = mat('fish_shark', tint=(.10, .12, .13), rough=.45, shader='shark')
 whale = mat('whale', tint=(.05, .06, .07), rough=.5, shader='whale')
 jelly = mat('jelly', tint=(.3, .5, .8), glow=(.10, .18, .30), glass=.7, shader='jelly')
 books = [mat('b%d' % i, 'leather', hexa(c, 3), scale=2) for i, c in enumerate(['#8a3a28', '#3f6a55', '#48587f', '#a8843f', '#6b3350'])]
@@ -420,9 +421,93 @@ with thing('fish_gold'):
 with thing('fish_blue'):
     loft(fish['blue'], .22, [(0, .003, .006, 0), (.12, .013, .030, 0), (.40, .019, .050, 0), (.70, .012, .034, 0), (.90, .004, .010, 0), (1, .002, .010, 0)],
          [[(0, .008, .95), (0, .052, 1.18), (0, .006, 1.07), (0, -.006, 1.07), (0, -.052, 1.18), (0, -.008, .95)], [(0, .046, .25), (0, .064, .55), (0, .040, .88), (0, .010, .88)], [(0, -.046, .42), (0, -.062, .65), (0, -.036, .88), (0, -.010, .88)], [(.018, 0, .34), (.050, .006, .50), (.016, -.012, .42)], [(-.018, 0, .34), (-.050, .006, .50), (-.016, -.012, .42)]])
+
+
+def foil(m, length, stations, thick, n=12):
+    """A fin with some thickness: STATIONS go from the body to the tip, each (across, up, place of the front edge,
+    place of the back edge). THICK is how thick it is at the root, as a part of its depth."""
+    vs, us, k = [], [], len(stations)
+    for i, (x, y, f, b_) in enumerate(stations):
+        x0, y0 = stations[max(0, i - 1)][:2]
+        x1, y1 = stations[min(k - 1, i + 1)][:2]
+        ln = math.hypot(x1 - x0, y1 - y0) or 1
+        nx, ny = -(y1 - y0) / ln, (x1 - x0) / ln            # square to the fin
+        deep_ = abs(b_ - f) * length
+        t = thick * deep_ * (1 - .55 * i / (k - 1))
+        for j in range(2 * n):
+            q = j / n if j < n else 2 - j / n
+            h = 1.48 * math.sqrt(max(q, 0)) - .63 * q - 1.76 * q * q + 1.42 * q ** 3 - .51 * q ** 4
+            c = f + (b_ - f) * q
+            sg = 1 if j < n else -1
+            vs.append((x + nx * h * t * sg, y + ny * h * t * sg, (.5 - c) * length))
+            us.append((c, 0))
+    fs = []
+    for i in range(k - 1):
+        for j in range(2 * n):
+            q = [i * 2 * n + j, i * 2 * n + (j + 1) % (2 * n), (i + 1) * 2 * n + (j + 1) % (2 * n), (i + 1) * 2 * n + j]
+            fs.append(q)
+    fs.append([(k - 1) * 2 * n + j for j in range(2 * n)])
+    # Whichever way round shows its outside
+    q = fs[n // 2]
+    a, b_, c = (Vector(vs[q[i]]) for i in range(3))
+    mid = sum((Vector(vs[j]) for j in range(2 * n)), Vector()) / (2 * n)
+    if (b_ - a).cross(c - a).dot(a - mid) < 0: fs = [q[::-1] for q in fs]
+    flat(m, vs, fs, [us[c] for q in fs for c in q])
+
+
+def curve(a, b_, c, n):
+    """N + 1 stations on a bow through A, B and C."""
+    out = []
+    for i in range(n + 1):
+        t = i / n
+        out.append(tuple(2 * (t - .5) * (t - 1) * u - 4 * t * (t - 1) * v + 2 * t * (t - .5) * w for u, v, w in zip(a, b_, c)))
+    return out
+
+
 with thing('fish_shark'):
-    loft(fish['shark'], 2.6, [(0, .01, .01, .02), (.06, .10, .07, .01), (.18, .19, .17, 0), (.38, .21, .23, 0), (.62, .12, .15, .01), (.84, .04, .06, .02), (1, .012, .03, .03)],
-         [[(0, .05, .95), (0, .52, 1.17), (0, .10, 1.04), (0, -.02, 1.02), (0, -.26, 1.10), (0, .01, .95)], [(0, .20, .34), (0, .56, .50), (0, .52, .52), (0, .19, .50)], [(0, .08, .76), (0, .17, .82), (0, .07, .83)], [(.18, -.08, .30), (.66, -.22, .48), (.62, -.22, .50), (.17, -.10, .42)], [(-.18, -.08, .30), (-.66, -.22, .48), (-.62, -.22, .50), (-.17, -.10, .42)]])
+    # A great white, five and a half metres: heavy in front, a thin root to the tail, and a tail like a sickle
+    m_, L_ = fish['shark'], 5.5
+    prof = [(0, .012, .012, .02), (.012, .095, .066, .02), (.04, .195, .145, .015), (.09, .305, .255, 0), (.16, .390, .365, -.02), (.25, .465, .470, -.035), (.35, .490, .510, -.035),
+            (.45, .455, .480, -.02), (.56, .365, .390, .005), (.67, .255, .275, .03), (.77, .160, .175, .05), (.85, .110, .100, .06), (.90, .105, .070, .065), (.94, .070, .055, .07), (.965, .02, .03, .075)]
+    n_, k_ = 40, 90
+    pts_ = np.array(prof)
+    t_ = np.linspace(0, .965, k_) ** 1.0
+    t_ = np.concatenate([np.linspace(0, .09, 22), np.linspace(.09, .965, k_ - 21)[1:]])
+
+    def soft(x):
+        # Smooth through the points and not from one to the next
+        from numpy import interp
+        d_ = np.linspace(-.022, .022, 9)
+        return lambda c: np.mean([interp(np.clip(t_ + q * np.minimum(1, t_ / .05), 0, .965), pts_[:, 0], pts_[:, c]) for q in d_], 0)
+    w_, h_, l_ = (soft(0)(c) for c in (1, 2, 3))
+    w_[0] = h_[0] = .004
+    vs, us, fs = [], [], []
+    for k in range(k_):
+        for i in range(n_):
+            a = 2 * math.pi * i / n_
+            c, s_ = math.cos(a), math.sin(a)
+            # Flatter underneath, and a jaw that sits back from the snout
+            y = s_ * h_[k] * (1 if s_ > 0 else .92)
+            mouth = math.exp(-((t_[k] - .075) / .035) ** 2) * max(0, -s_) ** 1.5
+            y += mouth * .030 - math.exp(-((t_[k] - .115) / .03) ** 2) * max(0, -s_) ** 2 * .030
+            vs.append((c * w_[k] * (1 - .10 * max(0, s_) ** 2), y + l_[k], (.5 - t_[k]) * L_))
+    for k in range(k_ - 1):
+        for i in range(n_):
+            q = [k * n_ + i, (k + 1) * n_ + i, (k + 1) * n_ + (i + 1) % n_, k * n_ + (i + 1) % n_]
+            fs.append(q)
+            us += [(t_[c // n_], 1) for c in q]
+    flat(m_, vs, fs, us)
+    foil(m_, L_, curve((0, .40, .315, .455), (0, .70, .372, .470), (0, .985, .440, .492), 10), .085)                       # the one everybody knows
+    foil(m_, L_, curve((0, .16, .765, .800), (0, .22, .782, .806), (0, .265, .796, .812), 4), .08)
+    foil(m_, L_, curve((0, -.08, .785, .820), (0, -.14, .802, .826), (0, -.19, .818, .834), 4), .08)
+    for sg in (1, -1):
+        foil(m_, L_, curve((sg * .36, -.22, .270, .395), (sg * .88, -.44, .350, .428), (sg * 1.30, -.72, .432, .462), 10), .075)
+        foil(m_, L_, curve((sg * .15, -.23, .600, .655), (sg * .26, -.32, .628, .668), (sg * .34, -.40, .654, .680), 4), .08)
+        # Keels where the tail begins
+        foil(m_, L_, [(sg * .07, .065, .84, .95), (sg * .13, .065, .87, .935), (sg * .150, .065, .89, .925)], .04)
+    foil(m_, L_, curve((0, .05, .905, .985), (0, .46, .960, 1.012), (0, .93, 1.040, 1.062), 12), .07)
+    foil(m_, L_, curve((0, .08, .905, .985), (0, -.32, .952, 1.004), (0, -.70, 1.012, 1.034), 12), .07)
+    for sg in (1, -1): ball(m_, .030, (sg * .235, .085, (.5 - .078) * L_), 14)
 with thing('fish_ray'):
     # Wings that beat: the shader moves it from side to side, so it lies on its flank in its own axes
     loft(fish['ray'], 1.0, [(0, .02, .02, 0), (.12, .20, .045, 0), (.35, .30, .065, 0), (.60, .16, .040, 0), (.80, .03, .018, 0), (1, .006, .006, 0)],
@@ -472,7 +557,7 @@ swim = [dict(object='fish_silver_001', count=170, way='school', speed=1.1, centr
         dict(object='fish_blue_001', count=34, way='reef', speed=.55, centre=[0, .2, -7.4], size=[8.0, 1.5, 2.6], scale=[.8, 1.5]),
         dict(object='fish_silver_001', count=60, way='school', speed=.9, centre=[9.5, 1.0, -2.0], size=[2.8, 1.4, 5.0], scale=[.8, 1.2]),
         dict(object='fish_gold_001', count=22, way='reef', speed=.4, centre=[-8.4, .3, -1.5], size=[2.2, 1.6, 3.6], scale=[.9, 1.5]),
-        dict(object='fish_shark_001', count=1, way='patrol', speed=1.3, centre=[0, 1.5, -13], size=[14, .8, 5], scale=[1, 1]),
+        dict(object='fish_shark_001', count=1, way='patrol', speed=1.75, centre=[0, 1.15, -10.4], size=[23, .7, 6.4], scale=[1, 1]),
         dict(object='fish_ray_001', count=2, way='patrol', speed=.8, centre=[1, .4, -10], size=[10, 1.0, 3.5], scale=[.9, 1.2]),
         dict(object='whale_001', count=1, way='patrol', speed=1.6, centre=[0, 5.0, -40], size=[52, 3, 12], scale=[1, 1]),
         dict(object='jelly_001', count=11, way='drift', speed=.12, centre=[0, 2.1, -11.0], size=[13, 2.0, 5], scale=[.8, 1.7])]

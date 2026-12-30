@@ -34,6 +34,10 @@ pub enum Event {
     /// Encrypted games: someone left while their cards were still needed. The
     /// quitter forfeits what they bet; everybody else is made whole.
     Void { quitter: usize, stacks: Vec<Chips> },
+    /// Something for the dealer. Those chips leave the match for good.
+    Tip { seat: usize, amount: Chips, stack: Chips },
+    /// Practice games: that tip leaves the hand now. It is counted later, as a `Tip`.
+    Toss { seat: usize },
     /// A player left the match.
     Left { seat: usize },
 }
@@ -127,6 +131,38 @@ impl Match {
         self.ended = false;
         self.after();
         Ok(())
+    }
+
+    /// The most that this player may give the dealer without running short:
+    /// a few big blinds always stay behind.
+    pub fn can_tip(&self, seat: usize) -> Chips {
+        let bb = self.rules.blinds(self.hand_no.max(1)).1;
+        let stack = match &self.hand {
+            Some(h) if !self.ended => h.seats[seat].stack,
+            _ => self.stacks[seat],
+        };
+        stack.saturating_sub(4 * bb).min(3 * bb)
+    }
+
+    /// Tips for the dealer, by seat, taken once the blinds are in and before
+    /// anybody acts. Those that would leave a player short are not taken.
+    pub fn tips(&mut self, all: &[(usize, Chips)]) {
+        let Phase::Act(_) = self.phase() else { return };
+        let bb = self.rules.blinds(self.hand_no).1;
+        let mut any = false;
+        for &(seat, amount) in all {
+            let s = &mut self.hand.as_mut().unwrap().seats[seat];
+            if amount > 0 && amount <= 3 * bb && s.stack >= amount + bb {
+                s.stack -= amount;
+                let stack = s.stack;
+                self.push(Event::Tip { seat, amount, stack });
+                any = true;
+            }
+        }
+        if any {
+            // What the first player can do may just have changed.
+            self.after();
+        }
     }
 
     pub fn act(&mut self, seat: usize, action: Action) -> Result<(), Error> {

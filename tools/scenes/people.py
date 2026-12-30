@@ -1,6 +1,6 @@
-"""The six regulars, from the sculpted parts of the Godot client.
+"""The regulars and the dealer: from sculpted parts to what Unreal takes in.
 
-python people.py PARTS OUT, where PARTS holds what tools/scenes/parts.gd wrote.
+python people.py PARTS OUT [name ...], where PARTS holds what tools/art/characters.py wrote.
 """
 import json
 import math
@@ -15,6 +15,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 objects = {}
 mats = {k: bpy.data.materials.new(k) for k in ('puppet', 'fur_long', 'fur_short')}
 for f in sorted(src.glob('*.bin')):
+    if sys.argv[3:] and f.name.split('.')[0] not in sys.argv[3:]: continue
     name = f.stem.replace('.', '_')
     raw = f.read_bytes()
     nv, ni = np.frombuffer(raw, np.uint32, 2)
@@ -27,8 +28,6 @@ for f in sorted(src.glob('*.bin')):
         return a.reshape(n, w)
     v, n = take(np.float32, 3, nv), take(np.float32, 3, nv)
     c, u, ix = take(np.float32, 4, nv), take(np.float32, 2, nv), take(np.uint32, 3, ni // 3)
-    # Godot winds its triangles the other way round.
-    ix = ix[:, ::-1]
     axes = lambda a: np.stack([a[:, 0], -a[:, 2], a[:, 1]], 1)
     me = bpy.data.meshes.new(name)
     me.vertices.add(nv)
@@ -52,7 +51,7 @@ for f in sorted(src.glob('*.bin')):
     ob.select_set(True)
     objects[name] = [m]
 bpy.ops.preferences.addon_enable(module='io_scene_fbx')
-materials = dict(puppet=dict(shader='puppet', params={}), fur_long=dict(shader='fur', params=dict(Len=1.0, Cell=.0030)), fur_short=dict(shader='fur', params=dict(Len=.35, Cell=.0014)))
+materials = dict(puppet=dict(shader='puppet', params={}), fur_long=dict(shader='fur', params=dict(Cell=.0010, Clump=.0065)), fur_short=dict(shader='fur', params=dict(Cell=.0008, Clump=.0045)))
 # One file for each, small enough for every web page that files are uploaded to.
 for kind in sorted({k.split('_')[0] for k in objects}):
     mine = {k: v for k, v in objects.items() if k.split('_')[0] == kind}
@@ -61,4 +60,4 @@ for kind in sorted({k.split('_')[0] for k in objects}):
                              use_mesh_modifiers=False, path_mode='STRIP', embed_textures=False, bake_anim=False, colors_type='LINEAR')
     (out / f'people_{kind}.json').write_text(json.dumps(dict(
         materials=materials, objects=mine, colours=True, nanite=[k for k in mine if not k.endswith('_fur')], lamps=[], views=[], exposure=0, scatter=[]), indent=1))
-    print(kind, len(mine), 'parts')
+    print(kind, len(mine), 'parts', (out / f'people_{kind}.fbx').stat().st_size >> 20, 'MB')

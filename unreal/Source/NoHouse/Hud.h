@@ -41,18 +41,25 @@ public:
 	FSpot PotAt, OfferAt;
 	int64 Pot = 0;
 	bool bShow = true, bOfferShown = false, bPaused = false, bAsking = false;
+	bool bPeek = false, bCanPeek = false;       // the key to see your own cards is down
 	double Time = 0;
 	int32 Clock = -1;                 // the seat on the clock
 	double Left = 0, Total = 45;
 
 	void Say(int32 Seat, const FString& Text, const FLinearColor& Colour = Look::Cream, double Hold = 1.3);
 	void Quote(int32 Seat, const FString& Text, double Hold);
+	/** The dealer speaks, or somebody says something about them. */
+	void HouseSays(const FString& Text, double Hold);
+	FString House;
+	FSpot HouseAt;
+	double HouseFrom = -9, HouseUntil = -9;
 	void ShowBanner(const FString& Text, const FString& Small, double Hold = 2.2);
 
 	// Your turn.
 	TFunction<void(const FString& Kind, int64 To)> Chose;
 	TFunction<void(int64 To)> Counted;
 	TFunction<void(int32 What)> Talk;       // 1 to 8
+	TFunction<void()> Tip;
 	void Ask(const FNews& Legal, int64 Level, int64 Pot, int64 Bb);
 	void Choose(FString Kind);
 	bool CanCheck() const { return Legal.Yes(TEXT("can_check")); }

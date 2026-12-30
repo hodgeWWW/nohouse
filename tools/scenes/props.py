@@ -7,6 +7,9 @@ Y, R, L = .76, .82, .68      # height, half circles of R pulled apart by L each 
 wood = mat('table_wood', 'wood', (.80, .62, .55))
 leather = mat('table_leather', 'leather', (.55, .42, .40))
 felt = mat('table_felt', 'felt', (.034, .165, .10))
+line = mat('table_line', 'felt', (.40, .30, .11))
+name = mat('table_name', 'felt', (.20, .26, .11))
+FONT = Path(__file__).parents[2] / 'client/assets/fonts/AbrilFatface-Regular.ttf'
 brass = mat('table_brass', tint=(.62, .43, .17), rough=.24, metal=1)
 with thing('table'):
     with at((0, Y, 0)):
@@ -15,6 +18,11 @@ with thing('table'):
         rail = [(R - .015 + math.cos(a) * .062, .010 + math.sin(a) * .036) for a in [math.pi - math.pi * 1.25 * k / 18 for k in range(19)]]
         lathe(leather, rail[::-1], segs=128, half=L)
         lathe(wood, [(.10, -.12), (R - .06, -.11), (R + .010, -.100), (R + .028, -.085), (R + .034, -.03), (R + .02, 0)], segs=128, half=L)
+    # Printed on the cloth: the line that bets go over, and the name of the house that there is none of
+    with at((0, Y + .0005, 0)):
+        for r, w in ((.466, .0055), (.452, .0016)): lathe(line, [(r + w / 2, 0), (r - w / 2, 0)], segs=96, half=L, flat=True)
+        text(name, 'NO HOUSE', FONT, .20, .0002, (0, .0004, .062), (-90, 0, 0))
+        for s in (-1, 1): box(name, (.30, .0002, .004), (s * .70, .0001, 0), bevel=0)
     for x in (-.62, .62):
         lathe(wood, [(.36, .03), (.33, .055), (.20, .09), (.13, .16), (.09, .26), (.12, .38), (.14, .46), (.11, .54), (.14, .60), (.26, .65)], (x, 0, 0), segs=56)
     lathe(wood, [(.40, 0), (.41, .012), (.40, .03), (.36, .045), (.001, .045)], segs=64, half=.62)

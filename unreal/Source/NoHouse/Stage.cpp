@@ -488,11 +488,14 @@ void FStage::Tick(double Dt, const FVector& Eye)
 	{
 		UPointLightComponent* C = L.Light.Get();
 		if (!C) continue;
-		if (L.Name == TEXT("lamp")) C->SetIntensity(L.Power * Dim);
-		else if (L.Name == TEXT("neon")) C->SetIntensity(L.Power * Buzz);
-		else if (L.Name == TEXT("fire")) C->SetIntensity(L.Power * (1.0 + 0.22 * Rough(Time * 9.0) + 0.10 * Rough(Time * 23.0)));
+		const double Quiet = 1 - 0.62 * Drama;
+		if (L.Name == TEXT("lamp")) C->SetIntensity(L.Power * Dim * (1 + 0.12 * Drama));
+		else if (L.Name == TEXT("neon")) C->SetIntensity(L.Power * Buzz * Quiet);
+		else if (L.Name == TEXT("fire")) C->SetIntensity(L.Power * (1.0 + 0.22 * Rough(Time * 9.0) + 0.10 * Rough(Time * 23.0)) * Quiet);
 		else if (L.Name == TEXT("search")) C->SetRelativeRotation((ToUnreal(FVector(FMath::Sin(Time * 0.13 + L.Phase) * 2.2, -4.4 + 0.8 * FMath::Sin(Time * 0.21 + L.Phase), -7.5))).Rotation());
+		else if (Drama != Dramatic) C->SetIntensity(L.Power * Quiet);
 	}
+	Dramatic = Drama;
 	for (const TWeakObjectPtr<UMaterialInstanceDynamic>& M : Bulbs)
 	{
 		if (!M.IsValid()) continue;

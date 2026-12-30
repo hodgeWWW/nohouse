@@ -9,7 +9,8 @@ back = mat('card_back', tint=(.4, .05, .05), rough=.5, shader='card')
 eye = mat('eye', tint=(.7, .6, .2), rough=.05, shader='eye')
 lid = mat('lid', tint=(.1, .1, .1), rough=.6, shader='lid')
 lash = mat('lash', tint=(.02, .015, .02), rough=.6)
-clear = mat('d_clear', tint=(.42, .44, .45), rough=.04, glass=.93)
+clear = mat('d_clear', tint=(.42, .44, .45), rough=.04, glass=.86)
+rim = mat('d_rim', tint=(.62, .66, .68), rough=.03, glass=.35)
 drinks = {k: mat('d_' + k, tint=c, rough=.05, glass=g) for k, c, g in (('beer', (.85, .42, .05), .15), ('wine', (.16, .006, .02), .08), ('lime', (.55, .66, .22), .25), ('rose', (.85, .12, .18), .25), ('whiskey', (.70, .27, .04), .25))}
 foam = mat('d_foam', tint=(.85, .80, .66), rough=.9)
 milk = mat('d_milk', tint=(.80, .78, .72), rough=.35)
@@ -36,9 +37,14 @@ def sheet(m, w, h, y, down=False):
     with at((0, y, 0), (0, 0, 180) if down else (0, 0, 0)):
         p = slot(m)
         n = len(p['v'])
-        p['v'] += [(stack[-1] @ Vector(c))[:] for c in ((-w / 2, 0, h / 2), (w / 2, 0, h / 2), (w / 2, 0, -h / 2), (-w / 2, 0, -h / 2))]
-        p['f'].append([n, n + 1, n + 2, n + 3])
-        p['u'] += [(0, 0), (1, 0), (1, 1), (0, 1)]
+        # Fine enough from top to bottom that the edge can curl up (card.hlsl)
+        a, b = 6, 48
+        p['v'] += [(stack[-1] @ Vector((w * (i / a - .5), 0, h * (.5 - j / b))))[:] for j in range(b + 1) for i in range(a + 1)]
+        for j in range(b):
+            for i in range(a):
+                q = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
+                p['f'].append([n + y_ * (a + 1) + x_ for x_, y_ in q])
+                p['u'] += [(x_ / a, y_ / b) for x_, y_ in q]
 
 
 with thing('chip'): lathe(chip, [(.0205, .0055), (.0215, .0046), (.0215, .0009), (.0205, 0), (.001, 0)][::-1] + [(.001, .0055)], segs=36)
@@ -57,22 +63,31 @@ for name, s in (('lash_l', 1), ('lash_r', -1)):
 
 P = lambda *a: [(a[i], a[i + 1]) for i in range(0, len(a), 2)]
 stem = P(.001, 0, .032, 0, .031, .003, .004, .007, .0035, .070, .008, .074)
+edge = lambda r, y, w=.0011: lathe(rim, [(r + w * math.cos(a), y + w * math.sin(a)) for a in [math.pi * 2 * k / 8 for k in range(9)]], segs=48)
 with thing('drink_bear'):
     lathe(clear, P(.001, 0, .034, 0, .036, .006, .040, .125, .037, .125, .033, .012, .001, .011), segs=40)
     lathe(drinks['beer'], P(.001, .012, .0325, .012, .0355, .098, .001, .098), segs=40)
     lathe(foam, P(.001, .097, .036, .097, .0385, .118, .034, .131, .018, .136, .001, .135), segs=40)
 with thing('drink_cat'):
+    edge(.0325, .100)
     lathe(clear, P(.001, 0, .028, 0, .030, .004, .034, .100, .031, .100, .027, .012, .001, .011), segs=40)
     lathe(milk, P(.001, .012, .0265, .012, .0300, .078, .001, .078), segs=40)
 with thing('drink_crow'):
     lathe(clear, stem + P(.030, .082, .038, .105, .033, .142), segs=40)
+    edge(.033, .142)
+    edge(.032, .0025)
     lathe(drinks['wine'], P(.001, .076, .010, .077, .029, .084, .035, .104, .001, .104), segs=40)
 for k, m, b in (('toad', 'lime', olive), ('hare', 'rose', cherry)):
     with thing('drink_' + k):
         lathe(clear, stem + P(.022, .088, .040, .108, .054, .124), segs=40)
-        lathe(drinks[m], P(.001, .077, .010, .078, .022, .090, .043, .113, .001, .113), segs=40)
-        ball(b, .009, (.012, .115, .006))
+        edge(.054, .124)
+        edge(.032, .0025)
+        lathe(drinks[m], P(.001, .077, .010, .078, .022, .090, .034, .1035, .001, .1035), segs=40)
+        # The fruit on its stick, leaning on the edge.
+        ball(b, .0085, (.016, .106, .006))
+        pipe(tan, [(-.004, .097, -.002), (.052, .131, .021)], .0009, 6)
 with thing('drink_croc'):
+    edge(.0375, .085)
     lathe(clear, P(.001, 0, .034, 0, .036, .004, .039, .085, .036, .085, .033, .014, .001, .013), segs=40)
     lathe(drinks['whiskey'], P(.001, .0135, .0325, .0135, .0345, .040, .001, .040), segs=40)
 with thing('ashtray'):
@@ -87,6 +102,37 @@ with thing('button'):
 with thing('deck'):
     box(edges, (.0745, .016, .1045), (0, .008, 0), bevel=.0006)
     with at((0, .0168, 0)): sheet(back, .075, .105, 0)
+# What the dealer works with: a tray of chips let into the felt, a box for tips, and a little telescopic rake
+steel = mat('tray_steel', tint=(.30, .31, .33), rough=.34, metal=1)
+gilt = mat('rake_brass', tint=(.66, .45, .17), rough=.22, metal=1)
+handle = mat('rake_wood', 'wood', (.34, .15, .09), 1.4)
+with thing('tray'):
+    box(steel, (.405, .004, .132), (0, .002, 0), bevel=.001)
+    for s in (-1, 1):
+        box(gilt, (.413, .016, .006), (0, .008, s * .068), bevel=.002, seg=3)
+        box(gilt, (.006, .016, .130), (s * .2035, .008, 0), bevel=.002, seg=3)
+    for i in range(1, 8): box(steel, (.0024, .013, .130), (-.2 + i * .05, .0065, 0), bevel=.001)
+with thing('tipbox'):
+    w, h, d = .092, .070, .074
+    for s in (-1, 1):
+        box(clear, (.0025, h, d - .004), (s * (w / 2 - .003), h / 2 + .004, 0))
+        box(clear, (w - .010, h, .0025), (0, h / 2 + .004, s * (d / 2 - .003)))
+        for z in (-1, 1): box(gilt, (.006, h + .006, .006), (s * (w / 2 - .003), h / 2 + .003, z * (d / 2 - .003)), bevel=.0015)
+    box(gilt, (w + .006, .006, d + .006), (0, .003, 0), bevel=.002, seg=3)
+    # The lid, with a slot
+    for z in (-1, 1): box(gilt, (w + .004, .005, d / 2 - .006), (0, h + .007, z * (d / 4 + .005)), bevel=.0015)
+    for s in (-1, 1): box(gilt, (.022, .005, .018), (s * (w / 2 - .009), h + .007, 0), bevel=.001)
+with thing('rake_head'):
+    box(handle, (.205, .026, .013), (0, .0145, 0), bevel=.004, seg=3)
+    box(gilt, (.210, .004, .017), (0, .0035, 0), bevel=.0015)
+    box(gilt, (.030, .022, .022), (0, .022, .004), bevel=.004, seg=3)
+    ball(gilt, .0085, (0, .030, .012), 16)
+# One metre from the head to the hand, along +Z, to be stretched
+with thing('rake_rod'):
+    for a, b, r in ((0, .36, .0034), (.34, .70, .0046), (.68, 1, .0058)): pipe(gilt, [(0, 0, a), (0, 0, b)], r, 16)
+with thing('rake_grip'):
+    pipe(handle, [(0, 0, 0), (0, 0, .15)], .0105, 18)
+    for z in (0, .15): ball(gilt, .0125, (0, 0, z), 16)
 with thing('puff'):
     picture(puff, 1, 1)
 with thing('spark'): ball(spark, .0014, (0, 0, 0), 6)

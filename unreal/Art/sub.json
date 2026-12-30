@@ -294,25 +294,9 @@
   "seabed": {
    "tex": null,
    "tint": [
-    0.16,
-    0.15,
-    0.115
-   ],
-   "rough": 0.95,
-   "metal": null,
-   "glow": null,
-   "glass": 0.0,
-   "bump": 1.0,
-   "scale": 1.0,
-   "shader": "seabed",
-   "params": {}
-  },
-  "reef": {
-   "tex": null,
-   "tint": [
-    0.12,
-    0.08,
-    0.09
+    0.24,
+    0.19,
+    0.125
    ],
    "rough": 0.95,
    "metal": null,
@@ -323,9 +307,32 @@
    "shader": "seabed",
    "params": {
     "Tint": [
-     0.09,
-     0.085,
-     0.08
+     0.3,
+     0.235,
+     0.15
+    ],
+    "Growth": 0.25
+   }
+  },
+  "reef": {
+   "tex": null,
+   "tint": [
+    0.1,
+    0.075,
+    0.06
+   ],
+   "rough": 0.95,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0,
+   "shader": "seabed",
+   "params": {
+    "Tint": [
+     0.115,
+     0.088,
+     0.066
     ],
     "Growth": 1.0
    }
@@ -541,36 +548,18 @@
   "fish_shark": {
    "tex": null,
    "tint": [
-    0.34,
-    0.36,
-    0.36
+    0.1,
+    0.12,
+    0.13
    ],
-   "rough": 0.35,
+   "rough": 0.45,
    "metal": null,
    "glow": null,
    "glass": 0.0,
    "bump": 1.0,
    "scale": 1.0,
-   "shader": "fish",
-   "params": {
-    "Back": [
-     0.055,
-     0.07,
-     0.08
-    ],
-    "Side": [
-     0.34,
-     0.36,
-     0.36
-    ],
-    "Mark": [
-     0.08,
-     0.09,
-     0.1
-    ],
-    "Stripes": 0.0,
-    "Sway": 22.0
-   }
+   "shader": "shark",
+   "params": {}
   },
   "whale": {
    "tex": null,
@@ -7601,16 +7590,16 @@
    "object": "fish_shark_001",
    "count": 1,
    "way": "patrol",
-   "speed": 1.3,
+   "speed": 1.75,
    "centre": [
     0,
-    1.5,
-    -13
+    1.15,
+    -10.4
    ],
    "size": [
-    14,
-    0.8,
-    5
+    23,
+    0.7,
+    6.4
    ],
    "scale": [
     1,

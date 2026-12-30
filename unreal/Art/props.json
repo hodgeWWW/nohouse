@@ -42,6 +42,34 @@
    "bump": 1.0,
    "scale": 2.0
   },
+  "table_line": {
+   "tex": "felt",
+   "tint": [
+    0.4,
+    0.3,
+    0.11
+   ],
+   "rough": 1.0,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 2.0
+  },
+  "table_name": {
+   "tex": "felt",
+   "tint": [
+    0.2,
+    0.26,
+    0.11
+   ],
+   "rough": 1.0,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 2.0
+  },
   "table_brass": {
    "tex": null,
    "tint": [
@@ -64,7 +92,9 @@
    "table_felt",
    "table_brass",
    "table_leather",
-   "table_wood"
+   "table_wood",
+   "table_line",
+   "table_name"
   ],
   "chair_001": [
    "table_leather",

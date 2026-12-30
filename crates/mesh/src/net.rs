@@ -25,7 +25,7 @@ use tokio::sync::mpsc;
 
 const ALPN: &[u8] = b"nohouse/1";
 /// Everyone in a room must run rules and messages that match exactly.
-pub(crate) const VERSION: u32 = 4;
+pub(crate) const VERSION: u32 = 6;
 const PREFIX: &str = "NH1-";
 pub const SEATS: usize = 6;
 const MAX_FRAME: usize = 32 * 1024;
@@ -65,6 +65,8 @@ pub enum Cmd {
     NextHand,
     Act(Action),
     Emote(u8),
+    /// Something for the dealer.
+    Tip,
     Look(f32, f32),
     /// Host only: seat a computer player.
     Bot { name: String, look: u8 },
@@ -94,7 +96,11 @@ pub enum Say {
     /// is reachable.
     Invite { code: String, online: bool },
     Lobby { me: usize, players: Vec<Face>, rules: Rules },
-    Begin { me: usize, players: Vec<Face>, rules: Rules },
+    /// `turn` moves everybody that many chairs on, the same for all, so that
+    /// nobody always sits in the same place of the room.
+    Begin { me: usize, players: Vec<Face>, rules: Rules, turn: u8 },
+    /// The room's owner is gone; this player can start the next match.
+    Host { seat: usize },
     /// Whether strangers can find the room in the public lobby.
     Listing { state: Listing },
     Look { seat: usize, yaw: f32, pitch: f32 },
@@ -315,6 +321,11 @@ struct Hall {
     queued: Option<(Vec<Player>, Rules, [u8; 32])>,
     /// Players this side keeps calling.
     calling: Vec<EndpointId>,
+    /// Whose connection broke, and when.
+    lost: Vec<(EndpointId, Instant)>,
+    /// The place of whoever may start the next match: the owner, or if gone the
+    /// first person after.
+    boss: usize,
     /// Sent away by the host.
     kicked: Vec<EndpointId>,
     bots: Vec<Bot>,
@@ -359,6 +370,8 @@ struct Brain {
     act_at: Option<Instant>,
     /// Something to say, and when.
     say: Option<(Instant, u8)>,
+    /// Won a good pot and remembers the dealer, and when.
+    tip: Option<Instant>,
 }
 
 impl Brain {
@@ -369,13 +382,16 @@ impl Brain {
 
     fn hear(&mut self, me: usize, n: &News) {
         let mut rng = rand::thread_rng();
+        if matches!(n, News::Game(Event::Pot { winners, .. }) if winners.iter().any(|w| w.0 == me)) && rng.gen_bool(0.2) {
+            self.tip = Some(Self::after(1.0, 2.0));
+        }
         // The numbers are places on the wheel of things to say; each has
         // three wordings, eight apart.
         let (chance, lines): (f64, &[u8]) = match n {
             News::Game(Event::Pot { winners, .. }) if winners.iter().any(|w| w.0 == me) => (0.25, &[4, 8, 7]),
             News::Game(Event::Bet { all_in: true, seat, .. }) if *seat != me => (0.3, &[1, 6, 5]),
             News::Game(Event::Bet { kind: "raise", seat, .. }) if *seat != me => (0.08, &[1, 5]),
-            News::Emote { .. } => (0.2, &[4, 6, 7, 5]),
+            News::Emote { id, .. } if *id != crate::table::TIP => (0.2, &[4, 6, 7, 5]),
             _ => return,
         };
         if self.say.is_none() && rng.gen_bool(chance) {
@@ -386,6 +402,9 @@ impl Brain {
     fn think(&mut self, t: &mut Table, now: f64) {
         if t.over {
             return;
+        }
+        if self.tip.take_if(|t| *t <= Instant::now()).is_some() {
+            t.tip();
         }
         if t.node().can_start() {
             t.start_hand(now);
@@ -426,8 +445,8 @@ async fn run(who: Who, host: Option<EndpointAddr>, rules: Rules, mut cmds: mpsc:
     let me = Player { addr: address(&ep), name, look };
     let mut h = Hall {
         ep: ep.clone(), hosting: host.is_none(), players: vec![me.clone()], me, host, rules, links: vec![], game: None,
-        say, net: net.clone(), start: Instant::now(), code: String::new(), early: vec![], queued: None, calling: vec![],
-        kicked: vec![], bots: vec![], bot_ids: vec![], brain: style.map(|style| Brain { style, act_at: None, say: None }), public: None, door: None, listing: Listing::Off,
+        say, net: net.clone(), start: Instant::now(), code: String::new(), early: vec![], queued: None, calling: vec![], lost: vec![], boss: 0,
+        kicked: vec![], bots: vec![], bot_ids: vec![], brain: style.map(|style| Brain { style, act_at: None, say: None, tip: None }), public: None, door: None, listing: Listing::Off,
     };
     let door = tokio::spawn({
         let (ep, net) = (ep.clone(), net.clone());
@@ -552,6 +571,7 @@ impl Hall {
                 Cmd::NextHand => t.start_hand(now),
                 Cmd::Act(a) => drop(t.act(a, now)),
                 Cmd::Emote(e) => t.emote(e),
+                Cmd::Tip => drop(t.tip()),
                 _ => {}
             }
         }
@@ -653,6 +673,7 @@ impl Hall {
         self.links.retain(|l| players.iter().any(|p| p.addr.id == l.id));
         self.players = players.clone();
         self.door = None;
+        self.boss = 0;
         self.game = Some(Match { me, players, rules, seed, nonces, table: None, since: Instant::now() });
         self.seat();
         Ok(())
@@ -671,7 +692,20 @@ impl Hall {
         }
         let ids = g.players.iter().map(|p| p.addr.id).collect();
         g.table = Some(Table::new(g.me, self.ep.secret_key().clone(), ids, h.finalize().into(), g.rules, now));
-        let _ = self.say.send(Say::Begin { me: g.me, players: faces(&g.players, &self.bot_ids), rules: g.rules });
+        let _ = self.say.send(Say::Begin { me: g.me, players: faces(&g.players, &self.bot_ids), rules: g.rules, turn: g.seed[1] % g.players.len() as u8 });
+    }
+
+    /// Who may start the next match. An owner who only lost the connection for a
+    /// moment stays in charge.
+    fn boss(&self, patient: bool) -> Option<usize> {
+        let g = self.game.as_ref()?;
+        let away = |i: usize| {
+            let id = g.players[i].addr.id;
+            let lost = self.lost.iter().find(|l| l.0 == id).map(|l| l.1.elapsed());
+            let bye = g.table.as_ref().is_some_and(|t| t.said_bye(i));
+            i != g.me && !self.links.iter().any(|l| l.id == id) && (bye || !patient || lost.is_some_and(|l| l > Duration::from_secs(15)))
+        };
+        (0..g.players.len()).find(|&i| !self.bot_ids.contains(&g.players[i].addr.id) && !away(i))
     }
 
     fn seat_of(&self, id: EndpointId) -> Option<usize> {
@@ -695,6 +729,7 @@ impl Hall {
                     return Ok(());
                 }
                 self.links.push(Link { id, conn, tx });
+                self.lost.retain(|l| l.0 != id);
                 if let Some(g) = &mut self.game {
                     let mine = g.nonces[g.me].unwrap();
                     if let Some(t) = &mut g.table {
@@ -711,6 +746,7 @@ impl Hall {
                     return Ok(());
                 }
                 self.links.retain(|l| l.id != id);
+                self.lost.push((id, Instant::now()));
                 let seat = self.seat_of(id);
                 if let Some(g) = &mut self.game {
                     if let (Some(t), Some(s)) = (&mut g.table, seat) {
@@ -768,7 +804,7 @@ impl Hall {
                 self.rules = rules;
                 self.lobby();
             }
-            Wire::Begin(p, rules, seed) if from_host && (2..=SEATS).contains(&p.len()) && sane(&rules) => {
+            Wire::Begin(p, rules, seed) if (from_host || seat.is_some() && self.boss(false) == seat) && (2..=SEATS).contains(&p.len()) && sane(&rules) => {
                 self.queued = Some((p, rules, seed));
                 return self.begin_queued();
             }
@@ -798,6 +834,11 @@ impl Hall {
     fn beat(&mut self) -> End {
         self.begin_queued()?;
         let now = self.now();
+        if let Some(b) = self.boss(true).filter(|&b| b != self.boss) {
+            self.boss = b;
+            self.hosting = self.game.as_ref().is_some_and(|g| g.me == b);
+            self.tell(Say::Host { seat: b });
+        }
         if let Some(g) = &mut self.game {
             if let Some(t) = &mut g.table {
                 t.tick(now);

@@ -1,4 +1,5 @@
 #include "Table.h"
+#include "Moves.h"
 #include "Components/AudioComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
@@ -10,28 +11,6 @@
 #include "Voices.h"
 
 double FTable::Tempo = 1.7;
-
-namespace
-{
-	const double Y = 0.7665;          // just above the felt
-	const double BoardScale = 1.72;
-	const FVector RestAt[2] = {FVector(0.21, Y + 0.022, 0.40), FVector(-0.21, Y + 0.022, 0.40)};
-	const FVector Flat(90, 180, 0);
-
-	double InOut(double K) { return 0.5 - 0.5 * FMath::Cos(K * PI); }
-	double OutCubic(double K) { return 1 - FMath::Pow(1 - K, 3.0); }
-	double OutQuad(double K) { return 1 - (1 - K) * (1 - K); }
-	double OutBack(double K) { const double Q = K - 1; return 1 + 2.70158 * Q * Q * Q + 1.70158 * Q * Q; }
-	double Range(double A, double B) { return FMath::FRandRange(A, B); }
-	FQuat Turned(const FVector& Deg) { return FAxes::Turn(Deg.X, Deg.Y, Deg.Z).Quat(); }
-
-	FTweenRef Move(double Long, TFunction<void(double)> Step, double Delay = 0)
-	{
-		return FScript::Now().Tween(Long * FTable::Tempo, MoveTemp(Step), Delay * FTable::Tempo);
-	}
-}
-
-const FVector FTable::PotAt(0, Y, -0.13);
 
 // ---------------------------------------------------------------- cards and chips
 
@@ -55,57 +34,127 @@ void FCard::Tint(const FLinearColor& C, float Shine)
 
 void FCard::Pose() { Spin->At = {FAxes::Turn(0, 0, Turned * 180), FVector(0, High, 0)}; }
 
-void FChips::Set(int64 V)
+void FCard::Curl(double K)
 {
-	if (V == Amount) return;
-	if (!Node->Shape.IsValid()) Node->Shape = Parts::Many(TEXT("chip"), 3);
-	Amount = V;
-	UInstancedStaticMeshComponent* C = Cast<UInstancedStaticMeshComponent>(Node->Shape.Get());
-	if (!C) return;
-	C->ClearInstances();
-	struct FKind { int64 Worth; FLinearColor Colour; };
-	static const FKind Kinds[] = {{1, {0.62f, 0.58f, 0.50f}}, {5, {0.42f, 0.035f, 0.035f}}, {25, {0.03f, 0.20f, 0.09f}}, {100, {0.022f, 0.022f, 0.028f}}, {500, {0.17f, 0.04f, 0.26f}}, {2500, {0.50f, 0.30f, 0.05f}}};
-	TArray<TPair<int32, int32>> Columns;      // how many, of which
+	if (K == Curled) return;
+	Curled = K;
+	for (const FNodeRef& N : {Face, Back}) if (UMaterialInstanceDynamic* M = Parts::Paint(N)) M->SetScalarParameterValue(TEXT("Bend"), K * 1.15);
+}
+
+TArray<int32> FChips::Change(int64 V)
+{
+	TArray<int32> Out;
 	int64 Rest = FMath::Max<int64>(0, V);
 	for (int32 I = 0; I < 6; ++I)
 	{
-		const int64 D = Kinds[I].Worth;
+		const int64 D = ChipKinds[I].Worth;
 		int64 Count = Rest / D;
 		if (I < 5)
 		{
-			const int64 Ratio = Kinds[I + 1].Worth / D;
+			const int64 Ratio = ChipKinds[I + 1].Worth / D;
 			Count %= Ratio;
 			// Keep some small change in front of you, like a person would.
 			if (D > 1 && Rest - Count * D >= Ratio * D * 2) Count += Ratio;
 			Rest -= Count * D;
 		}
-		for (; Count > 0; Count -= 10) Columns.Add({int32(FMath::Min<int64>(Count, 10)), I});
+		for (; Count > 0 && Out.Num() < 400; --Count) Out.Add(I);
 	}
+	return Out;
+}
+
+int64 FChips::Worth() const
+{
+	int64 Sum = 0;
+	for (const int32 K : What) Sum += ChipKinds[K].Worth;
+	return Sum;
+}
+
+TArray<FPlace> FChips::Columns(const TArray<int32>& What, int32 Seed)
+{
 	// Hexagonal packing, spiralling out from the first column.
 	static const FVector2D Spots[] = {{0, 0}, {1, 0}, {0.5, 0.87}, {-0.5, 0.87}, {-1, 0}, {1.5, 0.87}, {-1.5, 0.87}, {0, 1.74}, {1, 1.74}, {-1, 1.74}, {0.5, -0.87}, {-0.5, -0.87}, {1.5, -0.87}, {-1.5, -0.87}};
 	FRandomStream Dice(Seed);
-	TArray<FTransform> Where;
-	TArray<int32> What;
-	for (int32 K = 0; K < Columns.Num(); ++K)
+	TArray<FPlace> Out;
+	Out.SetNum(What.Num());
+	int32 Column = 0;
+	// The dear ones stand in the middle.
+	for (int32 Kind = 5; Kind >= 0; --Kind)
 	{
-		const TPair<int32, int32>& Col = Columns[Columns.Num() - 1 - K];
-		const FVector2D S = Spots[K % 14] * 0.046;
-		const double Up = K / 14 * 10 * 0.0056;
-		for (int32 J = 0; J < Col.Key; ++J)
+		int32 High = 0;
+		for (int32 I = 0; I < What.Num(); ++I)
 		{
-			Where.Add(FPlace{FAxes::Turn(0, Dice.FRand() * 360, 0), FVector(S.X + Dice.FRandRange(-0.001f, 0.001f), Up + J * 0.0056, S.Y + Dice.FRandRange(-0.001f, 0.001f))}.Unreal());
-			What.Add(Col.Value);
+			if (What[I] != Kind) continue;
+			if (High == 10) { High = 0; ++Column; }
+			const FVector2D S = Spots[Column % 14] * 0.046;
+			Out[I] = {FAxes::Turn(0, Dice.FRand() * 360, 0), FVector(S.X + Dice.FRandRange(-0.0013f, 0.0013f), (Column / 14 * 10 + High) * 0.0056, S.Y + Dice.FRandRange(-0.0013f, 0.0013f))};
+			++High;
 		}
+		if (High) ++Column;
 	}
-	if (Where.IsEmpty()) return;
+	return Out;
+}
+
+void FChips::Pour(const TArray<int32>& More)
+{
+	FRandomStream Dice(Seed + At.Num());
+	for (const int32 K : More)
+	{
+		// Falls somewhere near the middle and comes to lie on whatever is there.
+		const double Far = 0.020 * FMath::Sqrt(double(At.Num() + 1)) * FMath::Sqrt(Dice.FRand()), A = Dice.FRand() * TWO_PI;
+		FVector P(FMath::Cos(A) * FMath::Min(Far, 0.13) * 1.25, 0, FMath::Sin(A) * FMath::Min(Far, 0.13) * 0.85);
+		FVector Slope = FVector::ZeroVector;
+		for (const FPlace& Q : At)
+		{
+			const FVector2D D(P.X - Q.O.X, P.Z - Q.O.Z);
+			const double Gap = D.Size();
+			if (Gap > 0.0405 || Q.O.Y + 0.0056 <= P.Y - 1e-6) continue;
+			P.Y = Q.O.Y + 0.0056;
+			// Half on another one it leans over.
+			Slope = Gap > 0.016 ? FVector(D.X, 0, D.Y) / Gap : FVector::ZeroVector;
+		}
+		const double Lean = Slope.IsZero() ? 0 : FMath::Min(0.17, P.Y / 0.045);
+		const FVector Axis = FVector::CrossProduct(FVector(0, 1, 0), Slope).GetSafeNormal(1e-9, FVector(1, 0, 0));
+		At.Add({FAxes::About(Axis, Lean) * FAxes::Turn(0, Dice.FRand() * 360, 0), P - FVector(0, Lean * 0.010, 0)});
+		What.Add(K);
+	}
+	Amount = Worth();
+}
+
+void FChips::Paint(const FNodeRef& Node, const TArray<FPlace>& At, const TArray<int32>& What)
+{
+	if (!Node->Shape.IsValid()) Node->Shape = Parts::Many(TEXT("chip"), 3);
+	UInstancedStaticMeshComponent* C = Cast<UInstancedStaticMeshComponent>(Node->Shape.Get());
+	if (!C) return;
+	C->ClearInstances();
+	if (At.IsEmpty()) return;
+	TArray<FTransform> Where;
+	Where.Reserve(At.Num());
+	for (const FPlace& P : At) Where.Add(P.Unreal());
 	C->AddInstances(Where, false);
 	for (int32 I = 0; I < What.Num(); ++I)
 	{
-		const FLinearColor& Q = Kinds[What[I]].Colour;
+		const FLinearColor& Q = ChipKinds[What[I]].Colour;
 		C->SetCustomDataValue(I, 0, Q.R, false);
 		C->SetCustomDataValue(I, 1, Q.G, false);
 		C->SetCustomDataValue(I, 2, Q.B, I == What.Num() - 1);
 	}
+}
+
+void FChips::Set(int64 V)
+{
+	if (V == Amount) return;
+	Amount = V;
+	At.Reset();
+	What.Reset();
+	const TArray<int32> All = Change(V);
+	if (bHeap) Pour(All);
+	else
+	{
+		What = All;
+		At = Columns(All, Seed);
+	}
+	Amount = V;
+	Draw();
 }
 
 // ---------------------------------------------------------------- the clock
@@ -230,8 +279,8 @@ void FAshtray::Tick(double Dt, const FVector& Eye, FVoices& Sound)
 FPlace FTable::SeatAt(int32 I, int32 N)
 {
 	// An even walk round the edge: two straight sides and two half circles.
-	const double L = 0.68, R = 1.09, Bend = PI * R;
-	double U = FMath::Fmod((4 * L + 2 * Bend) * I / N + L, 4 * L + 2 * Bend);
+	const double L = 0.68, R = 1.09, Bend = PI * R, Round = 4 * L + 2 * Bend;
+	double U = FMath::Fmod(L + Round / 2 + Round * (I % N + 1) / (N + 1), Round);
 	const auto At = [](double X, double Z, double Yaw) { return FPlace{FAxes::Turn(0, FMath::RadiansToDegrees(Yaw), 0), FVector(X, 0, Z)}; };
 	if (U < 2 * L) return At(L - U, R, PI);
 	U -= 2 * L;
@@ -242,10 +291,20 @@ FPlace FTable::SeatAt(int32 I, int32 N)
 	return At(L + R * FMath::Sin(U / R), -R * FMath::Cos(U / R), -U / R);
 }
 
-FTable::FTable(FStage& InStage, FVoices& InSound, const TArray<FString>& InKinds, bool bInMe) : Kinds(InKinds), Stage(InStage), Sound(InSound), bMe(bInMe)
+FTable::FTable(FStage& InStage, FVoices& InSound, const TArray<FString>& InKinds, bool bInMe, int32 Shift) : Kinds(InKinds), Stage(InStage), Sound(InSound), bMe(bInMe)
 {
 	N = Kinds.Num();
 	Parts::Add(World, TEXT("table"));
+	{
+		// On the long side everything lies in the middle; whoever sits further out has it brought closer.
+		const FPlace P = SeatAt(Shift, N);
+		Mid = {P.B * FAxes::Turn(0, 180, 0), (P * FVector(0, 0, 1.09)) * 0.55};
+	}
+	for (int32 S = 0; S < 2; ++S)
+	{
+		MyHand[S] = RestAt[S];
+		MyWrist[S] = Turned(Flat);
+	}
 	const auto Pile = [this](const FPlace& At) {
 		FChips C;
 		C.Node = World.Add();
@@ -257,7 +316,7 @@ FTable::FTable(FStage& InStage, FVoices& InSound, const TArray<FString>& InKinds
 	{
 		FSeat S;
 		S.Root = World.Add();
-		S.Root->At = SeatAt(I, N);
+		S.Root->At = SeatAt(I + Shift, N);
 		S.Pit = Parts::Add(*S.Root, TEXT("trap_frame"), false);
 		S.Pit->bShow = false;
 		for (int32 K = 0; K < 2; ++K)
@@ -274,29 +333,32 @@ FTable::FTable(FStage& InStage, FVoices& InSound, const TArray<FString>& InKinds
 		const TSharedPtr<FPuppet> P = MakeShared<FPuppet>(*S.Drop, Kinds[I], bMine);
 		P->Hand[0] = RestAt[0];
 		P->Hand[1] = RestAt[1];
-		P->Gaze = FVector(0, 0.85, 0.05);
+		P->Gaze = Mid * FVector(0, 0.85, 0.05);
 		People.Add(P);
 		Cigars.Add(P->SmokeAt && !bMine ? MakeShared<FSmoke>(0.7) : TSharedPtr<FSmoke>());
 		Live.Add(true);
-		Holding.Add(false);
 		TurnOf.Add(0);
 		Busy.Add(false);
+		NextWhim.Add(Range(4, 22));
+		Until.Add(0);
 		Holes.AddDefaulted();
-		Stacks.Add(Pile(bMine ? Here(-0.15, 0.61) : Here(-0.27, 0.52)));
+		Stacks.Add(Pile(bMine ? Here(-0.15, 0.61) : Here(-0.275, 0.525)));
 		Bets.Add(Pile(bMine ? Here(-0.04, 0.80) : Here(0, 0.71)));
 		const TSharedPtr<FAshtray> T = MakeShared<FAshtray>(World);
-		T->Node->At = bMine ? Here(-0.36, 0.79) : Here(0.29, 0.50);
+		T->Node->At = bMine ? Here(-0.36, 0.79) : Here(0.27, 0.535);
 		Trays.Add(T);
 		Glasses.Add(Drink(World, Kinds[I]));
-		Glasses[I]->At = bMine ? Here(-0.54, 0.76) : Here(-0.375, 0.585);
+		Glasses[I]->At = bMine ? Here(0.29, 0.60) : Here(-0.365, 0.455);
 	}
-	Pot = Pile({FAxes(), PotAt});
+	Pot = Pile({Mid.B, PotAt()});
+	Pot.bHeap = Pushed.bHeap = true;
 	Offer = Pile({Seats[0].Root->At.B, Spot(0, -0.16, 0.80)});
 	Button = Parts::Add(World, TEXT("button"));
-	Button->At.O = FVector(0, Y, 0);
+	Button->At = {Mid.B, Mid * FVector(0, Y, 0)};
+	Eye = Seats[0].Root->At * FVector(0, 1.55, -0.02);
 	Button->bShow = bMe;
 	Deck = Parts::Add(World, TEXT("deck"));
-	Deck->bShow = false;
+	SetUpHouse();
 }
 
 FTable::~FTable() = default;
@@ -310,11 +372,28 @@ FVector FTable::HeadPos(int32 I) const { return I == 0 && bMe ? Spot(0, 0, 0.1, 
 void FTable::Tick(double Dt)
 {
 	Time += Dt;
+	if (bMe) Peeking(Dt);
 	// Attention: people watch whoever is acting; whoever is acting watches the pot or their cards.
 	for (int32 I = 0; I < N; ++I)
 	{
 		FPuppet& P = *People[I];
 		if (Busy[I]) continue;
+		if (Time > NextWhim[I])
+		{
+			// Hands that have nothing to do find something.
+			NextWhim[I] = Time + Range(11, 34) * (I == Active ? 0.4 : 1.0);
+			if (Live[I] && !(I == 0 && bMe) && Time > Until[I] && FVector::Dist(P.Hand[1], RestAt[1]) < 0.01)
+			{
+				if (I == Active && FMath::FRand() < 0.55) Ponder(I);
+				else Fiddle(I);
+			}
+		}
+		if (Time < Until[I] && !Holes[I].IsEmpty())
+		{
+			P.bSteered = false;
+			P.Gaze = Holes[I][0]->Node->Global().O;
+			continue;
+		}
 		if (const FVector2D* D = Looks.Find(I))
 		{
 			P.bSteered = true;
@@ -323,10 +402,11 @@ void FTable::Tick(double Dt)
 		else if (I == Active)
 		{
 			const double Phase = FMath::Fmod(Time + I * 1.7, 4.4);
-			P.Gaze = Phase < 1.3 ? (Holding[I] && !Holes[I].IsEmpty() ? Holes[I][0]->Node->Global().O : Spot(I, 0, 0.55)) : Phase < 2.8 ? FVector(0, 0.8, 0.05) : HeadPos(0);
+			P.Gaze = Phase < 1.3 ? Spot(I, 0, 0.55) : Phase < 2.8 ? Mid * FVector(0, 0.8, 0.05) : HeadPos(0);
 		}
 		else if (Active >= 0) P.Gaze = HeadPos(Active);
 	}
+	TickHouse(Dt);
 	for (int32 I = 0; I < N; ++I)
 	{
 		if (!Seats[I].Drop->bShow) { if (Cigars[I]) Cigars[I]->bOn = false; }
@@ -348,16 +428,21 @@ FTweenRef FTable::Reach(int32 I, int32 Side, const FVector& To, const FVector& T
 
 FTweenRef FTable::ReachQuat(int32 I, int32 Side, const FVector& To, const FQuat& Turn, double D)
 {
-	if (Side == 0 && Holding[I]) return Move(D, [](double) {});
-	const TSharedPtr<FPuppet> P = People[I];
-	const FVector A = P->Hand[Side];
-	const FQuat Q = P->Wrist[Side];
+	const TSharedPtr<FPuppet> P = I < 0 ? House : People[I];
+	// While the player peeks their hands are over the cards. What they would do otherwise goes on underneath.
+	const bool bMine = bMe && I == 0;
+	FVector* H = I < 0 ? &HouseHand[Side] : bMine ? &MyHand[Side] : &P->Hand[Side];
+	FQuat* W = I < 0 ? &HouseWrist[Side] : bMine ? &MyWrist[Side] : &P->Wrist[Side];
+	const FVector A = *H;
+	const FQuat Q = *W;
 	FTweenRef& Now = Hands.FindOrAdd(I * 2 + Side);
 	if (Now) Now->Stop();
-	Now = Move(D, [P, A, Q, To, Turn, Side](double T) {
-		const double K = InOut(T);
-		P->Hand[Side] = FMath::Lerp(A, To, K) + FVector(0, FMath::Sin(K * PI) * 0.035, 0);
-		P->Wrist[Side] = FQuat::Slerp(Q, Turn, K);
+	// Quick off the mark and soft at the end, over the top of things, the wrist a little ahead of the arm.
+	const double Lift = FMath::Clamp(FVector::Dist(A, To) * 0.16, 0.0, 0.05);
+	Now = Move(D, [P, H, W, A, Q, To, Turn, Lift](double T) {
+		const double S = FMath::Pow(T, 0.82), K = S * S * S * (S * (S * 6 - 15) + 10), R = FMath::Min(1.0, T * 1.25);
+		*H = FMath::Lerp(A, To, K) + FVector(0, FMath::Sin(K * PI) * Lift, 0);
+		*W = FQuat::Slerp(Q, Turn, InOut(R));
 	});
 	return Now;
 }
@@ -367,7 +452,6 @@ void FTable::Rest(int32 I, double D)
 	People[I]->Lean = 0;
 	for (int32 S = 0; S < 2; ++S)
 	{
-		if (S == 0 && Holding[I]) continue;
 		People[I]->Grip(S, EGrip::Rest);
 		Reach(I, S, RestAt[S], Flat, D);
 	}
@@ -384,17 +468,42 @@ FTweenRef FTable::Fly(const FNodeRef& Node, const FPlace& To, double D, double L
 	});
 }
 
+FCo FTable::Slide(TArray<int32> What, TArray<FPlace> From, TArray<FPlace> To, double D, double Hop)
+{
+	if (What.IsEmpty()) co_return;
+	const FNodeRef Node = World.Add();
+	FChips::Paint(Node, From, What);
+	TArray<double> Late;
+	for (const FPlace& P : From) Late.Add(FMath::Clamp((P.O.Y - Y) / 0.056, 0.0, 1.0) * 0.10 + Range(0, 0.13));
+	co_await FScript::Until(Move(D, [Node, From, To, Late, Hop](double K) {
+		UInstancedStaticMeshComponent* C = Cast<UInstancedStaticMeshComponent>(Node->Shape.Get());
+		if (!C) return;
+		TArray<FTransform> Now;
+		Now.Reserve(From.Num());
+		for (int32 I = 0; I < From.Num(); ++I)
+		{
+			const double T = FMath::Clamp((K - Late[I]) / 0.77, 0.0, 1.0), E = OutCubic(T);
+			FPlace P = From[I].Towards(To[I], E);
+			P.O.Y += FMath::Sin(E * PI) * Hop * (0.5 + 4 * Late[I]);
+			Now.Add(P.Unreal());
+		}
+		C->BatchUpdateInstancesTransforms(0, Now, false, true, true);
+	}));
+	World.Remove(Node);
+}
+
 FCo FTable::MoveChips(int64 Amount, FPlace From, FPlace To, double D, double Delay)
 {
 	if (Amount <= 0) co_return;
-	FChips C;
-	C.Node = World.Add();
-	C.Node->At = From;
-	C.Seed = FMath::Rand();
-	C.Set(Amount);
 	if (Delay > 0) co_await Wait(Delay);
-	co_await FScript::Until(Fly(C.Node, To, D, 0.035));
-	World.Remove(C.Node);
+	const TArray<int32> What = FChips::Change(Amount);
+	TArray<FPlace> A = FChips::Columns(What, 3), B = A;
+	for (int32 I = 0; I < What.Num(); ++I)
+	{
+		A[I] = From * A[I];
+		B[I] = To * B[I];
+	}
+	co_await Slide(What, A, B, D, 0.010);
 }
 
 // ---------------------------------------------------------------- cards
@@ -424,39 +533,55 @@ FCo FTable::TurnOver(FCardRef C, double Long, double To, bool bJump)
 
 FPlace FTable::Lay(int32 I, int32 K) const
 {
-	return {Seats[I].Root->At.B * FAxes::About(FVector(0, 1, 0), PI + (K ? -0.10 : 0.09)), Spot(I, 0.034 - K * 0.068, I || !bMe ? 0.54 : 0.52) + FVector(0, 0.0012 * (K + 1), 0)};
+	return {Seats[I].Root->At.B * FAxes::About(FVector(0, 1, 0), PI + (K ? -0.10 : 0.09)), Spot(I, 0.034 - K * 0.068, I || !bMe ? 0.54 : 0.52) + FVector(0, 0.0012 * (I || !bMe ? K + 1 : 2 - K), 0)};
 }
 
-FPlace FTable::BoardAt(int32 K) const { return FPlace{FAxes::Turn(27, 0, 0), FVector((K - 2) * 0.139, Y + 0.043, 0.09)}.Scaled(BoardScale); }
+FPlace FTable::BoardAt(int32 K) const { return FPlace{Mid.B * FAxes::Turn(27, 0, 0), Mid * FVector((K - 2) * 0.139, Y + 0.043, 0.09)}.Scaled(BoardScale); }
 
-FPlace FTable::Held(int32 I, double K) const
+FPlace FTable::Under(int32 K) const
 {
-	// Fanned in one plane, square to the eye; the second card lies on the first.
-	const bool bMine = I == 0 && bMe;
-	const FVector Mid = bMine ? Spot(0, 0.199, 0.416, 1.107) : Spot(I, 0.152, 0.386, 1.031);
-	const FVector From = Spot(I, 0, bMine ? 0.05 : 0.0, bMine ? 1.52 : 1.22);
-	const FVector Up = (From - Mid).GetSafeNormal();
-	FVector Right = Seats[I].Root->At.B * FVector(-1, 0, 0);
-	Right = (Right - Up * FVector::DotProduct(Right, Up)).GetSafeNormal();
-	const FAxes Plane{Right, Up, FVector::CrossProduct(Right, Up)};
-	const double S = bMine ? 1.32 : 1.05;
-	// They turn about a point near the thumb.
-	const FAxes B = FAxes::About(Up, 0.16 - K * 0.32) * Plane;
-	const FVector Pivot = Mid + Plane.Z * 0.050 * S;
-	return FPlace{B, Pivot - B.Z * 0.050 * S + B.X * (K - 0.5) * 0.034 * S + Up * (K - 0.5) * 0.0024}.Scaled(S);
+	// One card a little to the side of the other, so that both corners show once the edge is up.
+	return {Seats[0].Root->At.B * FAxes::About(FVector(0, 1, 0), PI), Spot(0, K ? -0.0105 : 0.0105, K ? 0.499 : 0.505) + FVector(0, K ? 0.0006 : 0.0020, 0)};
+}
+
+void FTable::Peeking(double Dt)
+{
+	// The way it is done at a real table: the cards stay where they are, both hands close over them,
+	// and only the near edge comes up, just far enough for one pair of eyes.
+	const double Was = Peek;
+	Peek = FMath::FInterpConstantTo(Peek, bPeek && CanPeek() ? 1.0 : 0.0, Dt, bPeek ? 3.2 : 4.2);
+	if (Peek > 0 && Was == 0) Sound.Play(TEXT("card1"), Spot(0, 0, 0.5), -10, 0.8);
+	const double Close = InOut(FMath::Clamp(Peek / 0.6, 0.0, 1.0)), Lift = InOut(FMath::Clamp((Peek - 0.45) / 0.55, 0.0, 1.0));
+	const TSharedPtr<FPuppet> P = People[0];
+	for (int32 S = 0; S < 2; ++S)
+	{
+		if (Close > 0.5) P->Grip(S, EGrip::Rest);
+		P->Hand[S] = FMath::Lerp(MyHand[S], CoverAt[S], Close) + FVector(0, FMath::Sin(Close * PI) * 0.03, 0);
+		P->Wrist[S] = FQuat::Slerp(MyWrist[S], Turned(CoverTurn[S]), Close);
+	}
+	if (Holes[0].Num() < 2 || (Peek == 0 && Was == 0)) return;
+	for (int32 K = 0; K < 2; ++K)
+	{
+		const FCardRef& C = Holes[0][K];
+		C->Curl(Lift);
+		if (bDown) C->Node->SetGlobal(Lay(0, K).Towards(Under(K), Close).Scaled(1.05));
+	}
 }
 
 void FTable::Clear()
 {
 	for (int32 I = 0; I < N; ++I)
 	{
-		Holding[I] = false;
+		Until[I] = 0;
 		Trays[I]->Stub();
 		for (const FCardRef& C : Holes[I]) Drop(C);
 		Holes[I].Reset();
 	}
+	bDown = false;
 	for (const FCardRef& C : Board) Drop(C);
+	for (const FCardRef& C : Muck) Drop(C);
 	Board.Reset();
+	Muck.Reset();
 	Offer.Set(0);
 	Pot.Set(0);
 	for (int32 I = 0; I < N; ++I)
@@ -467,16 +592,22 @@ void FTable::Clear()
 	}
 }
 
-void FTable::SetButton(int32 I) { Fly(Button, {FAxes(), Spot(I, 0.19, 0.60)}, 0.5, 0.03); }
+void FTable::Vacate(int32 I)
+{
+	Live[I] = false;
+	Seats[I].Drop->bShow = Seats[I].Root->bShow = false;
+	Trays[I]->Node->bShow = false;
+	Glasses[I]->bShow = false;
+	Stacks[I].Set(0);
+	Bets[I].Set(0);
+}
+
+void FTable::SetButton(int32 I) { Fly(Button, {Mid.B, Spot(I, 0.19, 0.60)}, 0.5, 0.03); }
 
 FCo FTable::Shuffle(int32 I)
 {
 	// The deck goes round and everybody shuffles it: in the encrypted deal that is exactly what happens.
-	if (!Deck->bShow)
-	{
-		Deck->bShow = true;
-		Deck->At = {FAxes(), FVector(0, Y, -0.12)};
-	}
+	Hold(false);
 	const bool bMine = I == 0 && bMe;
 	const FPlace There{Seats[I].Root->At.B, Spot(I, 0, bMine ? 0.60 : 0.55)};
 	Fly(Deck, There, 0.24, 0.02);
@@ -491,105 +622,60 @@ FCo FTable::Shuffle(int32 I)
 	Rest(I, 0.3);
 }
 
-FCo FTable::Cut()
-{
-	if (Deck->bShow) co_await FScript::Until(Fly(Deck, {FAxes(), FVector(0, Y, -0.12)}, 0.3, 0.02));
-	else Sound.Play(TEXT("shuffle"), FVector(0, 0.8, -0.1), -3);
-	co_await Wait(0.2);
-}
-
-FCo FTable::Deal(TArray<int32> Order)
-{
-	for (int32 K = 0; K < 2; ++K)
-	{
-		for (const int32 I : Order)
-		{
-			const FCardRef C = NewCard(FPlace{FAxes(), FVector(0, Y + 0.02, -0.12)}.Scaled(1.05));
-			Holes[I].Add(C);
-			Fly(C->Node, Lay(I, K).Scaled(1.05), 0.34, 0.06);
-			Sound.Play(FString::Printf(TEXT("card%d"), FMath::RandHelper(3)), Spot(I, 0, 0.5), -5);
-			co_await Wait(0.16);
-		}
-	}
-	Deck->bShow = false;
-	co_await Wait(0.28);
-	for (const int32 I : Order) if (I != 0 || !bMe) Lift(I, 0.1 + FMath::FRand() * 0.9);
-}
-
 FCo FTable::PickUp(TArray<FString> Cards)
 {
 	// This is the only place a hidden face is ever set, because these are the only hidden cards this computer can read.
+	// They stay face down until their owner lifts the edge.
 	if (Holes[0].Num() < 2 || Cards.Num() < 2) co_return;
-	Take(0);
 	for (int32 K = 0; K < 2; ++K)
 	{
 		const FCardRef C = Holes[0][K];
 		C->Set(Cards[K]);
-		// Cards in your own hand catch a little extra light so they are always readable.
-		C->Tint(FLinearColor(0.52f, 0.505f, 0.48f), 0.10f);
-		Fly(C->Node, Held(0, K), 0.45, 0.02);
-		TurnOver(C, 0.4 * Tempo, 0, false);
+		// Between two hands it is dark, so they get a little light of their own.
+		C->Tint(FLinearColor(0.52f, 0.505f, 0.48f), 0.16f);
+		// Far enough to tell the suits apart. The lower one rolls up round the upper one.
+		for (const FNodeRef& N : {C->Face, C->Back}) if (UMaterialInstanceDynamic* M = Parts::Paint(N)) M->SetScalarParameterValue(TEXT("Reach"), K ? 0.0765f : 0.072f);
 	}
-	Sound.Play(TEXT("flip"), -6);
-	co_await Wait(0.45);
+	bDown = true;
+	co_await Wait(0.15);
 }
 
-FCo FTable::Lift(int32 I, double Delay)
+FCo FTable::Glance(int32 I, double Delay)
 {
+	// Everybody else does as the player: hands over the cards, the edge up, a short look, and down again.
 	co_await Wait(Delay);
-	if (Holes[I].Num() < 2 || Holding[I] || !Live[I]) co_return;
-	Take(I);
-	for (int32 K = 0; K < 2; ++K)
+	if (Holes[I].Num() < 2 || !Live[I]) co_return;
+	const int32 Mine = ++TurnOf[I];
+	const TArray<FCardRef> Cards = Holes[I];
+	const double Long = Range(0.7, 1.3);
+	Until[I] = Time + (0.35 + 0.25 + Long) * Tempo;
+	People[I]->Lean = 0.55;
+	for (int32 S = 0; S < 2; ++S)
 	{
-		Fly(Holes[I][K]->Node, Held(I, K), 0.45, 0.02);
-		TurnOver(Holes[I][K], 0.4 * Tempo, 0, false);
+		People[I]->Grip(S, EGrip::Rest);
+		Reach(I, S, CoverAt[S] + FVector(0, 0, 0.02), CoverTurn[S], 0.35);
 	}
-}
-
-void FTable::Take(int32 I)
-{
-	// The left hand closes round the cards: fingers behind, thumb in front.
-	const FPlace C = Held(I, 0.5);
-	const double S = C.B.X.Size();
-	const FAxes B = C.B.Straight();
-	const FAxes Palm{-B.X, B.Z, B.Y};
-	const FVector At = C.O - Palm * FVector(-0.002, -0.054 - 0.0525 * S, 0.031);
-	const FPlace Seat = Seats[I].Root->At;
-	const FAxes In{Seat.B.Back(Palm.X), Seat.B.Back(Palm.Y), Seat.B.Back(Palm.Z)};
-	People[I]->Grip(0, EGrip::Hold);
-	ReachQuat(I, 0, Seat.Back(At), In.Quat(), 0.45);
-	Holding[I] = true;
+	co_await Wait(0.35);
+	const auto Curl = [Cards](double From, double To) {
+		return Move(0.22, [Cards, From, To](double K) { for (const FCardRef& C : Cards) C->Curl(FMath::Lerp(From, To, InOut(K))); });
+	};
+	if (TurnOf[I] == Mine)
+	{
+		co_await FScript::Until(Curl(0, 0.42));
+		for (double Left = Long; Left > 0 && TurnOf[I] == Mine; Left -= 0.1) co_await Wait(0.1);
+		Curl(0.42, 0);
+	}
+	if (TurnOf[I] != Mine) co_return;
+	Until[I] = 0;
+	Rest(I);
 }
 
 void FTable::LetGo(int32 I)
 {
 	++TurnOf[I];
-	Holding[I] = false;
+	Until[I] = 0;
+	if (I == 0 && bMe) bDown = false;
 	People[I]->Grip(0, EGrip::Rest);
-}
-
-FCo FTable::OpenBoard(TArray<FString> Cards)
-{
-	TArray<FCardRef> Fresh;
-	for (const FString& Code : Cards)
-	{
-		const FCardRef C = NewCard({FAxes(), FVector(0, Y + 0.02, -0.14)});
-		C->Set(Code);
-		Fly(C->Node, BoardAt(Board.Num()), 0.30, 0.04);
-		Board.Add(C);
-		Fresh.Add(C);
-		Sound.Play(FString::Printf(TEXT("card%d"), FMath::RandHelper(3)), FVector(0, 0.8, 0), -4);
-		co_await Wait(0.12);
-	}
-	co_await Wait(0.28);
-	for (int32 I = 0; I < N; ++I) if (Live[I] && !Holes[I].IsEmpty()) People[I]->Gaze = FVector(0, 0.8, 0.05);
-	for (const FCardRef& C : Fresh)
-	{
-		TurnOver(C, 0.36 * Tempo, 0, true);
-		Sound.Play(TEXT("flip"), FVector(0, 0.8, 0), -2);
-		co_await Wait(Fresh.Num() > 1 ? 0.22 : 0.40);
-	}
-	co_await Wait(0.25);
 }
 
 FCo FTable::Reveal(int32 I, TArray<FString> Cards)
@@ -601,7 +687,8 @@ FCo FTable::Reveal(int32 I, TArray<FString> Cards)
 		for (int32 K = 0; K < 2; ++K)
 		{
 			Holes[0][K]->Set(Cards[K]);
-			Fly(Holes[0][K]->Node, FPlace{FAxes::About(FVector(1, 0, 0), 0.25), Spot(0, 0.045 - K * 0.09, 0.62) + FVector(0, 0.02, 0)}.Scaled(1.15), 0.4);
+			Fly(Holes[0][K]->Node, FPlace{Mid.B * FAxes::About(FVector(1, 0, 0), 0.25), Spot(0, 0.045 - K * 0.09, 0.62) + FVector(0, 0.02, 0)}.Scaled(1.15), 0.4);
+			TurnOver(Holes[0][K], 0.36 * Tempo, 0, false);
 		}
 		Reach(0, 0, RestAt[0], Flat, 0.5);
 		Sound.Play(TEXT("flip"), -4);
@@ -740,9 +827,11 @@ FCo FTable::Fold(int32 I)
 	for (const FCardRef& C : Cards)
 	{
 		C->Set(FString());
+		C->Curl(0);
 		TurnOver(C, 0.2 * Tempo, 1, false);
-		Fly(C->Node, {FAxes::Turn(0, FMath::FRand() * 360, 0), FVector(-0.36 + Range(-0.04, 0.04), Y + 0.002 + FMath::FRand() * 0.004, -0.20 + Range(-0.03, 0.03))}, 0.45, 0.07);
-		Fade(C);
+		// Thrown to the dealer, who keeps them on a heap until the hand is over.
+		Pitch(C, {FAxes::Turn(0, Range(-70, 70), 0), Near(0.33 + Range(-0.03, 0.03), Y + 0.001 + Muck.Num() * 0.0011, 0.56 + Range(-0.025, 0.025))}, 0.5, Range(-0.7, 0.7));
+		Muck.Add(C);
 	}
 	if (!bMine) for (int32 S = 0; S < 2; ++S) Reach(I, S, FVector(S ? -0.08 : 0.08, Y + 0.03, 0.62), Flat, 0.18);
 	co_await Wait(0.25);
@@ -751,62 +840,12 @@ FCo FTable::Fold(int32 I)
 	Rest(I);
 }
 
-FCo FTable::Fade(FCardRef C)
-{
-	co_await Wait(0.95);
-	const FAxes B = C->Node->At.B;
-	co_await FScript::Until(FScript::Now().Tween(0.25, [C, B](double K) { C->Node->At.B = B.Scaled(FMath::Max(0.001, 1 - K)); }));
-	Drop(C);
-}
-
-FCo FTable::Collect(int64 Total)
-{
-	bool bAny = false;
-	for (FChips& B : Bets)
-	{
-		if (B.Amount <= 0) continue;
-		bAny = true;
-		MoveChips(B.Amount, B.Node->At, Pot.Node->At, 0.38);
-		B.Set(0);
-	}
-	if (bAny)
-	{
-		Sound.Play(TEXT("chips_push"), PotAt, -3);
-		co_await Wait(0.38);
-	}
-	Pot.Set(Total);
-}
-
 FCo FTable::GiveBack(int32 I, int64 Amount, int64 Stack)
 {
 	Bets[I].Set(Bets[I].Amount - Amount);
 	Sound.Play(TEXT("chip2"), Stacks[I].Node->At.O);
 	co_await MoveChips(Amount, Bets[I].Node->At, Stacks[I].Node->At, 0.35);
 	Stacks[I].Set(Stack);
-}
-
-FCo FTable::Win(TArray<FPrize> Winners, int64 LeftInPot, TMap<int32, int64> NewStacks)
-{
-	Pot.Set(LeftInPot);
-	for (const FPrize& W : Winners)
-	{
-		FPuppet& P = *People[W.Seat];
-		LetGo(W.Seat);
-		P.Mood = 1;
-		P.Talk = 1;
-		P.Lean = 0.9;
-		for (int32 S = 0; S < 2; ++S) Reach(W.Seat, S, FVector(S ? -0.13 : 0.13, Y + 0.05, 0.68), Flat, 0.35);
-		MoveChips(W.Amount, Pot.Node->At, Stacks[W.Seat].Node->At, 0.7, 0.25);
-	}
-	Sound.Play(TEXT("chips_win"), PotAt);
-	co_await Wait(0.4);
-	for (const FPrize& W : Winners) for (int32 S = 0; S < 2; ++S) Reach(W.Seat, S, FVector(S ? -0.22 : 0.10, Y + 0.05, 0.42), Flat, 0.55);
-	co_await Wait(0.55);
-	for (const FPrize& W : Winners)
-	{
-		Stacks[W.Seat].Set(NewStacks.FindRef(W.Seat));
-		Rest(W.Seat);
-	}
 }
 
 FCo FTable::Bust(int32 I)
@@ -825,6 +864,7 @@ FCo FTable::Bust(int32 I)
 	Holes[I].Reset();
 	co_await Wait(0.7);
 	P->Gaze = Eye;
+	Watch(HeadPos(I), 2.5);
 	Stage.Flicker(1);
 	Sound.Play(TEXT("trapdoor"), Spot(I, 0, 0, 0.3), 3);
 	const FVector From = Spot(I, 0, 0, 0.6);
@@ -936,6 +976,86 @@ FCo FTable::Gesture(int32 I, FString What)
 	Rest(I, 0.35 / Tempo);
 }
 
+FCo FTable::Fiddle(int32 I)
+{
+	// The old trick with two little columns that run into each other and are cut again.
+	const int32 Mine = ++TurnOf[I], Each = 5;
+	int32 Kind = 1;
+	while (Kind > 0 && ChipKinds[Kind].Worth * Each * 2 * 3 > Stacks[I].Amount) --Kind;
+	const int64 Out = ChipKinds[Kind].Worth * Each * 2, All = Stacks[I].Amount;
+	if (All < Out * 2) co_return;
+	const FNodeRef Node = World.Add();
+	Node->At = {Seats[I].Root->At.B, Spot(I, -0.155, 0.515)};
+	const TSharedPtr<FPuppet> P = People[I];
+	Reach(I, 1, FVector(-0.24, Y + 0.05, 0.46), Flat, 0.5 / Tempo);
+	co_await FScript::Wait(0.5);
+	if (TurnOf[I] != Mine) { World.Remove(Node); co_return; }
+	Stacks[I].Set(All - Out);
+	TArray<int32> What;
+	What.Init(Kind, Each * 2);
+	const auto Pose = [Node, Each](double Open, double Mix) {
+		// OPEN: how far apart the two halves are. MIX: how far they have run into each other.
+		TArray<FPlace> At;
+		for (int32 K = 0; K < Each * 2; ++K)
+		{
+			const int32 Side = K % 2, High = K / 2;
+			const double Own = High * 0.0056, Whole = K * 0.0056, Mine = FMath::Clamp(Mix * 1.8 - 0.8 * K / (Each * 2), 0.0, 1.0);
+			const double Up = FMath::Sin(Mine * PI) * 0.010;
+			At.Add({FAxes::Turn(0, K * 71, (Side ? -1 : 1) * FMath::Sin(Mine * PI) * 16), FVector((Side ? 0.0225 : -0.0225) * Open * (1 - Mine), FMath::Lerp(Own, Whole, Mine) + Up, 0)});
+		}
+		return At;
+	};
+	FChips::Paint(Node, Pose(1, 0), What);
+	const auto Show = [Node](const TArray<FPlace>& At) {
+		TArray<FTransform> Now;
+		for (const FPlace& Q : At) Now.Add(Q.Unreal());
+		if (UInstancedStaticMeshComponent* C = Cast<UInstancedStaticMeshComponent>(Node->Shape.Get())) C->BatchUpdateInstancesTransforms(0, Now, false, true, true);
+	};
+	Reach(I, 1, FVector(-0.155, Y + 0.062, 0.435), FVector(98, 180, 0), 0.3 / Tempo);
+	co_await FScript::Wait(0.35);
+	for (int32 Round = FMath::RandRange(2, 5); Round > 0 && TurnOf[I] == Mine && Live[I]; --Round)
+	{
+		Sound.Play(FString::Printf(TEXT("chip%d"), FMath::RandHelper(4)), Node->At.O, -15, 1.25);
+		Reach(I, 1, FVector(-0.155, Y + 0.072, 0.43), FVector(92, 180, 0), 0.34 / Tempo);
+		co_await FScript::Until(FScript::Now().Tween(0.42, [Show, Pose](double K) { Show(Pose(1, K)); }));
+		if (TurnOf[I] != Mine) break;
+		co_await FScript::Wait(0.10);
+		if (TurnOf[I] != Mine) break;
+		Reach(I, 1, FVector(-0.155, Y + 0.058, 0.435), FVector(100, 180, 0), 0.26 / Tempo);
+		// Cut again: the whole column parts in the middle.
+		co_await FScript::Until(FScript::Now().Tween(0.30, [Show, Each](double K) {
+			const double E = InOut(K);
+			TArray<FPlace> At;
+			for (int32 J = 0; J < Each * 2; ++J)
+			{
+				const bool bTop = J >= Each;
+				const double From = J * 0.0056, To = (J % Each) * 0.0056;
+				At.Add({FAxes::Turn(0, J * 71, 0), FVector((bTop ? 0.0225 : -0.0225) * E, FMath::Lerp(From, To, FMath::Square(E)) + (bTop ? FMath::Sin(E * PI) * 0.006 : 0), 0)});
+			}
+			Show(At);
+		}));
+	}
+	World.Remove(Node);
+	// Unless they were paid out in the meantime.
+	if (Stacks[I].Amount == All - Out) Stacks[I].Set(All);
+	if (TurnOf[I] == Mine && Live[I]) Rest(I, 0.5 / Tempo);
+}
+
+FCo FTable::Ponder(int32 I)
+{
+	// Chin in hand, a look at the board, a look at whoever bet.
+	const TSharedPtr<FPuppet> P = People[I];
+	const int32 Mine = ++TurnOf[I];
+	P->Lean = 0.45;
+	const bool bLongJaw = Kinds[I] == TEXT("croc");
+	Reach(I, 1, FVector(-0.05, bLongJaw ? 1.01 : 1.045, bLongJaw ? 0.28 : 0.255), FVector(168, 0, 20), 0.7 / Tempo);
+	co_await FScript::Wait(0.35);
+	if (TurnOf[I] != Mine) co_return;
+	P->Grip(1, EGrip::Fist);
+	for (int32 K = 0; K < 22 && TurnOf[I] == Mine && Live[I]; ++K) co_await FScript::Wait(0.1);
+	if (TurnOf[I] == Mine && Live[I]) Rest(I, 0.6 / Tempo);
+}
+
 void FTable::Flourish(int32 I, int32 Step, const FVector& Hand)
 {
 	const FString& Kind = Kinds[I];
@@ -962,6 +1082,7 @@ void FTable::Flourish(int32 I, int32 Step, const FVector& Hand)
 		for (const FChips& C : Bets) Hop(C.Node);
 		for (const TSharedPtr<FAshtray>& T : Trays) Hop(T->Node);
 		for (const FNodeRef& G : Glasses) Hop(G);
+		Startle(I);
 	}
 	else if (Kind == TEXT("cat") && Step == 1) Trick(Hand + FVector(0, 0.035, 0));
 }
@@ -980,6 +1101,128 @@ FCo FTable::Trick(FVector From)
 	}
 	co_await FScript::Wait(0.35);
 	World.Remove(Node);
+}
+
+void FTable::Startle(int32 By)
+{
+	// Everybody else jumps, looks who it was, and calms down again.
+	const FVector There = HeadPos(By);
+	const auto Jump = [There](const TSharedPtr<FPuppet>& P) {
+		const double Tense = P->Tense, Lean = P->Lean;
+		P->Tense = 1;
+		P->Lean = Lean - 0.45;
+		P->Shake = 0.35;
+		P->Gaze = There;
+		FScript::Now().After(0.45, [P, Lean] { if (FMath::IsNearlyEqual(P->Lean, Lean - 0.45)) P->Lean = Lean; });
+		FScript::Now().After(1.3, [P, Tense] { if (P->Tense == 1) P->Tense = Tense; });
+	};
+	for (int32 O = 0; O < N; ++O) if (O != By && Live[O] && !Busy[O] && !(O == 0 && bMe)) Jump(People[O]);
+	Watch(There, 1.2);
+	if (HouseWork == 0) Jump(House);
+}
+
+void FTable::Shower()
+{
+	struct FBit { double Wait; FVector At, Speed, Axis; double Yaw, Angle, Rate; int32 Falls; bool bLies; };
+	struct FRain { TArray<FBit> All; double Was = 0; };
+	const TSharedRef<FRain> Rain = MakeShared<FRain>();
+	const int32 Count = 170;
+	const double Thick = 0.0056, Wide = 0.0195, Down = 6.5, Long = 5.5;
+	TArray<int32> What;
+	for (int32 K = 0; K < Count; ++K)
+	{
+		FBit B;
+		// From above, round the lamp and not through it.
+		do B.At = FVector(Range(-0.85, 0.85), 2.35, Range(-0.42, 0.36)); while (FVector2D(B.At.X, B.At.Z).Size() < 0.27);
+		B.Wait = 2.2 * FMath::Sqrt(FMath::FRand());
+		B.Speed = FVector(Range(-0.10, 0.10), Range(-0.6, 0.0), Range(-0.08, 0.08));
+		const double A = FMath::FRand() * TWO_PI;
+		B.Axis = FVector(FMath::Cos(A), 0, FMath::Sin(A));
+		B.Yaw = FMath::FRand() * TWO_PI;
+		B.Angle = FMath::FRand() * PI;
+		B.Rate = Range(7, 18);
+		B.Falls = 0;
+		B.bLies = false;
+		Rain->All.Add(B);
+		What.Add(FMath::RandRange(1, 5));
+	}
+	const auto Place = [Thick](const FBit& B) {
+		const FAxes X = FAxes::About(B.Axis, B.Angle) * FAxes::About(FVector(0, 1, 0), B.Yaw);
+		return FPlace{X, B.At - X.Y * Thick * 0.5};
+	};
+	TArray<FPlace> First;
+	for (const FBit& B : Rain->All) First.Add(Place(B));
+	const FNodeRef Node = World.Add();
+	FChips::Paint(Node, First, What);
+	FScript::Now().Tween(Long, [this, Rain, Node, Place, Thick, Wide, Down, Long](double K) {
+		const double Now = K * Long, All = FMath::Min(Now - Rain->Was, 0.1);
+		Rain->Was = Now;
+		int32 Heard = 0;
+		TArray<FTransform> Where;
+		for (FBit& B : Rain->All)
+		{
+			if (!B.bLies && Now > B.Wait)
+			{
+				B.Speed.Y -= Down * All;
+				B.At += B.Speed * All;
+				B.Angle += B.Rate * All;
+				// The felt, or whatever already lies there.
+				double Floor = Y;
+				for (const FBit& Q : Rain->All) if (Q.bLies && FVector2D(Q.At.X - B.At.X, Q.At.Z - B.At.Z).Size() < Wide * 1.6) Floor = FMath::Max(Floor, Q.At.Y + Thick * 0.5);
+				const double Low = Floor + Thick * 0.5 + Wide * FMath::Abs(FMath::Sin(B.Angle)) * (B.Falls ? 0.0 : 1.0);
+				if (B.Speed.Y < 0 && B.At.Y <= Low)
+				{
+					if (++Heard <= 2 && B.Falls == 0) Sound.Play(FString::Printf(TEXT("chip%d"), FMath::RandHelper(4)), B.At, -9 - FMath::FRand() * 6, Range(0.9, 1.25));
+					const double Up = -B.Speed.Y * Range(0.28, 0.42);
+					++B.Falls;
+					B.At.Y = Low;
+					if (B.Falls > 3 || Up < 0.16)
+					{
+						B.bLies = true;
+						B.At.Y = Floor + Thick * 0.5;
+						B.Angle = FMath::RoundToDouble(B.Angle / PI) * PI;
+					}
+					else
+					{
+						// It turns over so far that it comes down flat the next time.
+						const double Flat2 = (FMath::RoundToDouble(B.Angle / PI) + (Up > 0.7 ? 1 : 0)) * PI;
+						const double Air = FMath::Max(0.05, 2 * Up / Down);
+						B.Rate = (Flat2 - B.Angle) / Air;
+						B.Speed = FVector(B.Speed.X * 0.6 + Range(-0.10, 0.10), Up, B.Speed.Z * 0.6 + Range(-0.08, 0.08));
+					}
+				}
+			}
+			Where.Add(Place(B).Unreal());
+		}
+		if (UInstancedStaticMeshComponent* C = Cast<UInstancedStaticMeshComponent>(Node->Shape.Get())) C->BatchUpdateInstancesTransforms(0, Where, false, true, true);
+	});
+}
+
+FCo FTable::Triumph(int32 I)
+{
+	const TSharedPtr<FPuppet> P = People[I];
+	const int32 Mine = ++TurnOf[I];
+	LetGo(I);
+	P->Mood = 1;
+	P->Slump = P->Tense = 0;
+	P->Lean = -0.4;
+	P->Nod = 1;
+	Watch(HeadPos(I), 6);
+	House->Mood = 0.8;
+	Shower();
+	Sound.Play(TEXT("chips_win"), PotAt(), 0);
+	for (int32 K = 0; K < 3 && TurnOf[I] == Mine && Live[I]; ++K)
+	{
+		for (int32 S = 0; S < 2; ++S)
+		{
+			P->Grip(S, EGrip::Fist);
+			Reach(I, S, FVector(S ? -0.29 : 0.29, K % 2 ? 1.36 : 1.47, 0.26), FVector(180, 0, S ? 12 : -12), 0.34 / Tempo);
+		}
+		co_await FScript::Wait(0.40);
+	}
+	co_await FScript::Wait(0.9);
+	for (int32 S = 0; S < 2; ++S) P->Grip(S, EGrip::Rest);
+	if (TurnOf[I] == Mine && Live[I]) Rest(I, 0.6 / Tempo);
 }
 
 void FTable::Hop(const FNodeRef& Node)

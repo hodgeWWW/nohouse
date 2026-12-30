@@ -1,0 +1,12 @@
+[package]
+name = "blind-deck"
+version.workspace = true
+edition.workspace = true
+description = "A deck of cards that everyone shuffles and nobody can read alone."
+
+[dependencies]
+curve25519-dalek = { version = "4.1", features = ["rand_core", "digest", "zeroize"] }
+merlin = "3"
+rand_core = { version = "0.6", features = ["getrandom"] }
+sha2 = "0.10"
+zeroize = { version = "1", features = ["derive"] }

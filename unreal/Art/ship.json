@@ -1,0 +1,1960 @@
+{
+ "materials": {
+  "s_shell": {
+   "tex": null,
+   "tint": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "rough": 0.42,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "s_skin": {
+   "tex": "panel",
+   "tint": [
+    0.95,
+    0.95,
+    0.95
+   ],
+   "rough": 0.9,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 0.5
+  },
+  "s_shell2": {
+   "tex": null,
+   "tint": [
+    0.3,
+    0.31,
+    0.33
+   ],
+   "rough": 0.45,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "s_dark": {
+   "tex": "steel",
+   "tint": [
+    0.1,
+    0.105,
+    0.12
+   ],
+   "rough": 1.0,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 0.75
+  },
+  "s_steel": {
+   "tex": "steel",
+   "tint": [
+    0.55,
+    0.56,
+    0.58
+   ],
+   "rough": 0.8,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 0.75
+  },
+  "s_black": {
+   "tex": null,
+   "tint": [
+    0.012,
+    0.013,
+    0.016
+   ],
+   "rough": 0.3,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "s_floor": {
+   "tex": "felt",
+   "tint": [
+    0.1,
+    0.11,
+    0.15
+   ],
+   "rough": 1.0,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 3.0
+  },
+  "s_seat": {
+   "tex": "leather",
+   "tint": [
+    1.55,
+    0.62,
+    0.3
+   ],
+   "rough": 1.0,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.6666666666666667
+  },
+  "s_cloth": {
+   "tex": "felt",
+   "tint": [
+    0.16,
+    0.19,
+    0.26
+   ],
+   "rough": 1.0,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 3.0
+  },
+  "s_wood": {
+   "tex": "wood",
+   "tint": [
+    1.35,
+    1.1,
+    0.85
+   ],
+   "rough": 1.0,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 0.8333333333333334
+  },
+  "s_copper": {
+   "tex": null,
+   "tint": [
+    0.7,
+    0.36,
+    0.2
+   ],
+   "rough": 0.26,
+   "metal": 1,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "s_warm": {
+   "tex": null,
+   "tint": [
+    1,
+    0.8,
+    0.6
+   ],
+   "rough": 1.0,
+   "metal": null,
+   "glow": [
+    5.0,
+    3.0,
+    1.45
+   ],
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "s_cool": {
+   "tex": null,
+   "tint": [
+    0.6,
+    0.8,
+    1
+   ],
+   "rough": 1.0,
+   "metal": null,
+   "glow": [
+    1.2,
+    2.3,
+    3.6
+   ],
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "s_alert": {
+   "tex": null,
+   "tint": [
+    1,
+    0.2,
+    0.1
+   ],
+   "rough": 1.0,
+   "metal": null,
+   "glow": [
+    7,
+    0.8,
+    0.25
+   ],
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "s_pane": {
+   "tex": null,
+   "tint": [
+    0.02,
+    0.03,
+    0.04
+   ],
+   "rough": 0.03,
+   "metal": null,
+   "glow": null,
+   "glass": 0.95,
+   "bump": 1.0,
+   "scale": 1.0,
+   "shader": "glasspane",
+   "params": {
+    "Color": [
+     0.01,
+     0.015,
+     0.02
+    ],
+    "Thick": 0.03
+   }
+  },
+  "s_graph": {
+   "tex": null,
+   "tint": [
+    0.05,
+    0.4,
+    0.5
+   ],
+   "rough": 1.0,
+   "metal": null,
+   "glow": [
+    0.05,
+    0.4,
+    0.55
+   ],
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0,
+   "shader": "screen",
+   "params": {
+    "Ink": [
+     0.1,
+     0.75,
+     1.0
+    ],
+    "Kind": 0.0,
+    "Power": 2.0
+   }
+  },
+  "s_radar": {
+   "tex": null,
+   "tint": [
+    0.5,
+    0.25,
+    0.05
+   ],
+   "rough": 1.0,
+   "metal": null,
+   "glow": [
+    0.6,
+    0.28,
+    0.06
+   ],
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0,
+   "shader": "screen",
+   "params": {
+    "Ink": [
+     1.0,
+     0.46,
+     0.12
+    ],
+    "Kind": 1.0,
+    "Power": 2.2
+   }
+  },
+  "s_code": {
+   "tex": null,
+   "tint": [
+    0.1,
+    0.5,
+    0.3
+   ],
+   "rough": 1.0,
+   "metal": null,
+   "glow": [
+    0.08,
+    0.5,
+    0.28
+   ],
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0,
+   "shader": "screen",
+   "params": {
+    "Ink": [
+     0.18,
+     1.0,
+     0.55
+    ],
+    "Kind": 2.0,
+    "Power": 1.6
+   }
+  },
+  "space": {
+   "tex": null,
+   "tint": [
+    0,
+    0,
+    0
+   ],
+   "rough": 1.0,
+   "metal": null,
+   "glow": [
+    0.02,
+    0.012,
+    0.008
+   ],
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0,
+   "shader": "blackhole",
+   "params": {
+    "Power": 1.0
+   }
+  },
+  "s_leaf": {
+   "tex": null,
+   "tint": [
+    0.045,
+    0.16,
+    0.035
+   ],
+   "rough": 0.5,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "s_soil": {
+   "tex": null,
+   "tint": [
+    0.03,
+    0.02,
+    0.015
+   ],
+   "rough": 1,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "s_gold": {
+   "tex": null,
+   "tint": [
+    0.75,
+    0.5,
+    0.16
+   ],
+   "rough": 0.22,
+   "metal": 1,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "s_suit": {
+   "tex": "felt",
+   "tint": [
+    2.2,
+    2.15,
+    2.0
+   ],
+   "rough": 1.0,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 6.0
+  },
+  "s_solar": {
+   "tex": null,
+   "tint": [
+    0.012,
+    0.02,
+    0.065
+   ],
+   "rough": 0.18,
+   "metal": 0.4,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "g_amber": {
+   "tex": null,
+   "tint": [
+    0.4620769996544071,
+    0.1301364766903643,
+    0.012286488356915872
+   ],
+   "rough": 0.06,
+   "metal": null,
+   "glow": null,
+   "glass": 0.75,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "g_green": {
+   "tex": null,
+   "tint": [
+    0.028426039504420793,
+    0.14702726649759498,
+    0.03954623527673284
+   ],
+   "rough": 0.06,
+   "metal": null,
+   "glow": null,
+   "glass": 0.75,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "g_clear": {
+   "tex": null,
+   "tint": [
+    0.3,
+    0.36,
+    0.35
+   ],
+   "rough": 0.06,
+   "metal": null,
+   "glow": null,
+   "glass": 0.9,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "g_blue": {
+   "tex": null,
+   "tint": [
+    0.033104766570885055,
+    0.11443537382697373,
+    0.26225065752969623
+   ],
+   "rough": 0.06,
+   "metal": null,
+   "glow": null,
+   "glass": 0.75,
+   "bump": 1.0,
+   "scale": 1.0
+  }
+ },
+ "lamps": [
+  {
+   "kind": "spot",
+   "pos": [
+    0.0,
+    2.2799999713897705,
+    0.0
+   ],
+   "color": [
+    1.0,
+    0.84,
+    0.66
+   ],
+   "energy": 2.5,
+   "size": 0.22,
+   "reach": 5.5,
+   "angle": 66,
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "shadow": true,
+   "fog": 0.6,
+   "name": "lamp",
+   "spec": 1.0
+  },
+  {
+   "kind": "omni",
+   "pos": [
+    0.5512388944625854,
+    2.450000047683716,
+    3.0
+   ],
+   "color": [
+    0.72,
+    0.86,
+    1.0
+   ],
+   "energy": 0.42,
+   "size": 0.03,
+   "reach": 4.2,
+   "angle": 60,
+   "dir": null,
+   "shadow": false,
+   "fog": 0.1,
+   "name": "cove",
+   "spec": 0
+  },
+  {
+   "kind": "omni",
+   "pos": [
+    2.9068663120269775,
+    2.450000047683716,
+    2.3160011768341064
+   ],
+   "color": [
+    0.72,
+    0.86,
+    1.0
+   ],
+   "energy": 0.42,
+   "size": 0.03,
+   "reach": 4.2,
+   "angle": 60,
+   "dir": null,
+   "shadow": false,
+   "fog": 0.1,
+   "name": "cove",
+   "spec": 0
+  },
+  {
+   "kind": "omni",
+   "pos": [
+    4.0,
+    2.450000047683716,
+    8.498309088373181e-16
+   ],
+   "color": [
+    0.72,
+    0.86,
+    1.0
+   ],
+   "energy": 0.42,
+   "size": 0.03,
+   "reach": 4.2,
+   "angle": 60,
+   "dir": null,
+   "shadow": false,
+   "fog": 0.1,
+   "name": "cove",
+   "spec": 0
+  },
+  {
+   "kind": "omni",
+   "pos": [
+    2.9068663120269775,
+    2.450000047683716,
+    -2.3160011768341064
+   ],
+   "color": [
+    0.72,
+    0.86,
+    1.0
+   ],
+   "energy": 0.42,
+   "size": 0.03,
+   "reach": 4.2,
+   "angle": 60,
+   "dir": null,
+   "shadow": false,
+   "fog": 0.1,
+   "name": "cove",
+   "spec": 0
+  },
+  {
+   "kind": "omni",
+   "pos": [
+    0.0,
+    2.450000047683716,
+    -3.0
+   ],
+   "color": [
+    0.72,
+    0.86,
+    1.0
+   ],
+   "energy": 0.42,
+   "size": 0.03,
+   "reach": 4.2,
+   "angle": 60,
+   "dir": null,
+   "shadow": false,
+   "fog": 0.1,
+   "name": "cove",
+   "spec": 0
+  },
+  {
+   "kind": "omni",
+   "pos": [
+    -2.9068663120269775,
+    2.450000047683716,
+    -2.3160011768341064
+   ],
+   "color": [
+    0.72,
+    0.86,
+    1.0
+   ],
+   "energy": 0.42,
+   "size": 0.03,
+   "reach": 4.2,
+   "angle": 60,
+   "dir": null,
+   "shadow": false,
+   "fog": 0.1,
+   "name": "cove",
+   "spec": 0
+  },
+  {
+   "kind": "omni",
+   "pos": [
+    -4.0,
+    2.450000047683716,
+    -2.182098538387506e-15
+   ],
+   "color": [
+    0.72,
+    0.86,
+    1.0
+   ],
+   "energy": 0.42,
+   "size": 0.03,
+   "reach": 4.2,
+   "angle": 60,
+   "dir": null,
+   "shadow": false,
+   "fog": 0.1,
+   "name": "cove",
+   "spec": 0
+  },
+  {
+   "kind": "omni",
+   "pos": [
+    -2.9068663120269775,
+    2.450000047683716,
+    2.3160011768341064
+   ],
+   "color": [
+    0.72,
+    0.86,
+    1.0
+   ],
+   "energy": 0.42,
+   "size": 0.03,
+   "reach": 4.2,
+   "angle": 60,
+   "dir": null,
+   "shadow": false,
+   "fog": 0.1,
+   "name": "cove",
+   "spec": 0
+  },
+  {
+   "kind": "omni",
+   "pos": [
+    -0.5512388944625854,
+    2.450000047683716,
+    3.0
+   ],
+   "color": [
+    0.72,
+    0.86,
+    1.0
+   ],
+   "energy": 0.42,
+   "size": 0.03,
+   "reach": 4.2,
+   "angle": 60,
+   "dir": null,
+   "shadow": false,
+   "fog": 0.1,
+   "name": "cove",
+   "spec": 0
+  },
+  {
+   "kind": "omni",
+   "pos": [
+    -1.600000023841858,
+    1.5,
+    2.8499999046325684
+   ],
+   "color": [
+    1.0,
+    0.72,
+    0.46
+   ],
+   "energy": 0.55,
+   "size": 0.03,
+   "reach": 3.2,
+   "angle": 60,
+   "dir": null,
+   "shadow": false,
+   "fog": 0.1,
+   "name": "shelf",
+   "spec": 0
+  },
+  {
+   "kind": "omni",
+   "pos": [
+    1.600000023841858,
+    1.5,
+    2.8499999046325684
+   ],
+   "color": [
+    1.0,
+    0.72,
+    0.46
+   ],
+   "energy": 0.55,
+   "size": 0.03,
+   "reach": 3.2,
+   "angle": 60,
+   "dir": null,
+   "shadow": false,
+   "fog": 0.1,
+   "name": "shelf",
+   "spec": 0
+  }
+ ],
+ "exposure": 0.7,
+ "objects": {
+  "s_floor_001": [
+   "s_floor"
+  ],
+  "s_dark_001": [
+   "s_dark"
+  ],
+  "s_warm_001": [
+   "s_warm"
+  ],
+  "s_steel_001": [
+   "s_steel"
+  ],
+  "s_dark_002": [
+   "s_dark"
+  ],
+  "s_dark_003": [
+   "s_dark"
+  ],
+  "s_dark_004": [
+   "s_dark"
+  ],
+  "s_dark_005": [
+   "s_dark"
+  ],
+  "s_dark_006": [
+   "s_dark"
+  ],
+  "s_dark_007": [
+   "s_dark"
+  ],
+  "s_dark_008": [
+   "s_dark"
+  ],
+  "s_dark_009": [
+   "s_dark"
+  ],
+  "s_dark_010": [
+   "s_dark"
+  ],
+  "s_dark_011": [
+   "s_dark"
+  ],
+  "s_dark_012": [
+   "s_dark"
+  ],
+  "s_dark_013": [
+   "s_dark"
+  ],
+  "s_dark_014": [
+   "s_dark"
+  ],
+  "s_dark_015": [
+   "s_dark"
+  ],
+  "s_dark_016": [
+   "s_dark"
+  ],
+  "s_dark_017": [
+   "s_dark"
+  ],
+  "s_dark_018": [
+   "s_dark"
+  ],
+  "s_dark_019": [
+   "s_dark"
+  ],
+  "s_dark_020": [
+   "s_dark"
+  ],
+  "s_dark_021": [
+   "s_dark"
+  ],
+  "s_dark_022": [
+   "s_dark"
+  ],
+  "s_dark_023": [
+   "s_dark"
+  ],
+  "s_dark_024": [
+   "s_dark"
+  ],
+  "s_dark_025": [
+   "s_dark"
+  ],
+  "s_dark_026": [
+   "s_dark"
+  ],
+  "s_dark_027": [
+   "s_dark"
+  ],
+  "s_dark_028": [
+   "s_dark"
+  ],
+  "s_dark_029": [
+   "s_dark"
+  ],
+  "s_dark_030": [
+   "s_dark"
+  ],
+  "s_dark_031": [
+   "s_dark"
+  ],
+  "s_dark_032": [
+   "s_dark"
+  ],
+  "s_dark_033": [
+   "s_dark"
+  ],
+  "s_dark_034": [
+   "s_dark"
+  ],
+  "s_dark_035": [
+   "s_dark"
+  ],
+  "s_dark_036": [
+   "s_dark"
+  ],
+  "s_dark_037": [
+   "s_dark"
+  ],
+  "s_dark_038": [
+   "s_dark"
+  ],
+  "s_dark_039": [
+   "s_dark"
+  ],
+  "s_dark_040": [
+   "s_dark"
+  ],
+  "s_dark_041": [
+   "s_dark"
+  ],
+  "s_dark_042": [
+   "s_dark"
+  ],
+  "s_dark_043": [
+   "s_dark"
+  ],
+  "s_dark_044": [
+   "s_dark"
+  ],
+  "s_dark_045": [
+   "s_dark"
+  ],
+  "s_dark_046": [
+   "s_dark"
+  ],
+  "s_dark_047": [
+   "s_dark"
+  ],
+  "s_dark_048": [
+   "s_dark"
+  ],
+  "s_dark_049": [
+   "s_dark"
+  ],
+  "s_copper_001": [
+   "s_copper"
+  ],
+  "s_copper_002": [
+   "s_copper"
+  ],
+  "s_copper_003": [
+   "s_copper"
+  ],
+  "s_copper_004": [
+   "s_copper"
+  ],
+  "s_copper_005": [
+   "s_copper"
+  ],
+  "s_copper_006": [
+   "s_copper"
+  ],
+  "s_copper_007": [
+   "s_copper"
+  ],
+  "s_copper_008": [
+   "s_copper"
+  ],
+  "s_copper_009": [
+   "s_copper"
+  ],
+  "s_copper_010": [
+   "s_copper"
+  ],
+  "s_copper_011": [
+   "s_copper"
+  ],
+  "s_copper_012": [
+   "s_copper"
+  ],
+  "s_copper_013": [
+   "s_copper"
+  ],
+  "s_copper_014": [
+   "s_copper"
+  ],
+  "s_copper_015": [
+   "s_copper"
+  ],
+  "s_copper_016": [
+   "s_copper"
+  ],
+  "s_copper_017": [
+   "s_copper"
+  ],
+  "s_copper_018": [
+   "s_copper"
+  ],
+  "s_copper_019": [
+   "s_copper"
+  ],
+  "s_copper_020": [
+   "s_copper"
+  ],
+  "s_copper_021": [
+   "s_copper"
+  ],
+  "s_copper_022": [
+   "s_copper"
+  ],
+  "s_copper_023": [
+   "s_copper"
+  ],
+  "s_copper_024": [
+   "s_copper"
+  ],
+  "s_skin_001": [
+   "s_skin"
+  ],
+  "s_dark_050": [
+   "s_dark"
+  ],
+  "s_cool_001": [
+   "s_cool"
+  ],
+  "s_black_001": [
+   "s_black"
+  ],
+  "s_copper_025": [
+   "s_copper"
+  ],
+  "s_warm_002": [
+   "s_warm"
+  ],
+  "s_cool_002": [
+   "s_cool"
+  ],
+  "s_cool_003": [
+   "s_cool"
+  ],
+  "s_warm_003": [
+   "s_warm"
+  ],
+  "s_cool_004": [
+   "s_cool"
+  ],
+  "s_cool_005": [
+   "s_cool"
+  ],
+  "s_warm_004": [
+   "s_warm"
+  ],
+  "s_cool_006": [
+   "s_cool"
+  ],
+  "s_cool_007": [
+   "s_cool"
+  ],
+  "s_warm_005": [
+   "s_warm"
+  ],
+  "s_cool_008": [
+   "s_cool"
+  ],
+  "s_cool_009": [
+   "s_cool"
+  ],
+  "s_warm_006": [
+   "s_warm"
+  ],
+  "s_cool_010": [
+   "s_cool"
+  ],
+  "s_cool_011": [
+   "s_cool"
+  ],
+  "s_warm_007": [
+   "s_warm"
+  ],
+  "s_cool_012": [
+   "s_cool"
+  ],
+  "s_cool_013": [
+   "s_cool"
+  ],
+  "s_warm_008": [
+   "s_warm"
+  ],
+  "s_cool_014": [
+   "s_cool"
+  ],
+  "s_cool_015": [
+   "s_cool"
+  ],
+  "s_warm_009": [
+   "s_warm"
+  ],
+  "s_cool_016": [
+   "s_cool"
+  ],
+  "s_cool_017": [
+   "s_cool"
+  ],
+  "s_warm_010": [
+   "s_warm"
+  ],
+  "s_cool_018": [
+   "s_cool"
+  ],
+  "s_cool_019": [
+   "s_cool"
+  ],
+  "s_warm_011": [
+   "s_warm"
+  ],
+  "s_cool_020": [
+   "s_cool"
+  ],
+  "s_cool_021": [
+   "s_cool"
+  ],
+  "s_warm_012": [
+   "s_warm"
+  ],
+  "s_cool_022": [
+   "s_cool"
+  ],
+  "s_cool_023": [
+   "s_cool"
+  ],
+  "s_warm_013": [
+   "s_warm"
+  ],
+  "s_cool_024": [
+   "s_cool"
+  ],
+  "s_cool_025": [
+   "s_cool"
+  ],
+  "s_warm_014": [
+   "s_warm"
+  ],
+  "s_cool_026": [
+   "s_cool"
+  ],
+  "s_cool_027": [
+   "s_cool"
+  ],
+  "s_warm_015": [
+   "s_warm"
+  ],
+  "s_cool_028": [
+   "s_cool"
+  ],
+  "s_cool_029": [
+   "s_cool"
+  ],
+  "s_warm_016": [
+   "s_warm"
+  ],
+  "s_cool_030": [
+   "s_cool"
+  ],
+  "s_cool_031": [
+   "s_cool"
+  ],
+  "s_warm_017": [
+   "s_warm"
+  ],
+  "s_cool_032": [
+   "s_cool"
+  ],
+  "s_cool_033": [
+   "s_cool"
+  ],
+  "s_warm_018": [
+   "s_warm"
+  ],
+  "s_cool_034": [
+   "s_cool"
+  ],
+  "s_cool_035": [
+   "s_cool"
+  ],
+  "s_warm_019": [
+   "s_warm"
+  ],
+  "s_cool_036": [
+   "s_cool"
+  ],
+  "s_cool_037": [
+   "s_cool"
+  ],
+  "s_warm_020": [
+   "s_warm"
+  ],
+  "s_cool_038": [
+   "s_cool"
+  ],
+  "s_cool_039": [
+   "s_cool"
+  ],
+  "s_warm_021": [
+   "s_warm"
+  ],
+  "s_cool_040": [
+   "s_cool"
+  ],
+  "s_cool_041": [
+   "s_cool"
+  ],
+  "s_warm_022": [
+   "s_warm"
+  ],
+  "s_cool_042": [
+   "s_cool"
+  ],
+  "s_cool_043": [
+   "s_cool"
+  ],
+  "s_warm_023": [
+   "s_warm"
+  ],
+  "s_cool_044": [
+   "s_cool"
+  ],
+  "s_cool_045": [
+   "s_cool"
+  ],
+  "s_warm_024": [
+   "s_warm"
+  ],
+  "s_cool_046": [
+   "s_cool"
+  ],
+  "s_cool_047": [
+   "s_cool"
+  ],
+  "s_warm_025": [
+   "s_warm"
+  ],
+  "s_cool_048": [
+   "s_cool"
+  ],
+  "s_cool_049": [
+   "s_cool"
+  ],
+  "s_warm_026": [
+   "s_warm"
+  ],
+  "s_cool_050": [
+   "s_cool"
+  ],
+  "s_cool_051": [
+   "s_cool"
+  ],
+  "s_warm_027": [
+   "s_warm"
+  ],
+  "s_cool_052": [
+   "s_cool"
+  ],
+  "s_cool_053": [
+   "s_cool"
+  ],
+  "s_warm_028": [
+   "s_warm"
+  ],
+  "s_cool_054": [
+   "s_cool"
+  ],
+  "s_cool_055": [
+   "s_cool"
+  ],
+  "s_warm_029": [
+   "s_warm"
+  ],
+  "s_cool_056": [
+   "s_cool"
+  ],
+  "s_cool_057": [
+   "s_cool"
+  ],
+  "s_warm_030": [
+   "s_warm"
+  ],
+  "s_cool_058": [
+   "s_cool"
+  ],
+  "s_cool_059": [
+   "s_cool"
+  ],
+  "s_warm_031": [
+   "s_warm"
+  ],
+  "s_cool_060": [
+   "s_cool"
+  ],
+  "s_cool_061": [
+   "s_cool"
+  ],
+  "s_warm_032": [
+   "s_warm"
+  ],
+  "s_cool_062": [
+   "s_cool"
+  ],
+  "s_cool_063": [
+   "s_cool"
+  ],
+  "s_warm_033": [
+   "s_warm"
+  ],
+  "s_cool_064": [
+   "s_cool"
+  ],
+  "s_cool_065": [
+   "s_cool"
+  ],
+  "s_warm_034": [
+   "s_warm"
+  ],
+  "s_cool_066": [
+   "s_cool"
+  ],
+  "s_cool_067": [
+   "s_cool"
+  ],
+  "s_warm_035": [
+   "s_warm"
+  ],
+  "s_cool_068": [
+   "s_cool"
+  ],
+  "s_cool_069": [
+   "s_cool"
+  ],
+  "s_warm_036": [
+   "s_warm"
+  ],
+  "s_cool_070": [
+   "s_cool"
+  ],
+  "s_cool_071": [
+   "s_cool"
+  ],
+  "s_warm_037": [
+   "s_warm"
+  ],
+  "s_cool_072": [
+   "s_cool"
+  ],
+  "s_cool_073": [
+   "s_cool"
+  ],
+  "s_warm_038": [
+   "s_warm"
+  ],
+  "s_cool_074": [
+   "s_cool"
+  ],
+  "s_cool_075": [
+   "s_cool"
+  ],
+  "s_warm_039": [
+   "s_warm"
+  ],
+  "s_cool_076": [
+   "s_cool"
+  ],
+  "s_cool_077": [
+   "s_cool"
+  ],
+  "s_warm_040": [
+   "s_warm"
+  ],
+  "s_cool_078": [
+   "s_cool"
+  ],
+  "s_cool_079": [
+   "s_cool"
+  ],
+  "s_warm_041": [
+   "s_warm"
+  ],
+  "s_cool_080": [
+   "s_cool"
+  ],
+  "s_cool_081": [
+   "s_cool"
+  ],
+  "s_warm_042": [
+   "s_warm"
+  ],
+  "s_cool_082": [
+   "s_cool"
+  ],
+  "s_cool_083": [
+   "s_cool"
+  ],
+  "s_warm_043": [
+   "s_warm"
+  ],
+  "s_cool_084": [
+   "s_cool"
+  ],
+  "s_cool_085": [
+   "s_cool"
+  ],
+  "s_warm_044": [
+   "s_warm"
+  ],
+  "s_cool_086": [
+   "s_cool"
+  ],
+  "s_cool_087": [
+   "s_cool"
+  ],
+  "s_warm_045": [
+   "s_warm"
+  ],
+  "s_cool_088": [
+   "s_cool"
+  ],
+  "s_cool_089": [
+   "s_cool"
+  ],
+  "s_warm_046": [
+   "s_warm"
+  ],
+  "s_cool_090": [
+   "s_cool"
+  ],
+  "s_cool_091": [
+   "s_cool"
+  ],
+  "s_warm_047": [
+   "s_warm"
+  ],
+  "s_cool_092": [
+   "s_cool"
+  ],
+  "s_cool_093": [
+   "s_cool"
+  ],
+  "s_warm_048": [
+   "s_warm"
+  ],
+  "s_cool_094": [
+   "s_cool"
+  ],
+  "s_cool_095": [
+   "s_cool"
+  ],
+  "s_warm_049": [
+   "s_warm"
+  ],
+  "s_cool_096": [
+   "s_cool"
+  ],
+  "s_cool_097": [
+   "s_cool"
+  ],
+  "s_warm_050": [
+   "s_warm"
+  ],
+  "s_cool_098": [
+   "s_cool"
+  ],
+  "s_cool_099": [
+   "s_cool"
+  ],
+  "s_warm_051": [
+   "s_warm"
+  ],
+  "s_cool_100": [
+   "s_cool"
+  ],
+  "s_cool_101": [
+   "s_cool"
+  ],
+  "s_shell_001": [
+   "s_shell"
+  ],
+  "s_shell2_001": [
+   "s_shell2"
+  ],
+  "s_shell_002": [
+   "s_shell"
+  ],
+  "s_warm_052": [
+   "s_warm"
+  ],
+  "s_pane_001": [
+   "s_pane"
+  ],
+  "s_shell_003": [
+   "s_shell"
+  ],
+  "s_dark_051": [
+   "s_dark"
+  ],
+  "rib_001": [
+   "s_shell2",
+   "s_black",
+   "s_steel"
+  ],
+  "rib_002": [
+   "s_shell2",
+   "s_black",
+   "s_steel"
+  ],
+  "rib_003": [
+   "s_shell2",
+   "s_black",
+   "s_steel"
+  ],
+  "rib_004": [
+   "s_shell2",
+   "s_black",
+   "s_steel"
+  ],
+  "rib_005": [
+   "s_shell2",
+   "s_black",
+   "s_steel"
+  ],
+  "rib_006": [
+   "s_shell2",
+   "s_black",
+   "s_steel"
+  ],
+  "rib_007": [
+   "s_shell2",
+   "s_black",
+   "s_steel"
+  ],
+  "rib_008": [
+   "s_shell2",
+   "s_black",
+   "s_steel"
+  ],
+  "rib_009": [
+   "s_shell2",
+   "s_black",
+   "s_steel"
+  ],
+  "rib_010": [
+   "s_shell2",
+   "s_black",
+   "s_steel"
+  ],
+  "rib_011": [
+   "s_shell2",
+   "s_black",
+   "s_steel"
+  ],
+  "s_seat_001": [
+   "s_seat"
+  ],
+  "s_seat_002": [
+   "s_seat"
+  ],
+  "s_seat_003": [
+   "s_seat"
+  ],
+  "s_seat_004": [
+   "s_seat"
+  ],
+  "s_seat_005": [
+   "s_seat"
+  ],
+  "s_seat_006": [
+   "s_seat"
+  ],
+  "s_seat_007": [
+   "s_seat"
+  ],
+  "s_seat_008": [
+   "s_seat"
+  ],
+  "s_seat_009": [
+   "s_seat"
+  ],
+  "s_seat_010": [
+   "s_seat"
+  ],
+  "s_seat_011": [
+   "s_seat"
+  ],
+  "s_seat_012": [
+   "s_seat"
+  ],
+  "s_seat_013": [
+   "s_seat"
+  ],
+  "s_seat_014": [
+   "s_seat"
+  ],
+  "s_seat_015": [
+   "s_seat"
+  ],
+  "s_seat_016": [
+   "s_seat"
+  ],
+  "s_seat_017": [
+   "s_seat"
+  ],
+  "s_seat_018": [
+   "s_seat"
+  ],
+  "s_seat_019": [
+   "s_seat"
+  ],
+  "s_seat_020": [
+   "s_seat"
+  ],
+  "s_seat_021": [
+   "s_seat"
+  ],
+  "s_seat_022": [
+   "s_seat"
+  ],
+  "s_seat_023": [
+   "s_seat"
+  ],
+  "s_seat_024": [
+   "s_seat"
+  ],
+  "s_seat_025": [
+   "s_seat"
+  ],
+  "s_seat_026": [
+   "s_seat"
+  ],
+  "s_seat_027": [
+   "s_seat"
+  ],
+  "s_seat_028": [
+   "s_seat"
+  ],
+  "s_seat_029": [
+   "s_seat"
+  ],
+  "s_seat_030": [
+   "s_seat"
+  ],
+  "s_seat_031": [
+   "s_seat"
+  ],
+  "s_seat_032": [
+   "s_seat"
+  ],
+  "s_seat_033": [
+   "s_seat"
+  ],
+  "s_seat_034": [
+   "s_seat"
+  ],
+  "s_seat_035": [
+   "s_seat"
+  ],
+  "s_seat_036": [
+   "s_seat"
+  ],
+  "s_seat_037": [
+   "s_seat"
+  ],
+  "s_seat_038": [
+   "s_seat"
+  ],
+  "s_seat_039": [
+   "s_seat"
+  ],
+  "s_seat_040": [
+   "s_seat"
+  ],
+  "s_seat_041": [
+   "s_seat"
+  ],
+  "s_seat_042": [
+   "s_seat"
+  ],
+  "s_seat_043": [
+   "s_seat"
+  ],
+  "s_seat_044": [
+   "s_seat"
+  ],
+  "s_seat_045": [
+   "s_seat"
+  ],
+  "s_seat_046": [
+   "s_seat"
+  ],
+  "s_seat_047": [
+   "s_seat"
+  ],
+  "s_seat_048": [
+   "s_seat"
+  ],
+  "s_seat_049": [
+   "s_seat"
+  ],
+  "s_seat_050": [
+   "s_seat"
+  ],
+  "s_seat_051": [
+   "s_seat"
+  ],
+  "s_seat_052": [
+   "s_seat"
+  ],
+  "s_seat_053": [
+   "s_seat"
+  ],
+  "s_seat_054": [
+   "s_seat"
+  ],
+  "s_seat_055": [
+   "s_seat"
+  ],
+  "s_seat_056": [
+   "s_seat"
+  ],
+  "s_seat_057": [
+   "s_seat"
+  ],
+  "s_seat_058": [
+   "s_seat"
+  ],
+  "s_seat_059": [
+   "s_seat"
+  ],
+  "s_seat_060": [
+   "s_seat"
+  ],
+  "s_seat_061": [
+   "s_seat"
+  ],
+  "s_seat_062": [
+   "s_seat"
+  ],
+  "s_seat_063": [
+   "s_seat"
+  ],
+  "s_seat_064": [
+   "s_seat"
+  ],
+  "s_seat_065": [
+   "s_seat"
+  ],
+  "s_seat_066": [
+   "s_seat"
+  ],
+  "s_seat_067": [
+   "s_seat"
+  ],
+  "s_seat_068": [
+   "s_seat"
+  ],
+  "s_seat_069": [
+   "s_seat"
+  ],
+  "s_seat_070": [
+   "s_seat"
+  ],
+  "s_seat_071": [
+   "s_seat"
+  ],
+  "s_seat_072": [
+   "s_seat"
+  ],
+  "s_seat_073": [
+   "s_seat"
+  ],
+  "s_seat_074": [
+   "s_seat"
+  ],
+  "s_seat_075": [
+   "s_seat"
+  ],
+  "s_seat_076": [
+   "s_seat"
+  ],
+  "s_seat_077": [
+   "s_seat"
+  ],
+  "s_seat_078": [
+   "s_seat"
+  ],
+  "s_seat_079": [
+   "s_seat"
+  ],
+  "s_seat_080": [
+   "s_seat"
+  ],
+  "pillow_001": [
+   "s_cloth"
+  ],
+  "pillow_002": [
+   "s_cloth"
+  ],
+  "pillow_003": [
+   "s_cloth"
+  ],
+  "console_001": [
+   "s_shell",
+   "s_black",
+   "s_radar",
+   "s_graph",
+   "s_alert",
+   "s_steel",
+   "s_cool",
+   "s_warm",
+   "s_copper"
+  ],
+  "console_002": [
+   "s_shell",
+   "s_black",
+   "s_graph",
+   "s_code",
+   "s_alert",
+   "s_steel",
+   "s_cool",
+   "s_warm",
+   "s_copper"
+  ],
+  "s_skin_002": [
+   "s_skin"
+  ],
+  "s_cool_102": [
+   "s_cool"
+  ],
+  "s_shell2_002": [
+   "s_shell2"
+  ],
+  "s_shell2_003": [
+   "s_shell2"
+  ],
+  "s_shell2_004": [
+   "s_shell2"
+  ],
+  "s_shell2_005": [
+   "s_shell2"
+  ],
+  "s_shell2_006": [
+   "s_shell2"
+  ],
+  "s_shell2_007": [
+   "s_shell2"
+  ],
+  "s_shell2_008": [
+   "s_shell2"
+  ],
+  "door_001": [
+   "s_shell2",
+   "s_shell",
+   "s_black",
+   "s_copper",
+   "s_warm",
+   "s_alert",
+   "s_code"
+  ],
+  "shelf_001": [
+   "s_black",
+   "s_wood",
+   "s_copper",
+   "s_steel",
+   "s_warm",
+   "g_clear",
+   "g_blue",
+   "g_green",
+   "g_amber"
+  ],
+  "machine_001": [
+   "s_steel",
+   "s_black",
+   "s_copper",
+   "s_radar"
+  ],
+  "garden_001": [
+   "s_black",
+   "s_wood",
+   "s_cool",
+   "s_shell2",
+   "s_soil",
+   "s_leaf"
+  ],
+  "board_001": [
+   "s_black",
+   "s_graph",
+   "s_radar"
+  ],
+  "board_002": [
+   "s_black",
+   "s_code",
+   "s_graph"
+  ],
+  "suit_001": [
+   "s_steel",
+   "s_suit",
+   "s_shell2",
+   "s_alert",
+   "s_cool",
+   "s_warm",
+   "s_copper",
+   "s_shell",
+   "s_gold"
+  ],
+  "ringlight_001": [
+   "s_black",
+   "s_warm",
+   "s_copper",
+   "s_steel"
+  ],
+  "space_001": [
+   "space"
+  ],
+  "boom_001": [
+   "s_steel",
+   "s_solar",
+   "s_gold",
+   "s_shell",
+   "s_warm",
+   "s_alert"
+  ]
+ },
+ "scatter": [],
+ "title": [
+  "Black hole station",
+  "\u9ed1\u6d1e\u7a7a\u95f4\u7ad9"
+ ],
+ "fog": {
+  "density": 0.006,
+  "glow": [
+   0,
+   0,
+   0
+  ]
+ },
+ "sky": {
+  "sun": [
+   0.16,
+   0.1,
+   -1.0
+  ],
+  "lux": 2.4,
+  "color": [
+   1.0,
+   0.6,
+   0.3
+  ],
+  "atmosphere": false
+ },
+ "views": [
+  {
+   "eye": [
+    0,
+    1.52,
+    1.16
+   ],
+   "target": [
+    0,
+    1.35,
+    -2.0
+   ],
+   "fov": 62
+  },
+  {
+   "eye": [
+    0,
+    1.6,
+    -1.6
+   ],
+   "target": [
+    0,
+    1.2,
+    3
+   ],
+   "fov": 70
+  },
+  {
+   "eye": [
+    -1.5,
+    1.5,
+    1.2
+   ],
+   "target": [
+    4,
+    1.2,
+    -1.4
+   ],
+   "fov": 65
+  },
+  {
+   "eye": [
+    1.6,
+    1.5,
+    -1.0
+   ],
+   "target": [
+    -4,
+    1.2,
+    1.6
+   ],
+   "fov": 65
+  }
+ ]
+}

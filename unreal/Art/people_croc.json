@@ -1,0 +1,63 @@
+{
+ "materials": {
+  "puppet": {
+   "shader": "puppet",
+   "params": {}
+  },
+  "fur_long": {
+   "shader": "fur",
+   "params": {
+    "Len": 1.0,
+    "Cell": 0.003
+   }
+  },
+  "fur_short": {
+   "shader": "fur",
+   "params": {
+    "Len": 0.35,
+    "Cell": 0.0014
+   }
+  }
+ },
+ "objects": {
+  "croc_body": [
+   "puppet"
+  ],
+  "croc_fore": [
+   "puppet"
+  ],
+  "croc_hand_fist": [
+   "puppet"
+  ],
+  "croc_hand_hold": [
+   "puppet"
+  ],
+  "croc_hand_rest": [
+   "puppet"
+  ],
+  "croc_head": [
+   "puppet"
+  ],
+  "croc_jaw": [
+   "puppet"
+  ],
+  "croc_upper": [
+   "puppet"
+  ]
+ },
+ "colours": true,
+ "nanite": [
+  "croc_body",
+  "croc_fore",
+  "croc_hand_fist",
+  "croc_hand_hold",
+  "croc_hand_rest",
+  "croc_head",
+  "croc_jaw",
+  "croc_upper"
+ ],
+ "lamps": [],
+ "views": [],
+ "exposure": 0,
+ "scatter": []
+}

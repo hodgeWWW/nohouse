@@ -1,0 +1,7754 @@
+{
+ "materials": {
+  "u_wood": {
+   "tex": "wood",
+   "tint": [
+    1.5,
+    1.05,
+    0.78
+   ],
+   "rough": 1.0,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 0.8333333333333334
+  },
+  "u_trim": {
+   "tex": "wood",
+   "tint": [
+    0.8,
+    0.55,
+    0.42
+   ],
+   "rough": 1.05,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 0.8333333333333334
+  },
+  "u_floor": {
+   "tex": "floor",
+   "tint": [
+    1.0,
+    0.8,
+    0.62
+   ],
+   "rough": 0.8,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 0.4166666666666667
+  },
+  "u_hull": {
+   "tex": "hull",
+   "tint": [
+    0.36,
+    0.47,
+    0.43
+   ],
+   "rough": 1.0,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 0.5
+  },
+  "u_rib": {
+   "tex": "steel",
+   "tint": [
+    0.24,
+    0.165,
+    0.1
+   ],
+   "rough": 0.95,
+   "metal": 0.8,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "u_brass": {
+   "tex": null,
+   "tint": [
+    0.62,
+    0.42,
+    0.16
+   ],
+   "rough": 0.24,
+   "metal": 1,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "u_copper": {
+   "tex": null,
+   "tint": [
+    0.6,
+    0.28,
+    0.15
+   ],
+   "rough": 0.32,
+   "metal": 1,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "u_velvet": {
+   "tex": "felt",
+   "tint": [
+    0.36,
+    0.02,
+    0.03
+   ],
+   "rough": 1.0,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 4.0
+  },
+  "u_teal": {
+   "tex": "leather",
+   "tint": [
+    0.16,
+    0.62,
+    0.62
+   ],
+   "rough": 1.0,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.6666666666666667
+  },
+  "u_black": {
+   "tex": null,
+   "tint": [
+    0.012,
+    0.012,
+    0.013
+   ],
+   "rough": 0.4,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "u_dial": {
+   "tex": null,
+   "tint": [
+    0.72,
+    0.67,
+    0.54
+   ],
+   "rough": 0.5,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "u_carpet": {
+   "tex": "carpet",
+   "tint": [
+    0.52,
+    0.6,
+    0.72
+   ],
+   "rough": 1.0,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.4166666666666667
+  },
+  "u_glow": {
+   "tex": null,
+   "tint": [
+    1,
+    0.8,
+    0.5
+   ],
+   "rough": 1.0,
+   "metal": null,
+   "glow": [
+    4.5,
+    2.5,
+    1.0
+   ],
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "u_red": {
+   "tex": null,
+   "tint": [
+    1,
+    0.1,
+    0.05
+   ],
+   "rough": 1.0,
+   "metal": null,
+   "glow": [
+    6,
+    0.5,
+    0.2
+   ],
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "u_sonar": {
+   "tex": null,
+   "tint": [
+    0.1,
+    0.5,
+    0.2
+   ],
+   "rough": 1.0,
+   "metal": null,
+   "glow": [
+    0.06,
+    0.5,
+    0.16
+   ],
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0,
+   "shader": "screen",
+   "params": {
+    "Ink": [
+     0.14,
+     1.0,
+     0.38
+    ],
+    "Kind": 1.0,
+    "Power": 2.2
+   }
+  },
+  "u_pane": {
+   "tex": null,
+   "tint": [
+    0.02,
+    0.05,
+    0.05
+   ],
+   "rough": 0.03,
+   "metal": null,
+   "glow": null,
+   "glass": 0.93,
+   "bump": 1.0,
+   "scale": 1.0,
+   "shader": "glasspane",
+   "params": {
+    "Color": [
+     0.006,
+     0.03,
+     0.034
+    ],
+    "Thick": 0.05
+   }
+  },
+  "u_glass": {
+   "tex": null,
+   "tint": [
+    0.4,
+    0.42,
+    0.42
+   ],
+   "rough": 0.05,
+   "metal": null,
+   "glow": null,
+   "glass": 0.92,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "deep": {
+   "tex": null,
+   "tint": [
+    0,
+    0,
+    0
+   ],
+   "rough": 1.0,
+   "metal": null,
+   "glow": [
+    0.004,
+    0.045,
+    0.06
+   ],
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0,
+   "shader": "deep",
+   "params": {
+    "Power": 1.0
+   }
+  },
+  "seabed": {
+   "tex": null,
+   "tint": [
+    0.16,
+    0.15,
+    0.115
+   ],
+   "rough": 0.95,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0,
+   "shader": "seabed",
+   "params": {}
+  },
+  "reef": {
+   "tex": null,
+   "tint": [
+    0.12,
+    0.08,
+    0.09
+   ],
+   "rough": 0.95,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0,
+   "shader": "seabed",
+   "params": {
+    "Tint": [
+     0.09,
+     0.085,
+     0.08
+    ],
+    "Growth": 1.0
+   }
+  },
+  "kelp": {
+   "tex": null,
+   "tint": [
+    0.07,
+    0.08,
+    0.015
+   ],
+   "rough": 0.5,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0,
+   "shader": "kelp",
+   "params": {}
+  },
+  "coral0": {
+   "tex": null,
+   "tint": [
+    0.42,
+    0.06,
+    0.075
+   ],
+   "rough": 0.75,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "coral1": {
+   "tex": null,
+   "tint": [
+    0.45,
+    0.2,
+    0.03
+   ],
+   "rough": 0.75,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "coral2": {
+   "tex": null,
+   "tint": [
+    0.24,
+    0.1,
+    0.3
+   ],
+   "rough": 0.75,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "coral3": {
+   "tex": null,
+   "tint": [
+    0.5,
+    0.38,
+    0.26
+   ],
+   "rough": 0.75,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "fish_silver": {
+   "tex": null,
+   "tint": [
+    0.42,
+    0.47,
+    0.46
+   ],
+   "rough": 0.35,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0,
+   "shader": "fish",
+   "params": {
+    "Back": [
+     0.03,
+     0.085,
+     0.11
+    ],
+    "Side": [
+     0.42,
+     0.47,
+     0.46
+    ],
+    "Mark": [
+     0.55,
+     0.5,
+     0.2
+    ],
+    "Stripes": 0.0,
+    "Sway": 3.2
+   }
+  },
+  "fish_gold": {
+   "tex": null,
+   "tint": [
+    0.62,
+    0.34,
+    0.05
+   ],
+   "rough": 0.35,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0,
+   "shader": "fish",
+   "params": {
+    "Back": [
+     0.42,
+     0.17,
+     0.015
+    ],
+    "Side": [
+     0.62,
+     0.34,
+     0.05
+    ],
+    "Mark": [
+     0.7,
+     0.66,
+     0.55
+    ],
+    "Stripes": 2.6,
+    "Sway": 1.6
+   }
+  },
+  "fish_blue": {
+   "tex": null,
+   "tint": [
+    0.03,
+    0.16,
+    0.45
+   ],
+   "rough": 0.35,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0,
+   "shader": "fish",
+   "params": {
+    "Back": [
+     0.01,
+     0.05,
+     0.28
+    ],
+    "Side": [
+     0.03,
+     0.16,
+     0.45
+    ],
+    "Mark": [
+     0.65,
+     0.48,
+     0.05
+    ],
+    "Stripes": 0.0,
+    "Sway": 1.8
+   }
+  },
+  "fish_ray": {
+   "tex": null,
+   "tint": [
+    0.38,
+    0.38,
+    0.36
+   ],
+   "rough": 0.35,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0,
+   "shader": "fish",
+   "params": {
+    "Back": [
+     0.045,
+     0.05,
+     0.06
+    ],
+    "Side": [
+     0.38,
+     0.38,
+     0.36
+    ],
+    "Mark": [
+     0.2,
+     0.2,
+     0.2
+    ],
+    "Stripes": 0.0,
+    "Sway": 3.0
+   }
+  },
+  "fish_shark": {
+   "tex": null,
+   "tint": [
+    0.34,
+    0.36,
+    0.36
+   ],
+   "rough": 0.35,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0,
+   "shader": "fish",
+   "params": {
+    "Back": [
+     0.055,
+     0.07,
+     0.08
+    ],
+    "Side": [
+     0.34,
+     0.36,
+     0.36
+    ],
+    "Mark": [
+     0.08,
+     0.09,
+     0.1
+    ],
+    "Stripes": 0.0,
+    "Sway": 22.0
+   }
+  },
+  "whale": {
+   "tex": null,
+   "tint": [
+    0.05,
+    0.06,
+    0.07
+   ],
+   "rough": 0.5,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0,
+   "shader": "whale",
+   "params": {}
+  },
+  "jelly": {
+   "tex": null,
+   "tint": [
+    0.3,
+    0.5,
+    0.8
+   ],
+   "rough": 1.0,
+   "metal": null,
+   "glow": [
+    0.1,
+    0.18,
+    0.3
+   ],
+   "glass": 0.7,
+   "bump": 1.0,
+   "scale": 1.0,
+   "shader": "jelly",
+   "params": {}
+  },
+  "b0": {
+   "tex": "leather",
+   "tint": [
+    0.7624562829924802,
+    0.12693423186242903,
+    0.06365703112801066
+   ],
+   "rough": 1.0,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 3.3333333333333335
+  },
+  "b1": {
+   "tex": "leather",
+   "tint": [
+    0.1491196979523817,
+    0.4323854125741733,
+    0.27252513355022306
+   ],
+   "rough": 1.0,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 3.3333333333333335
+  },
+  "b2": {
+   "tex": "leather",
+   "tint": [
+    0.19440980007871733,
+    0.29276204142558737,
+    0.6366922722421657
+   ],
+   "rough": 1.0,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 3.3333333333333335
+  },
+  "b3": {
+   "tex": "leather",
+   "tint": [
+    1.1747174332491697,
+    0.6922201455730475,
+    0.1491196979523817
+   ],
+   "rough": 1.0,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 3.3333333333333335
+  },
+  "b4": {
+   "tex": "leather",
+   "tint": [
+    0.4410817994927849,
+    0.09931429971265517,
+    0.24065946094340496
+   ],
+   "rough": 1.0,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 3.3333333333333335
+  },
+  "u_inside": {
+   "tex": null,
+   "tint": [
+    0.75,
+    0.62,
+    0.42
+   ],
+   "rough": 0.35,
+   "metal": null,
+   "glow": [
+    0.9,
+    0.55,
+    0.24
+   ],
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  }
+ },
+ "lamps": [
+  {
+   "kind": "omni",
+   "pos": [
+    -4.080000400543213,
+    2.0,
+    0.11999998986721039
+   ],
+   "color": [
+    1,
+    0.66,
+    0.34
+   ],
+   "energy": 0.9,
+   "size": 0.04,
+   "reach": 4.6,
+   "angle": 60,
+   "dir": null,
+   "shadow": false,
+   "fog": 0.2,
+   "name": "sconce",
+   "spec": 0.2
+  },
+  {
+   "kind": "omni",
+   "pos": [
+    -4.080000400543213,
+    2.0,
+    2.0999999046325684
+   ],
+   "color": [
+    1,
+    0.66,
+    0.34
+   ],
+   "energy": 0.9,
+   "size": 0.04,
+   "reach": 4.6,
+   "angle": 60,
+   "dir": null,
+   "shadow": false,
+   "fog": 0.2,
+   "name": "sconce",
+   "spec": 0.2
+  },
+  {
+   "kind": "omni",
+   "pos": [
+    -3.7200000286102295,
+    2.3499999046325684,
+    -3.379999876022339
+   ],
+   "color": [
+    1,
+    0.66,
+    0.34
+   ],
+   "energy": 0.6,
+   "size": 0.04,
+   "reach": 4.6,
+   "angle": 60,
+   "dir": null,
+   "shadow": false,
+   "fog": 0.2,
+   "name": "sconce",
+   "spec": 0.2
+  },
+  {
+   "kind": "omni",
+   "pos": [
+    4.080000400543213,
+    2.0,
+    0.11999998986721039
+   ],
+   "color": [
+    1,
+    0.66,
+    0.34
+   ],
+   "energy": 0.9,
+   "size": 0.04,
+   "reach": 4.6,
+   "angle": 60,
+   "dir": null,
+   "shadow": false,
+   "fog": 0.2,
+   "name": "sconce",
+   "spec": 0.2
+  },
+  {
+   "kind": "omni",
+   "pos": [
+    4.080000400543213,
+    2.0,
+    2.0999999046325684
+   ],
+   "color": [
+    1,
+    0.66,
+    0.34
+   ],
+   "energy": 0.9,
+   "size": 0.04,
+   "reach": 4.6,
+   "angle": 60,
+   "dir": null,
+   "shadow": false,
+   "fog": 0.2,
+   "name": "sconce",
+   "spec": 0.2
+  },
+  {
+   "kind": "omni",
+   "pos": [
+    3.7200000286102295,
+    2.3499999046325684,
+    -3.379999876022339
+   ],
+   "color": [
+    1,
+    0.66,
+    0.34
+   ],
+   "energy": 0.6,
+   "size": 0.04,
+   "reach": 4.6,
+   "angle": 60,
+   "dir": null,
+   "shadow": false,
+   "fog": 0.2,
+   "name": "sconce",
+   "spec": 0.2
+  },
+  {
+   "kind": "omni",
+   "pos": [
+    -1.0499999523162842,
+    2.450000047683716,
+    3.379999876022339
+   ],
+   "color": [
+    1,
+    0.66,
+    0.34
+   ],
+   "energy": 0.9,
+   "size": 0.04,
+   "reach": 4.6,
+   "angle": 60,
+   "dir": null,
+   "shadow": false,
+   "fog": 0.2,
+   "name": "sconce",
+   "spec": 0.2
+  },
+  {
+   "kind": "omni",
+   "pos": [
+    1.0499999523162842,
+    2.450000047683716,
+    3.379999876022339
+   ],
+   "color": [
+    1,
+    0.66,
+    0.34
+   ],
+   "energy": 0.9,
+   "size": 0.04,
+   "reach": 4.6,
+   "angle": 60,
+   "dir": null,
+   "shadow": false,
+   "fog": 0.2,
+   "name": "sconce",
+   "spec": 0.2
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    0.0,
+    2.2699999809265137,
+    0.0
+   ],
+   "color": [
+    1.0,
+    0.74,
+    0.45
+   ],
+   "energy": 2.5,
+   "size": 0.16,
+   "reach": 5.5,
+   "angle": 66,
+   "dir": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "shadow": true,
+   "fog": 1.0,
+   "name": "lamp",
+   "spec": 1.0
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    -2.700000047683716,
+    2.5999999046325684,
+    -4.099999904632568
+   ],
+   "color": [
+    0.8,
+    0.96,
+    1.0
+   ],
+   "energy": 44,
+   "size": 0.1,
+   "reach": 26,
+   "angle": 34,
+   "dir": [
+    0.12550342082977295,
+    -0.502013623714447,
+    -0.8557051420211792
+   ],
+   "shadow": true,
+   "fog": 2.0,
+   "name": "search",
+   "spec": 1.0
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    2.700000047683716,
+    2.5999999046325684,
+    -4.099999904632568
+   ],
+   "color": [
+    0.8,
+    0.96,
+    1.0
+   ],
+   "energy": 44,
+   "size": 0.1,
+   "reach": 26,
+   "angle": 34,
+   "dir": [
+    -0.12550342082977295,
+    -0.502013623714447,
+    -0.8557051420211792
+   ],
+   "shadow": true,
+   "fog": 2.0,
+   "name": "search",
+   "spec": 1.0
+  },
+  {
+   "kind": "omni",
+   "pos": [
+    0.0,
+    3.4000000953674316,
+    -9.100000381469727
+   ],
+   "color": [
+    0.18,
+    0.72,
+    0.85
+   ],
+   "energy": 26,
+   "size": 0.3,
+   "reach": 20,
+   "angle": 60,
+   "dir": null,
+   "shadow": false,
+   "fog": 0.6,
+   "name": "sea",
+   "spec": 0
+  },
+  {
+   "kind": "omni",
+   "pos": [
+    -9.0,
+    2.5999999046325684,
+    -1.5
+   ],
+   "color": [
+    0.18,
+    0.72,
+    0.85
+   ],
+   "energy": 16,
+   "size": 0.3,
+   "reach": 16,
+   "angle": 60,
+   "dir": null,
+   "shadow": false,
+   "fog": 0.6,
+   "name": "sea",
+   "spec": 0
+  },
+  {
+   "kind": "omni",
+   "pos": [
+    9.0,
+    2.5999999046325684,
+    -1.5
+   ],
+   "color": [
+    0.18,
+    0.72,
+    0.85
+   ],
+   "energy": 16,
+   "size": 0.3,
+   "reach": 16,
+   "angle": 60,
+   "dir": null,
+   "shadow": false,
+   "fog": 0.6,
+   "name": "sea",
+   "spec": 0
+  }
+ ],
+ "exposure": 1.2,
+ "objects": {
+  "u_floor_001": [
+   "u_floor"
+  ],
+  "front_001": [
+   "u_hull"
+  ],
+  "eye_001": [
+   "u_rib",
+   "u_brass"
+  ],
+  "pane_001": [
+   "u_pane"
+  ],
+  "u_brass_001": [
+   "u_brass"
+  ],
+  "u_brass_002": [
+   "u_brass"
+  ],
+  "u_brass_003": [
+   "u_brass"
+  ],
+  "u_brass_004": [
+   "u_brass"
+  ],
+  "sidewall_001": [
+   "u_hull"
+  ],
+  "sideport_001": [
+   "u_rib",
+   "u_brass"
+  ],
+  "pane_002": [
+   "u_pane"
+  ],
+  "sidewall_002": [
+   "u_hull"
+  ],
+  "sideport_002": [
+   "u_rib",
+   "u_brass"
+  ],
+  "pane_003": [
+   "u_pane"
+  ],
+  "u_hull_001": [
+   "u_hull"
+  ],
+  "u_hull_002": [
+   "u_hull"
+  ],
+  "u_rib_001": [
+   "u_rib"
+  ],
+  "u_rib_002": [
+   "u_rib"
+  ],
+  "u_brass_005": [
+   "u_brass"
+  ],
+  "u_brass_006": [
+   "u_brass"
+  ],
+  "u_rib_003": [
+   "u_rib"
+  ],
+  "u_rib_004": [
+   "u_rib"
+  ],
+  "u_brass_007": [
+   "u_brass"
+  ],
+  "u_brass_008": [
+   "u_brass"
+  ],
+  "u_rib_005": [
+   "u_rib"
+  ],
+  "u_rib_006": [
+   "u_rib"
+  ],
+  "u_brass_009": [
+   "u_brass"
+  ],
+  "u_brass_010": [
+   "u_brass"
+  ],
+  "u_rib_007": [
+   "u_rib"
+  ],
+  "u_rib_008": [
+   "u_rib"
+  ],
+  "u_brass_011": [
+   "u_brass"
+  ],
+  "u_brass_012": [
+   "u_brass"
+  ],
+  "u_rib_009": [
+   "u_rib"
+  ],
+  "u_rib_010": [
+   "u_rib"
+  ],
+  "u_brass_013": [
+   "u_brass"
+  ],
+  "u_brass_014": [
+   "u_brass"
+  ],
+  "u_rib_011": [
+   "u_rib"
+  ],
+  "u_rib_012": [
+   "u_rib"
+  ],
+  "u_brass_015": [
+   "u_brass"
+  ],
+  "u_brass_016": [
+   "u_brass"
+  ],
+  "u_rib_013": [
+   "u_rib"
+  ],
+  "u_rib_014": [
+   "u_rib"
+  ],
+  "u_brass_017": [
+   "u_brass"
+  ],
+  "u_brass_018": [
+   "u_brass"
+  ],
+  "u_rib_015": [
+   "u_rib"
+  ],
+  "u_rib_016": [
+   "u_rib"
+  ],
+  "u_brass_019": [
+   "u_brass"
+  ],
+  "u_brass_020": [
+   "u_brass"
+  ],
+  "u_rib_017": [
+   "u_rib"
+  ],
+  "u_rib_018": [
+   "u_rib"
+  ],
+  "u_brass_021": [
+   "u_brass"
+  ],
+  "u_brass_022": [
+   "u_brass"
+  ],
+  "u_rib_019": [
+   "u_rib"
+  ],
+  "u_rib_020": [
+   "u_rib"
+  ],
+  "u_brass_023": [
+   "u_brass"
+  ],
+  "u_brass_024": [
+   "u_brass"
+  ],
+  "u_rib_021": [
+   "u_rib"
+  ],
+  "u_rib_022": [
+   "u_rib"
+  ],
+  "u_brass_025": [
+   "u_brass"
+  ],
+  "u_brass_026": [
+   "u_brass"
+  ],
+  "u_rib_023": [
+   "u_rib"
+  ],
+  "u_rib_024": [
+   "u_rib"
+  ],
+  "u_brass_027": [
+   "u_brass"
+  ],
+  "u_brass_028": [
+   "u_brass"
+  ],
+  "u_rib_025": [
+   "u_rib"
+  ],
+  "u_rib_026": [
+   "u_rib"
+  ],
+  "u_brass_029": [
+   "u_brass"
+  ],
+  "u_brass_030": [
+   "u_brass"
+  ],
+  "u_rib_027": [
+   "u_rib"
+  ],
+  "u_rib_028": [
+   "u_rib"
+  ],
+  "u_brass_031": [
+   "u_brass"
+  ],
+  "u_brass_032": [
+   "u_brass"
+  ],
+  "u_rib_029": [
+   "u_rib"
+  ],
+  "u_rib_030": [
+   "u_rib"
+  ],
+  "u_brass_033": [
+   "u_brass"
+  ],
+  "u_brass_034": [
+   "u_brass"
+  ],
+  "u_rib_031": [
+   "u_rib"
+  ],
+  "u_rib_032": [
+   "u_rib"
+  ],
+  "u_brass_035": [
+   "u_brass"
+  ],
+  "u_brass_036": [
+   "u_brass"
+  ],
+  "u_rib_033": [
+   "u_rib"
+  ],
+  "u_rib_034": [
+   "u_rib"
+  ],
+  "u_brass_037": [
+   "u_brass"
+  ],
+  "u_brass_038": [
+   "u_brass"
+  ],
+  "u_rib_035": [
+   "u_rib"
+  ],
+  "u_rib_036": [
+   "u_rib"
+  ],
+  "u_brass_039": [
+   "u_brass"
+  ],
+  "u_brass_040": [
+   "u_brass"
+  ],
+  "u_rib_037": [
+   "u_rib"
+  ],
+  "u_rib_038": [
+   "u_rib"
+  ],
+  "u_brass_041": [
+   "u_brass"
+  ],
+  "u_brass_042": [
+   "u_brass"
+  ],
+  "u_rib_039": [
+   "u_rib"
+  ],
+  "u_rib_040": [
+   "u_rib"
+  ],
+  "u_brass_043": [
+   "u_brass"
+  ],
+  "u_brass_044": [
+   "u_brass"
+  ],
+  "u_rib_041": [
+   "u_rib"
+  ],
+  "u_rib_042": [
+   "u_rib"
+  ],
+  "u_rib_043": [
+   "u_rib"
+  ],
+  "u_rib_044": [
+   "u_rib"
+  ],
+  "u_brass_045": [
+   "u_brass"
+  ],
+  "u_brass_046": [
+   "u_brass"
+  ],
+  "u_rib_045": [
+   "u_rib"
+  ],
+  "u_rib_046": [
+   "u_rib"
+  ],
+  "u_brass_047": [
+   "u_brass"
+  ],
+  "u_brass_048": [
+   "u_brass"
+  ],
+  "u_rib_047": [
+   "u_rib"
+  ],
+  "u_rib_048": [
+   "u_rib"
+  ],
+  "u_brass_049": [
+   "u_brass"
+  ],
+  "u_brass_050": [
+   "u_brass"
+  ],
+  "u_rib_049": [
+   "u_rib"
+  ],
+  "u_rib_050": [
+   "u_rib"
+  ],
+  "u_brass_051": [
+   "u_brass"
+  ],
+  "u_brass_052": [
+   "u_brass"
+  ],
+  "u_rib_051": [
+   "u_rib"
+  ],
+  "u_rib_052": [
+   "u_rib"
+  ],
+  "u_brass_053": [
+   "u_brass"
+  ],
+  "u_brass_054": [
+   "u_brass"
+  ],
+  "u_rib_053": [
+   "u_rib"
+  ],
+  "u_rib_054": [
+   "u_rib"
+  ],
+  "u_brass_055": [
+   "u_brass"
+  ],
+  "u_brass_056": [
+   "u_brass"
+  ],
+  "u_rib_055": [
+   "u_rib"
+  ],
+  "u_rib_056": [
+   "u_rib"
+  ],
+  "u_brass_057": [
+   "u_brass"
+  ],
+  "u_brass_058": [
+   "u_brass"
+  ],
+  "u_rib_057": [
+   "u_rib"
+  ],
+  "u_rib_058": [
+   "u_rib"
+  ],
+  "u_brass_059": [
+   "u_brass"
+  ],
+  "u_brass_060": [
+   "u_brass"
+  ],
+  "u_rib_059": [
+   "u_rib"
+  ],
+  "u_rib_060": [
+   "u_rib"
+  ],
+  "u_brass_061": [
+   "u_brass"
+  ],
+  "u_brass_062": [
+   "u_brass"
+  ],
+  "u_rib_061": [
+   "u_rib"
+  ],
+  "u_rib_062": [
+   "u_rib"
+  ],
+  "u_brass_063": [
+   "u_brass"
+  ],
+  "u_brass_064": [
+   "u_brass"
+  ],
+  "u_rib_063": [
+   "u_rib"
+  ],
+  "u_rib_064": [
+   "u_rib"
+  ],
+  "u_brass_065": [
+   "u_brass"
+  ],
+  "u_brass_066": [
+   "u_brass"
+  ],
+  "u_rib_065": [
+   "u_rib"
+  ],
+  "u_rib_066": [
+   "u_rib"
+  ],
+  "u_brass_067": [
+   "u_brass"
+  ],
+  "u_brass_068": [
+   "u_brass"
+  ],
+  "u_rib_067": [
+   "u_rib"
+  ],
+  "u_rib_068": [
+   "u_rib"
+  ],
+  "u_brass_069": [
+   "u_brass"
+  ],
+  "u_brass_070": [
+   "u_brass"
+  ],
+  "u_rib_069": [
+   "u_rib"
+  ],
+  "u_rib_070": [
+   "u_rib"
+  ],
+  "u_brass_071": [
+   "u_brass"
+  ],
+  "u_brass_072": [
+   "u_brass"
+  ],
+  "u_rib_071": [
+   "u_rib"
+  ],
+  "u_rib_072": [
+   "u_rib"
+  ],
+  "u_brass_073": [
+   "u_brass"
+  ],
+  "u_brass_074": [
+   "u_brass"
+  ],
+  "u_rib_073": [
+   "u_rib"
+  ],
+  "u_rib_074": [
+   "u_rib"
+  ],
+  "u_brass_075": [
+   "u_brass"
+  ],
+  "u_brass_076": [
+   "u_brass"
+  ],
+  "u_rib_075": [
+   "u_rib"
+  ],
+  "u_rib_076": [
+   "u_rib"
+  ],
+  "u_brass_077": [
+   "u_brass"
+  ],
+  "u_brass_078": [
+   "u_brass"
+  ],
+  "u_rib_077": [
+   "u_rib"
+  ],
+  "u_rib_078": [
+   "u_rib"
+  ],
+  "u_brass_079": [
+   "u_brass"
+  ],
+  "u_brass_080": [
+   "u_brass"
+  ],
+  "u_rib_079": [
+   "u_rib"
+  ],
+  "u_rib_080": [
+   "u_rib"
+  ],
+  "u_brass_081": [
+   "u_brass"
+  ],
+  "u_brass_082": [
+   "u_brass"
+  ],
+  "u_rib_081": [
+   "u_rib"
+  ],
+  "u_rib_082": [
+   "u_rib"
+  ],
+  "u_brass_083": [
+   "u_brass"
+  ],
+  "u_brass_084": [
+   "u_brass"
+  ],
+  "u_rib_083": [
+   "u_rib"
+  ],
+  "u_rib_084": [
+   "u_rib"
+  ],
+  "u_brass_085": [
+   "u_brass"
+  ],
+  "u_brass_086": [
+   "u_brass"
+  ],
+  "u_rib_085": [
+   "u_rib"
+  ],
+  "u_rib_086": [
+   "u_rib"
+  ],
+  "u_brass_087": [
+   "u_brass"
+  ],
+  "u_brass_088": [
+   "u_brass"
+  ],
+  "u_rib_087": [
+   "u_rib"
+  ],
+  "u_rib_088": [
+   "u_rib"
+  ],
+  "u_brass_089": [
+   "u_brass"
+  ],
+  "u_brass_090": [
+   "u_brass"
+  ],
+  "u_rib_089": [
+   "u_rib"
+  ],
+  "u_rib_090": [
+   "u_rib"
+  ],
+  "u_brass_091": [
+   "u_brass"
+  ],
+  "u_brass_092": [
+   "u_brass"
+  ],
+  "u_rib_091": [
+   "u_rib"
+  ],
+  "u_rib_092": [
+   "u_rib"
+  ],
+  "u_brass_093": [
+   "u_brass"
+  ],
+  "u_brass_094": [
+   "u_brass"
+  ],
+  "u_rib_093": [
+   "u_rib"
+  ],
+  "u_rib_094": [
+   "u_rib"
+  ],
+  "u_brass_095": [
+   "u_brass"
+  ],
+  "u_brass_096": [
+   "u_brass"
+  ],
+  "u_rib_095": [
+   "u_rib"
+  ],
+  "u_rib_096": [
+   "u_rib"
+  ],
+  "u_brass_097": [
+   "u_brass"
+  ],
+  "u_brass_098": [
+   "u_brass"
+  ],
+  "u_rib_097": [
+   "u_rib"
+  ],
+  "u_rib_098": [
+   "u_rib"
+  ],
+  "u_brass_099": [
+   "u_brass"
+  ],
+  "u_brass_100": [
+   "u_brass"
+  ],
+  "u_rib_099": [
+   "u_rib"
+  ],
+  "u_rib_100": [
+   "u_rib"
+  ],
+  "u_brass_101": [
+   "u_brass"
+  ],
+  "u_brass_102": [
+   "u_brass"
+  ],
+  "u_rib_101": [
+   "u_rib"
+  ],
+  "u_rib_102": [
+   "u_rib"
+  ],
+  "u_brass_103": [
+   "u_brass"
+  ],
+  "u_brass_104": [
+   "u_brass"
+  ],
+  "u_rib_103": [
+   "u_rib"
+  ],
+  "u_rib_104": [
+   "u_rib"
+  ],
+  "u_brass_105": [
+   "u_brass"
+  ],
+  "u_brass_106": [
+   "u_brass"
+  ],
+  "u_rib_105": [
+   "u_rib"
+  ],
+  "u_rib_106": [
+   "u_rib"
+  ],
+  "u_brass_107": [
+   "u_brass"
+  ],
+  "u_brass_108": [
+   "u_brass"
+  ],
+  "u_rib_107": [
+   "u_rib"
+  ],
+  "u_rib_108": [
+   "u_rib"
+  ],
+  "u_brass_109": [
+   "u_brass"
+  ],
+  "u_brass_110": [
+   "u_brass"
+  ],
+  "u_rib_109": [
+   "u_rib"
+  ],
+  "u_rib_110": [
+   "u_rib"
+  ],
+  "u_brass_111": [
+   "u_brass"
+  ],
+  "u_brass_112": [
+   "u_brass"
+  ],
+  "u_rib_111": [
+   "u_rib"
+  ],
+  "u_rib_112": [
+   "u_rib"
+  ],
+  "u_brass_113": [
+   "u_brass"
+  ],
+  "u_brass_114": [
+   "u_brass"
+  ],
+  "u_rib_113": [
+   "u_rib"
+  ],
+  "u_rib_114": [
+   "u_rib"
+  ],
+  "u_brass_115": [
+   "u_brass"
+  ],
+  "u_brass_116": [
+   "u_brass"
+  ],
+  "u_rib_115": [
+   "u_rib"
+  ],
+  "u_rib_116": [
+   "u_rib"
+  ],
+  "u_brass_117": [
+   "u_brass"
+  ],
+  "u_brass_118": [
+   "u_brass"
+  ],
+  "u_rib_117": [
+   "u_rib"
+  ],
+  "u_rib_118": [
+   "u_rib"
+  ],
+  "u_brass_119": [
+   "u_brass"
+  ],
+  "u_brass_120": [
+   "u_brass"
+  ],
+  "u_rib_119": [
+   "u_rib"
+  ],
+  "u_rib_120": [
+   "u_rib"
+  ],
+  "u_brass_121": [
+   "u_brass"
+  ],
+  "u_brass_122": [
+   "u_brass"
+  ],
+  "u_rib_121": [
+   "u_rib"
+  ],
+  "u_rib_122": [
+   "u_rib"
+  ],
+  "u_brass_123": [
+   "u_brass"
+  ],
+  "u_brass_124": [
+   "u_brass"
+  ],
+  "u_rib_123": [
+   "u_rib"
+  ],
+  "u_rib_124": [
+   "u_rib"
+  ],
+  "u_rib_125": [
+   "u_rib"
+  ],
+  "u_rib_126": [
+   "u_rib"
+  ],
+  "u_brass_125": [
+   "u_brass"
+  ],
+  "u_brass_126": [
+   "u_brass"
+  ],
+  "u_rib_127": [
+   "u_rib"
+  ],
+  "u_rib_128": [
+   "u_rib"
+  ],
+  "u_brass_127": [
+   "u_brass"
+  ],
+  "u_brass_128": [
+   "u_brass"
+  ],
+  "u_rib_129": [
+   "u_rib"
+  ],
+  "u_rib_130": [
+   "u_rib"
+  ],
+  "u_brass_129": [
+   "u_brass"
+  ],
+  "u_brass_130": [
+   "u_brass"
+  ],
+  "u_rib_131": [
+   "u_rib"
+  ],
+  "u_rib_132": [
+   "u_rib"
+  ],
+  "u_brass_131": [
+   "u_brass"
+  ],
+  "u_brass_132": [
+   "u_brass"
+  ],
+  "u_rib_133": [
+   "u_rib"
+  ],
+  "u_rib_134": [
+   "u_rib"
+  ],
+  "u_brass_133": [
+   "u_brass"
+  ],
+  "u_brass_134": [
+   "u_brass"
+  ],
+  "u_rib_135": [
+   "u_rib"
+  ],
+  "u_rib_136": [
+   "u_rib"
+  ],
+  "u_brass_135": [
+   "u_brass"
+  ],
+  "u_brass_136": [
+   "u_brass"
+  ],
+  "u_rib_137": [
+   "u_rib"
+  ],
+  "u_rib_138": [
+   "u_rib"
+  ],
+  "u_brass_137": [
+   "u_brass"
+  ],
+  "u_brass_138": [
+   "u_brass"
+  ],
+  "u_rib_139": [
+   "u_rib"
+  ],
+  "u_rib_140": [
+   "u_rib"
+  ],
+  "u_brass_139": [
+   "u_brass"
+  ],
+  "u_brass_140": [
+   "u_brass"
+  ],
+  "u_rib_141": [
+   "u_rib"
+  ],
+  "u_rib_142": [
+   "u_rib"
+  ],
+  "u_brass_141": [
+   "u_brass"
+  ],
+  "u_brass_142": [
+   "u_brass"
+  ],
+  "u_rib_143": [
+   "u_rib"
+  ],
+  "u_rib_144": [
+   "u_rib"
+  ],
+  "u_brass_143": [
+   "u_brass"
+  ],
+  "u_brass_144": [
+   "u_brass"
+  ],
+  "u_rib_145": [
+   "u_rib"
+  ],
+  "u_rib_146": [
+   "u_rib"
+  ],
+  "u_brass_145": [
+   "u_brass"
+  ],
+  "u_brass_146": [
+   "u_brass"
+  ],
+  "u_rib_147": [
+   "u_rib"
+  ],
+  "u_rib_148": [
+   "u_rib"
+  ],
+  "u_brass_147": [
+   "u_brass"
+  ],
+  "u_brass_148": [
+   "u_brass"
+  ],
+  "u_rib_149": [
+   "u_rib"
+  ],
+  "u_rib_150": [
+   "u_rib"
+  ],
+  "u_brass_149": [
+   "u_brass"
+  ],
+  "u_brass_150": [
+   "u_brass"
+  ],
+  "u_rib_151": [
+   "u_rib"
+  ],
+  "u_rib_152": [
+   "u_rib"
+  ],
+  "u_brass_151": [
+   "u_brass"
+  ],
+  "u_brass_152": [
+   "u_brass"
+  ],
+  "u_rib_153": [
+   "u_rib"
+  ],
+  "u_rib_154": [
+   "u_rib"
+  ],
+  "u_brass_153": [
+   "u_brass"
+  ],
+  "u_brass_154": [
+   "u_brass"
+  ],
+  "u_rib_155": [
+   "u_rib"
+  ],
+  "u_rib_156": [
+   "u_rib"
+  ],
+  "u_brass_155": [
+   "u_brass"
+  ],
+  "u_brass_156": [
+   "u_brass"
+  ],
+  "u_rib_157": [
+   "u_rib"
+  ],
+  "u_rib_158": [
+   "u_rib"
+  ],
+  "u_brass_157": [
+   "u_brass"
+  ],
+  "u_brass_158": [
+   "u_brass"
+  ],
+  "u_rib_159": [
+   "u_rib"
+  ],
+  "u_rib_160": [
+   "u_rib"
+  ],
+  "u_brass_159": [
+   "u_brass"
+  ],
+  "u_brass_160": [
+   "u_brass"
+  ],
+  "u_rib_161": [
+   "u_rib"
+  ],
+  "u_rib_162": [
+   "u_rib"
+  ],
+  "u_brass_161": [
+   "u_brass"
+  ],
+  "u_brass_162": [
+   "u_brass"
+  ],
+  "u_rib_163": [
+   "u_rib"
+  ],
+  "u_rib_164": [
+   "u_rib"
+  ],
+  "u_brass_163": [
+   "u_brass"
+  ],
+  "u_brass_164": [
+   "u_brass"
+  ],
+  "u_rib_165": [
+   "u_rib"
+  ],
+  "u_rib_166": [
+   "u_rib"
+  ],
+  "u_rib_167": [
+   "u_rib"
+  ],
+  "u_rib_168": [
+   "u_rib"
+  ],
+  "u_brass_165": [
+   "u_brass"
+  ],
+  "u_brass_166": [
+   "u_brass"
+  ],
+  "u_rib_169": [
+   "u_rib"
+  ],
+  "u_rib_170": [
+   "u_rib"
+  ],
+  "u_brass_167": [
+   "u_brass"
+  ],
+  "u_brass_168": [
+   "u_brass"
+  ],
+  "u_rib_171": [
+   "u_rib"
+  ],
+  "u_rib_172": [
+   "u_rib"
+  ],
+  "u_brass_169": [
+   "u_brass"
+  ],
+  "u_brass_170": [
+   "u_brass"
+  ],
+  "u_rib_173": [
+   "u_rib"
+  ],
+  "u_rib_174": [
+   "u_rib"
+  ],
+  "u_brass_171": [
+   "u_brass"
+  ],
+  "u_brass_172": [
+   "u_brass"
+  ],
+  "u_rib_175": [
+   "u_rib"
+  ],
+  "u_rib_176": [
+   "u_rib"
+  ],
+  "u_brass_173": [
+   "u_brass"
+  ],
+  "u_brass_174": [
+   "u_brass"
+  ],
+  "u_rib_177": [
+   "u_rib"
+  ],
+  "u_rib_178": [
+   "u_rib"
+  ],
+  "u_brass_175": [
+   "u_brass"
+  ],
+  "u_brass_176": [
+   "u_brass"
+  ],
+  "u_rib_179": [
+   "u_rib"
+  ],
+  "u_rib_180": [
+   "u_rib"
+  ],
+  "u_brass_177": [
+   "u_brass"
+  ],
+  "u_brass_178": [
+   "u_brass"
+  ],
+  "u_rib_181": [
+   "u_rib"
+  ],
+  "u_rib_182": [
+   "u_rib"
+  ],
+  "u_brass_179": [
+   "u_brass"
+  ],
+  "u_brass_180": [
+   "u_brass"
+  ],
+  "u_rib_183": [
+   "u_rib"
+  ],
+  "u_rib_184": [
+   "u_rib"
+  ],
+  "u_brass_181": [
+   "u_brass"
+  ],
+  "u_brass_182": [
+   "u_brass"
+  ],
+  "u_rib_185": [
+   "u_rib"
+  ],
+  "u_rib_186": [
+   "u_rib"
+  ],
+  "u_brass_183": [
+   "u_brass"
+  ],
+  "u_brass_184": [
+   "u_brass"
+  ],
+  "u_rib_187": [
+   "u_rib"
+  ],
+  "u_rib_188": [
+   "u_rib"
+  ],
+  "u_brass_185": [
+   "u_brass"
+  ],
+  "u_brass_186": [
+   "u_brass"
+  ],
+  "u_rib_189": [
+   "u_rib"
+  ],
+  "u_rib_190": [
+   "u_rib"
+  ],
+  "u_brass_187": [
+   "u_brass"
+  ],
+  "u_brass_188": [
+   "u_brass"
+  ],
+  "u_rib_191": [
+   "u_rib"
+  ],
+  "u_rib_192": [
+   "u_rib"
+  ],
+  "u_brass_189": [
+   "u_brass"
+  ],
+  "u_brass_190": [
+   "u_brass"
+  ],
+  "u_rib_193": [
+   "u_rib"
+  ],
+  "u_rib_194": [
+   "u_rib"
+  ],
+  "u_brass_191": [
+   "u_brass"
+  ],
+  "u_brass_192": [
+   "u_brass"
+  ],
+  "u_rib_195": [
+   "u_rib"
+  ],
+  "u_rib_196": [
+   "u_rib"
+  ],
+  "u_brass_193": [
+   "u_brass"
+  ],
+  "u_brass_194": [
+   "u_brass"
+  ],
+  "u_rib_197": [
+   "u_rib"
+  ],
+  "u_rib_198": [
+   "u_rib"
+  ],
+  "u_brass_195": [
+   "u_brass"
+  ],
+  "u_brass_196": [
+   "u_brass"
+  ],
+  "u_rib_199": [
+   "u_rib"
+  ],
+  "u_rib_200": [
+   "u_rib"
+  ],
+  "u_brass_197": [
+   "u_brass"
+  ],
+  "u_brass_198": [
+   "u_brass"
+  ],
+  "u_rib_201": [
+   "u_rib"
+  ],
+  "u_rib_202": [
+   "u_rib"
+  ],
+  "u_brass_199": [
+   "u_brass"
+  ],
+  "u_brass_200": [
+   "u_brass"
+  ],
+  "u_rib_203": [
+   "u_rib"
+  ],
+  "u_rib_204": [
+   "u_rib"
+  ],
+  "u_brass_201": [
+   "u_brass"
+  ],
+  "u_brass_202": [
+   "u_brass"
+  ],
+  "u_rib_205": [
+   "u_rib"
+  ],
+  "u_rib_206": [
+   "u_rib"
+  ],
+  "u_brass_203": [
+   "u_brass"
+  ],
+  "u_brass_204": [
+   "u_brass"
+  ],
+  "u_rib_207": [
+   "u_rib"
+  ],
+  "u_rib_208": [
+   "u_rib"
+  ],
+  "u_trim_001": [
+   "u_trim"
+  ],
+  "u_brass_205": [
+   "u_brass"
+  ],
+  "panel_001": [
+   "u_wood",
+   "u_trim"
+  ],
+  "panel_002": [
+   "u_wood",
+   "u_trim"
+  ],
+  "panel_003": [
+   "u_wood",
+   "u_trim"
+  ],
+  "panel_004": [
+   "u_wood",
+   "u_trim"
+  ],
+  "panel_005": [
+   "u_wood",
+   "u_trim"
+  ],
+  "panel_006": [
+   "u_wood",
+   "u_trim"
+  ],
+  "panel_007": [
+   "u_wood",
+   "u_trim"
+  ],
+  "panel_008": [
+   "u_wood",
+   "u_trim"
+  ],
+  "panel_009": [
+   "u_wood",
+   "u_trim"
+  ],
+  "panel_010": [
+   "u_wood",
+   "u_trim"
+  ],
+  "u_trim_002": [
+   "u_trim"
+  ],
+  "u_brass_206": [
+   "u_brass"
+  ],
+  "panel_011": [
+   "u_wood",
+   "u_trim"
+  ],
+  "panel_012": [
+   "u_wood",
+   "u_trim"
+  ],
+  "panel_013": [
+   "u_wood",
+   "u_trim"
+  ],
+  "panel_014": [
+   "u_wood",
+   "u_trim"
+  ],
+  "panel_015": [
+   "u_wood",
+   "u_trim"
+  ],
+  "panel_016": [
+   "u_wood",
+   "u_trim"
+  ],
+  "panel_017": [
+   "u_wood",
+   "u_trim"
+  ],
+  "panel_018": [
+   "u_wood",
+   "u_trim"
+  ],
+  "panel_019": [
+   "u_wood",
+   "u_trim"
+  ],
+  "panel_020": [
+   "u_wood",
+   "u_trim"
+  ],
+  "panel_021": [
+   "u_wood",
+   "u_trim"
+  ],
+  "panel_022": [
+   "u_wood",
+   "u_trim"
+  ],
+  "u_trim_003": [
+   "u_trim"
+  ],
+  "u_brass_207": [
+   "u_brass"
+  ],
+  "panel_023": [
+   "u_wood",
+   "u_trim"
+  ],
+  "panel_024": [
+   "u_wood",
+   "u_trim"
+  ],
+  "panel_025": [
+   "u_wood",
+   "u_trim"
+  ],
+  "panel_026": [
+   "u_wood",
+   "u_trim"
+  ],
+  "panel_027": [
+   "u_wood",
+   "u_trim"
+  ],
+  "panel_028": [
+   "u_wood",
+   "u_trim"
+  ],
+  "panel_029": [
+   "u_wood",
+   "u_trim"
+  ],
+  "panel_030": [
+   "u_wood",
+   "u_trim"
+  ],
+  "panel_031": [
+   "u_wood",
+   "u_trim"
+  ],
+  "panel_032": [
+   "u_wood",
+   "u_trim"
+  ],
+  "u_trim_004": [
+   "u_trim"
+  ],
+  "u_copper_001": [
+   "u_copper"
+  ],
+  "u_brass_208": [
+   "u_brass"
+  ],
+  "u_brass_209": [
+   "u_brass"
+  ],
+  "u_brass_210": [
+   "u_brass"
+  ],
+  "u_brass_211": [
+   "u_brass"
+  ],
+  "u_brass_212": [
+   "u_brass"
+  ],
+  "u_brass_213": [
+   "u_brass"
+  ],
+  "u_copper_002": [
+   "u_copper"
+  ],
+  "u_brass_214": [
+   "u_brass"
+  ],
+  "u_brass_215": [
+   "u_brass"
+  ],
+  "u_brass_216": [
+   "u_brass"
+  ],
+  "u_brass_217": [
+   "u_brass"
+  ],
+  "u_brass_218": [
+   "u_brass"
+  ],
+  "u_brass_219": [
+   "u_brass"
+  ],
+  "u_copper_003": [
+   "u_copper"
+  ],
+  "u_brass_220": [
+   "u_brass"
+  ],
+  "u_brass_221": [
+   "u_brass"
+  ],
+  "u_brass_222": [
+   "u_brass"
+  ],
+  "u_brass_223": [
+   "u_brass"
+  ],
+  "u_brass_224": [
+   "u_brass"
+  ],
+  "u_brass_225": [
+   "u_brass"
+  ],
+  "u_copper_004": [
+   "u_copper"
+  ],
+  "u_brass_226": [
+   "u_brass"
+  ],
+  "u_brass_227": [
+   "u_brass"
+  ],
+  "u_brass_228": [
+   "u_brass"
+  ],
+  "u_brass_229": [
+   "u_brass"
+  ],
+  "u_brass_230": [
+   "u_brass"
+  ],
+  "u_brass_231": [
+   "u_brass"
+  ],
+  "u_rib_209": [
+   "u_rib"
+  ],
+  "u_brass_232": [
+   "u_brass"
+  ],
+  "u_brass_233": [
+   "u_brass"
+  ],
+  "u_brass_234": [
+   "u_brass"
+  ],
+  "u_brass_235": [
+   "u_brass"
+  ],
+  "u_brass_236": [
+   "u_brass"
+  ],
+  "u_brass_237": [
+   "u_brass"
+  ],
+  "u_rib_210": [
+   "u_rib"
+  ],
+  "u_brass_238": [
+   "u_brass"
+  ],
+  "u_brass_239": [
+   "u_brass"
+  ],
+  "u_brass_240": [
+   "u_brass"
+  ],
+  "u_brass_241": [
+   "u_brass"
+  ],
+  "u_brass_242": [
+   "u_brass"
+  ],
+  "u_brass_243": [
+   "u_brass"
+  ],
+  "hatch_001": [
+   "u_rib",
+   "u_brass",
+   "u_hull"
+  ],
+  "valve_001": [
+   "u_velvet",
+   "u_brass"
+  ],
+  "u_brass_244": [
+   "u_brass"
+  ],
+  "u_brass_245": [
+   "u_brass"
+  ],
+  "u_brass_246": [
+   "u_brass"
+  ],
+  "u_brass_247": [
+   "u_brass"
+  ],
+  "case_001": [
+   "u_trim",
+   "u_wood",
+   "u_brass",
+   "b1",
+   "u_glass",
+   "coral2",
+   "b4",
+   "b3",
+   "b0",
+   "u_teal",
+   "b2"
+  ],
+  "case_002": [
+   "u_trim",
+   "u_wood",
+   "u_brass",
+   "b2",
+   "u_teal",
+   "b4",
+   "b1",
+   "b3",
+   "u_glass",
+   "coral2",
+   "b0"
+  ],
+  "gauge_001": [
+   "u_brass",
+   "u_dial",
+   "u_black"
+  ],
+  "gauge_002": [
+   "u_brass",
+   "u_dial",
+   "u_black"
+  ],
+  "gauge_003": [
+   "u_brass",
+   "u_dial",
+   "u_black"
+  ],
+  "gauge_004": [
+   "u_brass",
+   "u_dial",
+   "u_black"
+  ],
+  "gauge_005": [
+   "u_brass",
+   "u_dial",
+   "u_black"
+  ],
+  "u_copper_005": [
+   "u_copper"
+  ],
+  "u_copper_006": [
+   "u_copper"
+  ],
+  "u_copper_007": [
+   "u_copper"
+  ],
+  "u_copper_008": [
+   "u_copper"
+  ],
+  "u_red_001": [
+   "u_red"
+  ],
+  "u_brass_248": [
+   "u_brass"
+  ],
+  "desk_001": [
+   "u_wood",
+   "u_trim",
+   "u_rib",
+   "u_brass",
+   "u_sonar",
+   "u_black",
+   "u_red",
+   "u_glow"
+  ],
+  "gauge_006": [
+   "u_brass",
+   "u_dial",
+   "u_black"
+  ],
+  "gauge_007": [
+   "u_brass",
+   "u_dial",
+   "u_black"
+  ],
+  "gauge_008": [
+   "u_brass",
+   "u_dial",
+   "u_black"
+  ],
+  "desk_002": [
+   "u_wood",
+   "u_trim",
+   "u_dial",
+   "u_black",
+   "u_brass"
+  ],
+  "valve_002": [
+   "u_velvet",
+   "u_brass"
+  ],
+  "valve_003": [
+   "u_brass"
+  ],
+  "valve_004": [
+   "u_brass"
+  ],
+  "armchair_001": [
+   "u_velvet",
+   "u_brass",
+   "u_trim"
+  ],
+  "armchair_002": [
+   "u_velvet",
+   "u_brass",
+   "u_trim"
+  ],
+  "u_carpet_001": [
+   "u_carpet"
+  ],
+  "u_brass_249": [
+   "u_brass"
+  ],
+  "u_brass_250": [
+   "u_brass"
+  ],
+  "bulkheadlamp_001": [
+   "u_brass",
+   "u_glow"
+  ],
+  "bulkheadlamp_002": [
+   "u_brass",
+   "u_glow"
+  ],
+  "bulkheadlamp_003": [
+   "u_brass",
+   "u_glow"
+  ],
+  "bulkheadlamp_004": [
+   "u_brass",
+   "u_glow"
+  ],
+  "bulkheadlamp_005": [
+   "u_brass",
+   "u_glow"
+  ],
+  "bulkheadlamp_006": [
+   "u_brass",
+   "u_glow"
+  ],
+  "bulkheadlamp_007": [
+   "u_brass",
+   "u_glow"
+  ],
+  "bulkheadlamp_008": [
+   "u_brass",
+   "u_glow"
+  ],
+  "shade_001": [
+   "u_brass",
+   "u_copper",
+   "u_inside",
+   "u_glow"
+  ],
+  "seabed_001": [
+   "seabed"
+  ],
+  "deep_001": [
+   "deep"
+  ],
+  "reef_001": [
+   "reef"
+  ],
+  "reef_002": [
+   "reef"
+  ],
+  "reef_003": [
+   "reef"
+  ],
+  "reef_004": [
+   "reef"
+  ],
+  "reef_005": [
+   "reef"
+  ],
+  "reef_006": [
+   "reef"
+  ],
+  "reef_007": [
+   "reef"
+  ],
+  "reef_008": [
+   "reef"
+  ],
+  "reef_009": [
+   "reef"
+  ],
+  "reef_010": [
+   "reef"
+  ],
+  "reef_011": [
+   "reef"
+  ],
+  "coral_a_001": [
+   "coral0"
+  ],
+  "coral_b_001": [
+   "coral1"
+  ],
+  "coral_c_001": [
+   "coral2"
+  ],
+  "coral_d_001": [
+   "coral3"
+  ],
+  "kelp_a_001": [
+   "kelp"
+  ],
+  "fish_silver_001": [
+   "fish_silver"
+  ],
+  "fish_gold_001": [
+   "fish_gold"
+  ],
+  "fish_blue_001": [
+   "fish_blue"
+  ],
+  "fish_shark_001": [
+   "fish_shark"
+  ],
+  "fish_ray_001": [
+   "fish_ray"
+  ],
+  "whale_001": [
+   "whale"
+  ],
+  "jelly_001": [
+   "jelly"
+  ]
+ },
+ "scatter": [
+  {
+   "object": "coral_a_001",
+   "places": [
+    [
+     23.039,
+     -1.541,
+     -16.084,
+     114.736,
+     1.725
+    ],
+    [
+     -7.533,
+     -2.663,
+     -0.112,
+     157.637,
+     1.185
+    ],
+    [
+     7.693,
+     -2.547,
+     2.058,
+     86.887,
+     1.034
+    ],
+    [
+     -10.173,
+     -2.666,
+     -2.405,
+     92.131,
+     1.468
+    ],
+    [
+     -10.079,
+     -2.542,
+     -16.931,
+     328.088,
+     0.895
+    ],
+    [
+     5.821,
+     -2.424,
+     -10.635,
+     6.042,
+     0.936
+    ],
+    [
+     6.378,
+     -2.331,
+     -12.822,
+     222.022,
+     1.288
+    ],
+    [
+     -4.273,
+     -2.55,
+     -10.454,
+     48.235,
+     1.128
+    ],
+    [
+     4.568,
+     -1.741,
+     -20.895,
+     312.129,
+     0.767
+    ],
+    [
+     -5.033,
+     -2.813,
+     8.816,
+     355.958,
+     0.854
+    ],
+    [
+     9.13,
+     -2.192,
+     -13.611,
+     269.0,
+     1.104
+    ],
+    [
+     2.44,
+     -2.666,
+     -12.244,
+     161.699,
+     1.363
+    ],
+    [
+     -7.172,
+     -2.306,
+     -19.805,
+     87.055,
+     1.52
+    ],
+    [
+     8.381,
+     -2.72,
+     4.982,
+     165.254,
+     0.875
+    ],
+    [
+     4.247,
+     -2.553,
+     -6.149,
+     134.036,
+     1.225
+    ],
+    [
+     0.304,
+     -2.637,
+     -9.588,
+     257.646,
+     1.115
+    ],
+    [
+     22.772,
+     -1.695,
+     -9.843,
+     216.4,
+     1.556
+    ],
+    [
+     -1.317,
+     -2.59,
+     -11.486,
+     54.311,
+     0.939
+    ],
+    [
+     4.95,
+     -2.474,
+     -8.643,
+     172.002,
+     1.958
+    ],
+    [
+     -8.575,
+     -2.565,
+     -6.469,
+     110.324,
+     1.717
+    ],
+    [
+     -2.507,
+     -2.641,
+     6.92,
+     92.393,
+     1.284
+    ],
+    [
+     9.459,
+     -2.764,
+     -0.836,
+     320.548,
+     0.963
+    ],
+    [
+     5.786,
+     -2.175,
+     -18.576,
+     341.37,
+     1.518
+    ],
+    [
+     5.851,
+     -2.136,
+     -19.043,
+     106.063,
+     0.829
+    ],
+    [
+     -10.484,
+     -2.736,
+     -1.025,
+     333.637,
+     0.944
+    ],
+    [
+     -25.401,
+     -2.673,
+     -10.982,
+     229.615,
+     0.82
+    ],
+    [
+     -3.676,
+     -2.709,
+     -13.946,
+     66.55,
+     1.765
+    ],
+    [
+     -20.373,
+     -3.027,
+     -9.868,
+     219.676,
+     1.607
+    ],
+    [
+     -6.854,
+     -2.542,
+     -8.402,
+     201.539,
+     1.834
+    ],
+    [
+     4.246,
+     -2.481,
+     -9.316,
+     7.907,
+     0.803
+    ],
+    [
+     -16.744,
+     -3.0,
+     -12.722,
+     336.516,
+     1.666
+    ],
+    [
+     8.892,
+     -1.993,
+     -20.939,
+     273.133,
+     0.785
+    ],
+    [
+     -8.869,
+     -2.638,
+     -2.641,
+     233.932,
+     1.185
+    ],
+    [
+     -11.938,
+     -2.667,
+     -1.24,
+     340.104,
+     1.756
+    ],
+    [
+     16.306,
+     -2.412,
+     -8.327,
+     253.668,
+     1.254
+    ],
+    [
+     11.476,
+     -2.476,
+     -11.437,
+     41.904,
+     0.896
+    ],
+    [
+     -12.202,
+     -2.555,
+     -3.173,
+     78.734,
+     1.878
+    ],
+    [
+     17.459,
+     -2.343,
+     -7.587,
+     250.455,
+     0.823
+    ],
+    [
+     9.308,
+     -2.78,
+     8.667,
+     48.929,
+     0.954
+    ],
+    [
+     -10.151,
+     -2.845,
+     2.157,
+     321.984,
+     1.853
+    ],
+    [
+     -4.508,
+     -2.592,
+     -6.477,
+     187.137,
+     1.032
+    ],
+    [
+     9.868,
+     -2.68,
+     -1.431,
+     289.333,
+     1.928
+    ],
+    [
+     -0.835,
+     -2.587,
+     -16.854,
+     316.436,
+     1.456
+    ],
+    [
+     -11.139,
+     -2.727,
+     -0.757,
+     349.426,
+     1.618
+    ],
+    [
+     1.623,
+     -2.571,
+     -10.587,
+     329.151,
+     0.777
+    ],
+    [
+     -15.691,
+     -2.813,
+     2.117,
+     21.277,
+     0.776
+    ],
+    [
+     15.351,
+     -2.958,
+     1.402,
+     127.189,
+     1.753
+    ],
+    [
+     -4.045,
+     -2.7,
+     7.474,
+     170.259,
+     1.832
+    ],
+    [
+     18.282,
+     -2.266,
+     -8.259,
+     13.882,
+     1.043
+    ],
+    [
+     -15.107,
+     -2.702,
+     -15.918,
+     157.42,
+     1.306
+    ],
+    [
+     -18.897,
+     -2.771,
+     -6.22,
+     265.135,
+     1.873
+    ],
+    [
+     -23.281,
+     -2.867,
+     -7.066,
+     304.933,
+     1.283
+    ],
+    [
+     -14.333,
+     -2.707,
+     -2.231,
+     38.259,
+     1.797
+    ],
+    [
+     1.958,
+     -2.532,
+     -8.605,
+     74.436,
+     0.991
+    ],
+    [
+     9.489,
+     -3.01,
+     13.505,
+     154.208,
+     1.426
+    ],
+    [
+     -13.994,
+     -2.703,
+     -23.003,
+     196.488,
+     1.145
+    ],
+    [
+     3.303,
+     -2.64,
+     -12.57,
+     272.17,
+     1.832
+    ],
+    [
+     -12.296,
+     -2.95,
+     3.26,
+     336.007,
+     1.136
+    ],
+    [
+     22.257,
+     -1.95,
+     0.18,
+     22.492,
+     1.718
+    ],
+    [
+     -20.923,
+     -1.809,
+     -0.859,
+     165.971,
+     0.993
+    ],
+    [
+     -1.178,
+     -2.596,
+     -10.446,
+     247.429,
+     1.788
+    ],
+    [
+     12.85,
+     -2.544,
+     -9.971,
+     98.679,
+     1.076
+    ],
+    [
+     -16.428,
+     -2.8,
+     2.847,
+     252.556,
+     1.206
+    ],
+    [
+     -1.804,
+     -2.08,
+     -18.939,
+     40.197,
+     1.765
+    ],
+    [
+     9.548,
+     -2.582,
+     -7.345,
+     24.535,
+     1.291
+    ],
+    [
+     -10.627,
+     -2.615,
+     -6.226,
+     190.827,
+     1.497
+    ],
+    [
+     -9.751,
+     -2.84,
+     10.426,
+     174.707,
+     1.129
+    ],
+    [
+     -11.997,
+     -2.712,
+     -0.597,
+     296.453,
+     0.911
+    ],
+    [
+     17.33,
+     -2.401,
+     -6.75,
+     214.781,
+     1.131
+    ],
+    [
+     7.026,
+     -2.379,
+     -11.299,
+     281.52,
+     0.789
+    ],
+    [
+     16.461,
+     -2.671,
+     -2.285,
+     65.907,
+     1.482
+    ],
+    [
+     9.556,
+     -1.925,
+     -21.531,
+     281.818,
+     1.078
+    ],
+    [
+     4.436,
+     -2.356,
+     -14.784,
+     263.522,
+     1.661
+    ],
+    [
+     -17.871,
+     -2.622,
+     -5.217,
+     222.19,
+     1.254
+    ],
+    [
+     18.636,
+     -2.567,
+     -2.698,
+     283.693,
+     0.912
+    ],
+    [
+     13.926,
+     -2.711,
+     -6.509,
+     95.389,
+     1.336
+    ],
+    [
+     -11.011,
+     -2.366,
+     -14.344,
+     130.143,
+     1.128
+    ],
+    [
+     1.639,
+     -2.559,
+     -8.686,
+     40.482,
+     1.729
+    ],
+    [
+     6.799,
+     -2.723,
+     -2.4,
+     168.888,
+     1.756
+    ],
+    [
+     -11.842,
+     -2.596,
+     -7.483,
+     264.16,
+     1.054
+    ],
+    [
+     7.477,
+     -2.534,
+     -6.278,
+     144.516,
+     0.864
+    ],
+    [
+     -2.077,
+     -2.513,
+     -9.364,
+     177.716,
+     1.24
+    ],
+    [
+     -19.359,
+     -3.195,
+     -13.095,
+     257.405,
+     1.7
+    ],
+    [
+     -11.985,
+     -2.571,
+     -17.171,
+     148.795,
+     1.31
+    ],
+    [
+     12.464,
+     -1.936,
+     -14.695,
+     148.543,
+     1.411
+    ],
+    [
+     -11.726,
+     -2.936,
+     3.281,
+     187.08,
+     1.301
+    ],
+    [
+     -18.567,
+     -2.844,
+     -9.938,
+     325.703,
+     1.125
+    ],
+    [
+     2.933,
+     -2.247,
+     -18.406,
+     283.764,
+     1.37
+    ],
+    [
+     17.141,
+     -2.782,
+     0.428,
+     49.845,
+     1.347
+    ],
+    [
+     -1.364,
+     -2.76,
+     13.185,
+     323.013,
+     0.99
+    ],
+    [
+     -24.8,
+     -2.025,
+     -4.401,
+     351.621,
+     1.281
+    ],
+    [
+     -21.15,
+     -2.878,
+     -6.46,
+     19.79,
+     1.407
+    ],
+    [
+     -10.21,
+     -2.643,
+     -5.078,
+     175.465,
+     0.722
+    ],
+    [
+     1.909,
+     -0.874,
+     -26.239,
+     220.413,
+     1.417
+    ],
+    [
+     4.368,
+     -2.515,
+     -7.539,
+     166.483,
+     1.32
+    ],
+    [
+     3.741,
+     -2.529,
+     -7.543,
+     337.377,
+     1.518
+    ],
+    [
+     -6.126,
+     -2.414,
+     -17.282,
+     213.8,
+     1.472
+    ],
+    [
+     -6.467,
+     -2.534,
+     -9.52,
+     58.809,
+     1.454
+    ],
+    [
+     -10.487,
+     -2.645,
+     -2.755,
+     194.642,
+     0.778
+    ],
+    [
+     -0.577,
+     -2.556,
+     -13.063,
+     290.029,
+     0.808
+    ],
+    [
+     19.432,
+     -2.466,
+     -2.074,
+     21.2,
+     1.112
+    ],
+    [
+     -2.916,
+     -2.594,
+     -16.674,
+     193.905,
+     1.963
+    ],
+    [
+     1.641,
+     -2.701,
+     8.76,
+     115.745,
+     1.075
+    ],
+    [
+     -13.073,
+     -3.181,
+     10.646,
+     342.948,
+     1.357
+    ],
+    [
+     11.853,
+     -2.619,
+     -9.124,
+     179.241,
+     1.834
+    ],
+    [
+     1.277,
+     -1.292,
+     -22.882,
+     93.413,
+     1.965
+    ],
+    [
+     -9.097,
+     -2.838,
+     4.501,
+     137.31,
+     1.146
+    ],
+    [
+     0.848,
+     -2.618,
+     -9.396,
+     281.516,
+     1.06
+    ],
+    [
+     0.787,
+     -2.611,
+     -10.369,
+     177.583,
+     1.607
+    ],
+    [
+     -1.222,
+     -2.594,
+     -10.527,
+     338.414,
+     1.872
+    ],
+    [
+     -1.224,
+     -2.589,
+     -10.956,
+     69.04,
+     1.541
+    ],
+    [
+     -11.209,
+     -2.595,
+     -7.189,
+     241.278,
+     1.581
+    ],
+    [
+     0.561,
+     -2.701,
+     -14.964,
+     336.555,
+     0.918
+    ],
+    [
+     21.085,
+     -1.748,
+     -14.188,
+     222.245,
+     1.437
+    ],
+    [
+     0.259,
+     -2.536,
+     -12.836,
+     242.052,
+     1.426
+    ],
+    [
+     11.042,
+     -2.29,
+     -12.62,
+     197.012,
+     1.529
+    ],
+    [
+     -7.152,
+     -2.088,
+     -21.985,
+     164.269,
+     1.796
+    ],
+    [
+     1.371,
+     -2.581,
+     -9.662,
+     12.846,
+     1.366
+    ],
+    [
+     3.771,
+     -2.494,
+     -8.288,
+     119.055,
+     1.722
+    ],
+    [
+     7.893,
+     -2.407,
+     -11.141,
+     102.902,
+     1.726
+    ],
+    [
+     9.348,
+     -2.594,
+     -6.686,
+     132.3,
+     1.256
+    ],
+    [
+     17.254,
+     -2.541,
+     -4.259,
+     197.668,
+     1.544
+    ],
+    [
+     3.22,
+     -2.641,
+     -12.576,
+     172.715,
+     1.701
+    ],
+    [
+     -7.043,
+     -2.8,
+     8.885,
+     83.075,
+     1.22
+    ],
+    [
+     -21.579,
+     -3.087,
+     -10.281,
+     94.956,
+     0.96
+    ],
+    [
+     14.878,
+     -2.882,
+     2.091,
+     68.88,
+     1.571
+    ],
+    [
+     -6.607,
+     -1.905,
+     -22.132,
+     146.576,
+     1.466
+    ],
+    [
+     8.404,
+     -1.967,
+     -15.571,
+     299.797,
+     1.224
+    ],
+    [
+     13.124,
+     -1.858,
+     -14.683,
+     145.377,
+     1.204
+    ],
+    [
+     -1.482,
+     -2.588,
+     -11.034,
+     6.749,
+     1.299
+    ],
+    [
+     -4.778,
+     -2.613,
+     -13.718,
+     128.345,
+     1.392
+    ],
+    [
+     1.921,
+     -2.561,
+     -10.423,
+     104.875,
+     1.176
+    ],
+    [
+     12.864,
+     -2.624,
+     -5.753,
+     229.676,
+     0.875
+    ],
+    [
+     -9.895,
+     -2.863,
+     4.916,
+     357.006,
+     1.786
+    ],
+    [
+     -3.943,
+     -1.729,
+     -20.349,
+     213.504,
+     0.855
+    ],
+    [
+     3.749,
+     -2.536,
+     -7.392,
+     165.382,
+     1.033
+    ],
+    [
+     -13.461,
+     -2.659,
+     -1.599,
+     251.147,
+     1.057
+    ],
+    [
+     1.88,
+     -2.428,
+     -15.454,
+     72.455,
+     1.322
+    ],
+    [
+     -4.343,
+     -1.812,
+     -20.359,
+     121.304,
+     1.168
+    ],
+    [
+     -6.627,
+     -1.499,
+     -24.092,
+     85.864,
+     1.74
+    ],
+    [
+     2.553,
+     -2.49,
+     -9.597,
+     182.791,
+     1.825
+    ],
+    [
+     7.543,
+     -2.76,
+     10.365,
+     7.82,
+     1.781
+    ],
+    [
+     10.169,
+     -2.009,
+     -17.212,
+     331.635,
+     0.987
+    ],
+    [
+     -14.384,
+     -2.574,
+     -8.963,
+     311.627,
+     1.527
+    ],
+    [
+     -24.594,
+     -2.785,
+     -8.904,
+     146.254,
+     1.244
+    ],
+    [
+     10.245,
+     -2.803,
+     9.597,
+     184.36,
+     1.992
+    ],
+    [
+     18.333,
+     -1.804,
+     -18.054,
+     151.837,
+     1.785
+    ],
+    [
+     21.382,
+     -1.594,
+     -8.371,
+     308.443,
+     0.91
+    ],
+    [
+     15.862,
+     -2.206,
+     -10.085,
+     87.215,
+     1.791
+    ],
+    [
+     6.57,
+     -2.511,
+     1.019,
+     163.822,
+     1.2
+    ]
+   ]
+  },
+  {
+   "object": "coral_b_001",
+   "places": [
+    [
+     -12.422,
+     -2.58,
+     -25.247,
+     81.77,
+     1.93
+    ],
+    [
+     -13.127,
+     -2.641,
+     -6.481,
+     102.971,
+     0.894
+    ],
+    [
+     6.767,
+     -2.244,
+     -13.631,
+     115.292,
+     1.802
+    ],
+    [
+     -2.763,
+     -2.517,
+     -10.272,
+     2.911,
+     1.968
+    ],
+    [
+     7.651,
+     -2.389,
+     -10.385,
+     78.41,
+     1.839
+    ],
+    [
+     7.04,
+     -2.611,
+     4.896,
+     305.652,
+     1.734
+    ],
+    [
+     8.241,
+     -2.098,
+     -17.315,
+     6.757,
+     1.832
+    ],
+    [
+     0.388,
+     -2.58,
+     6.44,
+     190.624,
+     0.767
+    ],
+    [
+     10.061,
+     -2.306,
+     -18.655,
+     184.497,
+     1.809
+    ],
+    [
+     -18.452,
+     -2.83,
+     -8.822,
+     84.676,
+     1.594
+    ],
+    [
+     -14.292,
+     -2.471,
+     -16.561,
+     248.852,
+     1.397
+    ],
+    [
+     6.783,
+     -2.516,
+     -6.039,
+     165.223,
+     0.862
+    ],
+    [
+     -0.17,
+     -2.639,
+     -9.671,
+     52.627,
+     1.98
+    ],
+    [
+     18.872,
+     -1.839,
+     -17.528,
+     303.102,
+     1.447
+    ],
+    [
+     -6.275,
+     -2.798,
+     8.606,
+     28.939,
+     1.155
+    ],
+    [
+     -8.201,
+     -2.465,
+     -11.172,
+     116.678,
+     1.235
+    ],
+    [
+     11.757,
+     -2.217,
+     -18.651,
+     291.174,
+     1.654
+    ],
+    [
+     -17.254,
+     -3.041,
+     -14.249,
+     129.94,
+     1.785
+    ],
+    [
+     17.022,
+     -1.924,
+     -17.417,
+     260.921,
+     1.406
+    ],
+    [
+     13.824,
+     -2.774,
+     2.373,
+     56.36,
+     1.063
+    ],
+    [
+     -13.655,
+     -2.62,
+     -4.306,
+     94.35,
+     1.915
+    ],
+    [
+     9.635,
+     -2.8,
+     8.573,
+     322.512,
+     0.953
+    ],
+    [
+     13.409,
+     -2.711,
+     -5.174,
+     357.807,
+     1.163
+    ],
+    [
+     0.973,
+     -2.582,
+     6.731,
+     111.999,
+     1.915
+    ],
+    [
+     16.79,
+     -2.637,
+     -2.63,
+     2.826,
+     1.541
+    ],
+    [
+     22.771,
+     -1.683,
+     -2.43,
+     83.417,
+     1.352
+    ],
+    [
+     20.232,
+     -1.818,
+     -13.811,
+     280.813,
+     1.761
+    ],
+    [
+     -17.086,
+     -2.571,
+     -3.89,
+     146.59,
+     1.972
+    ],
+    [
+     16.072,
+     -1.95,
+     -17.865,
+     225.165,
+     1.23
+    ],
+    [
+     19.762,
+     -1.763,
+     -6.1,
+     245.095,
+     0.883
+    ],
+    [
+     0.578,
+     -2.54,
+     -11.798,
+     62.648,
+     1.596
+    ],
+    [
+     5.085,
+     -2.073,
+     -19.415,
+     164.171,
+     1.859
+    ],
+    [
+     -3.67,
+     -2.618,
+     -7.423,
+     307.691,
+     0.9
+    ],
+    [
+     12.593,
+     -2.662,
+     0.781,
+     83.313,
+     1.603
+    ],
+    [
+     4.684,
+     -1.178,
+     -24.977,
+     252.56,
+     1.398
+    ],
+    [
+     -9.913,
+     -2.487,
+     -23.601,
+     158.34,
+     1.556
+    ],
+    [
+     -15.701,
+     -2.55,
+     -6.01,
+     213.011,
+     1.529
+    ],
+    [
+     5.376,
+     -2.522,
+     -6.623,
+     147.613,
+     1.369
+    ],
+    [
+     13.596,
+     -2.411,
+     -11.453,
+     236.554,
+     1.735
+    ],
+    [
+     -20.819,
+     -3.295,
+     -15.298,
+     247.17,
+     1.13
+    ],
+    [
+     -1.899,
+     -2.531,
+     -9.624,
+     230.566,
+     1.991
+    ],
+    [
+     -3.584,
+     -2.68,
+     -6.459,
+     195.575,
+     0.859
+    ],
+    [
+     -4.646,
+     -2.572,
+     -6.628,
+     254.067,
+     0.724
+    ],
+    [
+     -15.782,
+     -2.731,
+     -8.551,
+     264.087,
+     1.714
+    ],
+    [
+     -5.346,
+     -1.033,
+     -24.81,
+     247.567,
+     1.235
+    ],
+    [
+     5.291,
+     -2.391,
+     -13.075,
+     139.452,
+     1.71
+    ],
+    [
+     -7.304,
+     -2.647,
+     -0.372,
+     266.435,
+     0.971
+    ],
+    [
+     -3.59,
+     -2.48,
+     -8.826,
+     213.31,
+     1.479
+    ],
+    [
+     6.635,
+     -2.711,
+     -2.17,
+     29.298,
+     1.145
+    ],
+    [
+     5.967,
+     -2.508,
+     -6.567,
+     335.587,
+     1.687
+    ],
+    [
+     -6.04,
+     -2.6,
+     4.942,
+     163.169,
+     0.776
+    ],
+    [
+     5.789,
+     -2.364,
+     -12.565,
+     13.009,
+     1.059
+    ],
+    [
+     -12.33,
+     -2.511,
+     -8.886,
+     127.64,
+     1.741
+    ],
+    [
+     11.201,
+     -2.802,
+     4.849,
+     88.316,
+     1.666
+    ],
+    [
+     4.143,
+     -2.52,
+     -7.61,
+     173.073,
+     0.851
+    ],
+    [
+     -23.815,
+     -2.688,
+     -6.091,
+     187.688,
+     1.712
+    ],
+    [
+     -2.029,
+     -0.351,
+     -25.025,
+     79.339,
+     0.921
+    ],
+    [
+     2.641,
+     -2.495,
+     -14.053,
+     34.386,
+     1.373
+    ],
+    [
+     -13.567,
+     -2.634,
+     -2.836,
+     212.679,
+     1.286
+    ],
+    [
+     1.443,
+     -2.575,
+     -9.483,
+     21.33,
+     1.185
+    ],
+    [
+     -12.568,
+     -2.721,
+     -0.644,
+     232.263,
+     1.83
+    ],
+    [
+     -14.83,
+     -2.973,
+     3.542,
+     174.977,
+     0.75
+    ],
+    [
+     5.825,
+     -2.391,
+     -11.715,
+     200.478,
+     1.685
+    ],
+    [
+     -14.929,
+     -2.852,
+     5.53,
+     230.486,
+     1.434
+    ],
+    [
+     10.474,
+     -2.424,
+     -10.266,
+     137.661,
+     1.944
+    ],
+    [
+     -18.963,
+     -3.256,
+     -17.035,
+     256.292,
+     1.36
+    ],
+    [
+     -6.329,
+     -2.541,
+     -16.489,
+     152.074,
+     0.913
+    ],
+    [
+     24.836,
+     -1.335,
+     -3.711,
+     132.293,
+     1.11
+    ],
+    [
+     19.812,
+     -2.378,
+     -2.151,
+     181.37,
+     1.153
+    ],
+    [
+     -2.828,
+     -2.675,
+     -12.579,
+     200.482,
+     1.811
+    ],
+    [
+     22.703,
+     -1.376,
+     -6.945,
+     158.05,
+     0.814
+    ],
+    [
+     17.109,
+     -1.938,
+     -17.266,
+     141.149,
+     1.613
+    ],
+    [
+     2.146,
+     -2.39,
+     -16.214,
+     4.66,
+     1.381
+    ],
+    [
+     -18.362,
+     -2.649,
+     -5.133,
+     262.408,
+     1.57
+    ],
+    [
+     6.472,
+     -2.482,
+     2.783,
+     160.878,
+     1.39
+    ],
+    [
+     8.378,
+     -2.573,
+     -2.029,
+     205.436,
+     1.347
+    ],
+    [
+     6.532,
+     -2.407,
+     -10.538,
+     24.378,
+     0.789
+    ],
+    [
+     -8.997,
+     -2.808,
+     5.393,
+     43.05,
+     1.767
+    ],
+    [
+     -14.456,
+     -2.926,
+     2.543,
+     172.394,
+     1.92
+    ],
+    [
+     8.85,
+     -2.742,
+     4.914,
+     218.669,
+     0.889
+    ],
+    [
+     5.731,
+     -2.516,
+     -6.068,
+     144.161,
+     1.591
+    ],
+    [
+     -21.301,
+     -3.222,
+     -13.944,
+     258.63,
+     1.361
+    ],
+    [
+     -9.77,
+     -2.648,
+     -3.328,
+     296.594,
+     1.349
+    ],
+    [
+     -19.394,
+     -2.096,
+     0.813,
+     88.183,
+     0.721
+    ],
+    [
+     -9.912,
+     -2.648,
+     -17.606,
+     249.081,
+     1.077
+    ],
+    [
+     2.358,
+     -2.592,
+     7.119,
+     254.569,
+     0.781
+    ],
+    [
+     8.17,
+     -2.554,
+     -3.653,
+     45.229,
+     1.53
+    ],
+    [
+     -17.307,
+     -2.913,
+     7.382,
+     296.566,
+     1.388
+    ],
+    [
+     12.163,
+     -2.178,
+     -18.385,
+     114.298,
+     1.181
+    ],
+    [
+     5.881,
+     -2.278,
+     -14.187,
+     328.658,
+     1.353
+    ],
+    [
+     2.713,
+     -2.667,
+     -12.116,
+     179.176,
+     1.442
+    ],
+    [
+     -3.472,
+     -1.735,
+     -20.115,
+     178.429,
+     1.091
+    ],
+    [
+     -10.833,
+     -2.33,
+     -12.333,
+     271.711,
+     1.055
+    ],
+    [
+     11.731,
+     -2.59,
+     -9.624,
+     196.439,
+     1.306
+    ],
+    [
+     -2.271,
+     -2.67,
+     -13.117,
+     12.273,
+     0.73
+    ],
+    [
+     4.205,
+     -2.555,
+     -6.209,
+     72.545,
+     1.071
+    ],
+    [
+     -18.566,
+     -3.108,
+     -21.568,
+     248.432,
+     1.174
+    ],
+    [
+     -7.756,
+     -2.555,
+     -4.572,
+     295.468,
+     1.292
+    ],
+    [
+     2.407,
+     -2.504,
+     -8.369,
+     80.162,
+     1.507
+    ],
+    [
+     -3.052,
+     -2.61,
+     5.754,
+     258.454,
+     1.272
+    ],
+    [
+     -7.313,
+     -2.184,
+     -21.392,
+     10.004,
+     1.213
+    ],
+    [
+     -6.555,
+     -2.514,
+     -12.3,
+     147.549,
+     0.736
+    ],
+    [
+     1.966,
+     -2.644,
+     -11.804,
+     73.876,
+     1.97
+    ],
+    [
+     -0.174,
+     -2.638,
+     -9.793,
+     156.003,
+     1.684
+    ],
+    [
+     10.141,
+     -2.615,
+     -6.031,
+     248.891,
+     1.516
+    ],
+    [
+     -14.456,
+     -2.523,
+     -17.414,
+     62.954,
+     1.179
+    ],
+    [
+     -4.188,
+     -2.614,
+     -7.07,
+     77.868,
+     0.753
+    ],
+    [
+     -3.261,
+     -2.502,
+     -10.124,
+     130.184,
+     1.77
+    ],
+    [
+     19.303,
+     -1.812,
+     -14.037,
+     167.951,
+     1.998
+    ],
+    [
+     17.905,
+     -2.724,
+     1.453,
+     190.377,
+     0.978
+    ],
+    [
+     1.462,
+     -1.994,
+     -19.482,
+     213.809,
+     1.252
+    ],
+    [
+     1.098,
+     -2.6,
+     -9.036,
+     189.554,
+     1.661
+    ],
+    [
+     3.875,
+     -2.529,
+     -7.497,
+     163.968,
+     1.744
+    ],
+    [
+     9.587,
+     -2.434,
+     -9.864,
+     69.899,
+     1.0
+    ],
+    [
+     -13.232,
+     -2.68,
+     -5.334,
+     54.803,
+     0.86
+    ],
+    [
+     -17.551,
+     -3.117,
+     -17.457,
+     263.9,
+     0.842
+    ],
+    [
+     11.245,
+     -2.762,
+     -2.274,
+     151.946,
+     1.975
+    ],
+    [
+     -3.133,
+     -2.834,
+     10.572,
+     336.478,
+     1.686
+    ],
+    [
+     -9.543,
+     -2.644,
+     -3.163,
+     195.788,
+     1.357
+    ],
+    [
+     4.121,
+     -2.556,
+     -6.187,
+     243.925,
+     1.728
+    ],
+    [
+     8.924,
+     -2.422,
+     -11.401,
+     198.888,
+     1.906
+    ],
+    [
+     -4.862,
+     -2.861,
+     9.694,
+     268.061,
+     1.132
+    ],
+    [
+     -11.859,
+     -2.665,
+     -5.877,
+     124.509,
+     1.929
+    ],
+    [
+     -19.102,
+     -3.171,
+     -16.326,
+     221.912,
+     1.53
+    ],
+    [
+     -5.228,
+     -2.57,
+     -9.935,
+     170.067,
+     1.351
+    ],
+    [
+     8.873,
+     -1.934,
+     -21.412,
+     2.757,
+     1.839
+    ],
+    [
+     -2.686,
+     -3.052,
+     15.262,
+     56.207,
+     1.957
+    ],
+    [
+     14.369,
+     -2.789,
+     -5.683,
+     229.945,
+     0.778
+    ],
+    [
+     6.903,
+     -2.544,
+     -5.439,
+     34.428,
+     0.863
+    ],
+    [
+     -7.581,
+     -2.459,
+     -10.969,
+     255.41,
+     1.188
+    ]
+   ]
+  },
+  {
+   "object": "coral_c_001",
+   "places": [
+    [
+     -4.42,
+     -2.81,
+     8.508,
+     321.849,
+     0.864
+    ],
+    [
+     -6.857,
+     -2.626,
+     0.777,
+     342.765,
+     1.824
+    ],
+    [
+     -13.923,
+     -2.5,
+     -17.379,
+     295.934,
+     1.191
+    ],
+    [
+     -6.771,
+     -2.356,
+     -17.77,
+     204.539,
+     1.226
+    ],
+    [
+     1.722,
+     -2.621,
+     -12.846,
+     61.152,
+     1.372
+    ],
+    [
+     -13.904,
+     -2.671,
+     -2.381,
+     241.218,
+     1.558
+    ],
+    [
+     -1.571,
+     -2.966,
+     14.998,
+     124.95,
+     1.254
+    ],
+    [
+     16.607,
+     -1.825,
+     -13.61,
+     235.532,
+     1.657
+    ],
+    [
+     -7.222,
+     -2.534,
+     -9.098,
+     236.49,
+     1.813
+    ],
+    [
+     -12.746,
+     -2.704,
+     -0.977,
+     121.184,
+     1.361
+    ],
+    [
+     8.125,
+     -2.455,
+     -9.061,
+     75.197,
+     0.982
+    ],
+    [
+     -11.779,
+     -2.255,
+     -11.497,
+     215.018,
+     0.927
+    ],
+    [
+     13.274,
+     -2.706,
+     -5.142,
+     119.135,
+     1.159
+    ],
+    [
+     -10.91,
+     -2.654,
+     -1.975,
+     102.288,
+     1.869
+    ],
+    [
+     1.462,
+     -0.624,
+     -27.509,
+     192.178,
+     1.241
+    ],
+    [
+     7.408,
+     -2.667,
+     9.487,
+     326.828,
+     1.437
+    ],
+    [
+     3.274,
+     -2.519,
+     -7.786,
+     301.649,
+     1.043
+    ],
+    [
+     11.104,
+     -2.873,
+     12.34,
+     268.149,
+     1.176
+    ],
+    [
+     -9.896,
+     -2.748,
+     -1.099,
+     6.189,
+     0.769
+    ],
+    [
+     3.208,
+     -2.528,
+     -7.64,
+     95.975,
+     1.054
+    ],
+    [
+     -9.363,
+     -2.613,
+     -8.101,
+     93.256,
+     1.377
+    ],
+    [
+     12.255,
+     -2.87,
+     5.33,
+     14.631,
+     1.387
+    ],
+    [
+     -6.191,
+     -2.577,
+     -1.302,
+     305.16,
+     1.156
+    ],
+    [
+     13.147,
+     -1.873,
+     -14.546,
+     275.879,
+     0.719
+    ],
+    [
+     -6.009,
+     -2.618,
+     0.579,
+     191.323,
+     1.618
+    ],
+    [
+     -15.129,
+     -2.558,
+     -6.915,
+     25.1,
+     1.424
+    ],
+    [
+     0.022,
+     -2.632,
+     -10.087,
+     8.368,
+     0.74
+    ],
+    [
+     0.267,
+     -2.626,
+     -10.214,
+     66.996,
+     0.792
+    ],
+    [
+     -22.306,
+     -3.024,
+     -13.22,
+     12.327,
+     1.381
+    ],
+    [
+     5.317,
+     -2.45,
+     -10.424,
+     192.46,
+     0.977
+    ],
+    [
+     4.531,
+     -2.812,
+     13.761,
+     354.298,
+     0.806
+    ],
+    [
+     8.434,
+     -2.696,
+     -1.046,
+     278.583,
+     1.758
+    ],
+    [
+     2.776,
+     -2.549,
+     -10.606,
+     309.897,
+     1.434
+    ],
+    [
+     -10.419,
+     -2.523,
+     -9.66,
+     110.061,
+     0.7
+    ],
+    [
+     -8.67,
+     -2.742,
+     -0.448,
+     83.736,
+     1.666
+    ],
+    [
+     -18.572,
+     -2.368,
+     -2.007,
+     308.817,
+     1.538
+    ],
+    [
+     -7.107,
+     -2.782,
+     8.677,
+     106.242,
+     1.473
+    ],
+    [
+     6.028,
+     -2.498,
+     -7.406,
+     56.885,
+     1.766
+    ],
+    [
+     3.886,
+     -2.495,
+     -10.07,
+     152.491,
+     1.378
+    ],
+    [
+     -11.954,
+     -2.853,
+     1.875,
+     25.271,
+     1.558
+    ],
+    [
+     3.304,
+     -2.72,
+     9.479,
+     330.405,
+     1.525
+    ],
+    [
+     -19.211,
+     -2.623,
+     8.33,
+     45.095,
+     1.67
+    ],
+    [
+     -16.044,
+     -2.568,
+     -5.304,
+     220.865,
+     0.996
+    ],
+    [
+     -25.042,
+     -1.567,
+     -3.186,
+     127.833,
+     1.281
+    ],
+    [
+     3.437,
+     -2.429,
+     -14.469,
+     287.035,
+     1.9
+    ],
+    [
+     -12.335,
+     -2.629,
+     -6.641,
+     173.515,
+     0.789
+    ],
+    [
+     16.197,
+     -2.85,
+     6.205,
+     105.612,
+     1.253
+    ],
+    [
+     5.814,
+     -1.617,
+     -23.148,
+     224.125,
+     0.92
+    ],
+    [
+     -5.194,
+     -2.568,
+     -9.785,
+     303.069,
+     1.184
+    ],
+    [
+     15.025,
+     -2.032,
+     -13.067,
+     350.396,
+     1.874
+    ],
+    [
+     -24.645,
+     -2.777,
+     -8.537,
+     282.242,
+     0.81
+    ],
+    [
+     -4.792,
+     -2.537,
+     -7.947,
+     68.568,
+     1.01
+    ],
+    [
+     -9.379,
+     -2.579,
+     -7.101,
+     180.019,
+     1.823
+    ],
+    [
+     -1.922,
+     -2.528,
+     -9.467,
+     116.137,
+     1.259
+    ],
+    [
+     3.674,
+     -2.483,
+     -9.376,
+     290.915,
+     0.916
+    ],
+    [
+     -3.289,
+     -2.634,
+     -11.221,
+     62.105,
+     1.266
+    ],
+    [
+     -1.323,
+     -2.59,
+     -10.607,
+     307.427,
+     1.733
+    ],
+    [
+     2.672,
+     -2.569,
+     6.03,
+     64.243,
+     1.233
+    ],
+    [
+     7.788,
+     -2.552,
+     -5.603,
+     233.719,
+     1.235
+    ],
+    [
+     17.875,
+     -2.679,
+     1.088,
+     135.23,
+     0.923
+    ],
+    [
+     19.9,
+     -2.455,
+     7.851,
+     171.979,
+     0.758
+    ],
+    [
+     3.328,
+     -2.412,
+     -14.732,
+     223.665,
+     1.784
+    ],
+    [
+     7.49,
+     -2.545,
+     -5.575,
+     130.764,
+     0.733
+    ],
+    [
+     1.495,
+     -2.572,
+     -9.931,
+     180.185,
+     0.774
+    ],
+    [
+     7.567,
+     -2.644,
+     -2.045,
+     223.159,
+     1.705
+    ],
+    [
+     5.587,
+     -2.238,
+     -17.283,
+     226.798,
+     1.182
+    ],
+    [
+     2.002,
+     -1.532,
+     -21.78,
+     124.595,
+     0.831
+    ],
+    [
+     17.078,
+     -2.675,
+     -1.941,
+     272.735,
+     1.639
+    ],
+    [
+     -13.893,
+     -2.592,
+     -18.301,
+     228.688,
+     1.273
+    ],
+    [
+     -13.781,
+     -3.17,
+     10.366,
+     43.642,
+     1.07
+    ],
+    [
+     -2.955,
+     -2.814,
+     10.706,
+     297.165,
+     1.747
+    ],
+    [
+     -13.759,
+     -2.716,
+     0.04,
+     68.36,
+     1.587
+    ],
+    [
+     -3.231,
+     -2.524,
+     -10.348,
+     196.126,
+     1.183
+    ],
+    [
+     -14.756,
+     -2.609,
+     -8.901,
+     173.319,
+     1.22
+    ],
+    [
+     -4.888,
+     -3.01,
+     14.947,
+     127.023,
+     1.832
+    ],
+    [
+     -6.719,
+     -2.465,
+     -5.993,
+     332.415,
+     1.638
+    ],
+    [
+     18.02,
+     -2.162,
+     -10.312,
+     128.831,
+     1.405
+    ],
+    [
+     -6.995,
+     -2.492,
+     -5.074,
+     148.272,
+     0.875
+    ],
+    [
+     3.447,
+     -2.354,
+     -16.582,
+     135.248,
+     0.974
+    ],
+    [
+     2.572,
+     -2.566,
+     -10.737,
+     210.671,
+     1.469
+    ],
+    [
+     6.291,
+     -2.485,
+     2.083,
+     77.568,
+     1.825
+    ],
+    [
+     17.166,
+     -2.124,
+     -10.556,
+     131.474,
+     0.973
+    ],
+    [
+     -2.553,
+     -2.69,
+     -13.157,
+     184.959,
+     0.901
+    ],
+    [
+     19.905,
+     -2.016,
+     -9.177,
+     287.482,
+     1.08
+    ],
+    [
+     1.111,
+     -2.58,
+     -13.378,
+     194.755,
+     0.883
+    ],
+    [
+     4.59,
+     -2.267,
+     -18.038,
+     7.819,
+     1.666
+    ],
+    [
+     13.728,
+     -2.732,
+     -5.256,
+     203.13,
+     0.809
+    ],
+    [
+     12.383,
+     -2.709,
+     3.827,
+     113.471,
+     1.209
+    ],
+    [
+     16.397,
+     -1.756,
+     -18.84,
+     199.893,
+     1.43
+    ],
+    [
+     17.004,
+     -2.91,
+     3.83,
+     75.771,
+     1.281
+    ],
+    [
+     5.534,
+     -0.727,
+     -27.45,
+     357.934,
+     1.221
+    ],
+    [
+     -2.594,
+     -2.499,
+     -10.038,
+     113.53,
+     1.251
+    ],
+    [
+     0.133,
+     -2.527,
+     -12.727,
+     193.896,
+     1.774
+    ],
+    [
+     8.475,
+     -2.469,
+     -9.039,
+     245.213,
+     1.304
+    ],
+    [
+     -17.109,
+     -2.979,
+     -16.535,
+     31.947,
+     1.658
+    ],
+    [
+     -9.985,
+     -2.598,
+     -8.451,
+     288.63,
+     1.747
+    ],
+    [
+     -7.723,
+     -2.526,
+     -5.778,
+     290.665,
+     1.696
+    ],
+    [
+     -7.922,
+     -2.573,
+     -8.532,
+     231.636,
+     1.077
+    ],
+    [
+     -6.92,
+     -2.534,
+     -2.133,
+     308.149,
+     0.778
+    ],
+    [
+     -17.735,
+     -2.806,
+     -8.307,
+     240.424,
+     1.193
+    ],
+    [
+     -6.133,
+     -2.605,
+     1.779,
+     48.745,
+     1.563
+    ],
+    [
+     -14.689,
+     -2.567,
+     -5.195,
+     311.316,
+     1.862
+    ],
+    [
+     -2.628,
+     -1.524,
+     -20.517,
+     277.725,
+     1.19
+    ],
+    [
+     12.1,
+     -2.614,
+     -9.353,
+     28.33,
+     1.313
+    ],
+    [
+     1.33,
+     -0.896,
+     -25.301,
+     69.794,
+     1.813
+    ],
+    [
+     8.008,
+     -2.75,
+     10.075,
+     113.903,
+     0.847
+    ],
+    [
+     -20.164,
+     -2.044,
+     -1.251,
+     357.716,
+     1.426
+    ],
+    [
+     -12.451,
+     -2.618,
+     -6.787,
+     111.084,
+     1.363
+    ],
+    [
+     -6.38,
+     -2.544,
+     -9.242,
+     255.772,
+     1.488
+    ],
+    [
+     -8.942,
+     -2.505,
+     -10.548,
+     326.725,
+     1.505
+    ],
+    [
+     -19.39,
+     -2.037,
+     2.877,
+     305.756,
+     1.147
+    ],
+    [
+     7.044,
+     -2.066,
+     -15.852,
+     214.6,
+     1.888
+    ],
+    [
+     -15.207,
+     -2.651,
+     -17.878,
+     201.486,
+     1.624
+    ],
+    [
+     -18.677,
+     -2.779,
+     -6.305,
+     51.301,
+     1.524
+    ],
+    [
+     -5.735,
+     -0.994,
+     -25.27,
+     182.258,
+     1.238
+    ],
+    [
+     -14.702,
+     -2.603,
+     -9.034,
+     110.987,
+     1.691
+    ],
+    [
+     12.437,
+     -2.7,
+     -1.108,
+     295.209,
+     1.64
+    ],
+    [
+     1.496,
+     -2.602,
+     -11.75,
+     236.649,
+     0.829
+    ],
+    [
+     4.751,
+     -1.628,
+     -21.535,
+     319.079,
+     1.228
+    ],
+    [
+     -6.398,
+     -2.26,
+     -18.945,
+     190.909,
+     1.057
+    ]
+   ]
+  },
+  {
+   "object": "coral_d_001",
+   "places": [
+    [
+     -13.346,
+     -2.839,
+     1.651,
+     207.397,
+     0.936
+    ],
+    [
+     0.374,
+     -2.63,
+     -10.035,
+     345.967,
+     1.258
+    ],
+    [
+     18.889,
+     -1.967,
+     -16.522,
+     341.186,
+     0.567
+    ],
+    [
+     -7.44,
+     -2.519,
+     -16.442,
+     342.207,
+     1.092
+    ],
+    [
+     7.685,
+     -2.394,
+     -10.963,
+     216.931,
+     1.485
+    ],
+    [
+     -20.665,
+     -2.974,
+     -7.99,
+     326.766,
+     0.681
+    ],
+    [
+     0.728,
+     -2.174,
+     -18.612,
+     66.351,
+     1.666
+    ],
+    [
+     -5.835,
+     -2.569,
+     -10.056,
+     207.424,
+     1.265
+    ],
+    [
+     11.537,
+     -2.689,
+     3.611,
+     354.856,
+     0.876
+    ],
+    [
+     -23.011,
+     -1.319,
+     -0.233,
+     141.273,
+     0.948
+    ],
+    [
+     -23.023,
+     -3.128,
+     -16.255,
+     242.656,
+     1.126
+    ],
+    [
+     8.106,
+     -2.546,
+     3.15,
+     299.483,
+     1.298
+    ],
+    [
+     8.838,
+     -3.08,
+     14.286,
+     149.656,
+     1.576
+    ],
+    [
+     -4.621,
+     -2.608,
+     -13.178,
+     169.767,
+     0.903
+    ],
+    [
+     -24.423,
+     -2.788,
+     -8.059,
+     156.95,
+     1.163
+    ],
+    [
+     12.759,
+     -2.552,
+     -9.914,
+     268.24,
+     0.902
+    ],
+    [
+     14.545,
+     -1.655,
+     -21.128,
+     40.659,
+     1.669
+    ],
+    [
+     3.998,
+     -2.558,
+     -6.618,
+     206.314,
+     0.997
+    ],
+    [
+     -14.329,
+     -2.546,
+     -6.399,
+     223.644,
+     1.198
+    ],
+    [
+     9.455,
+     -1.925,
+     -16.581,
+     246.155,
+     1.423
+    ],
+    [
+     -20.408,
+     -3.008,
+     -9.338,
+     138.808,
+     1.517
+    ],
+    [
+     -0.909,
+     -2.612,
+     -9.326,
+     301.068,
+     1.489
+    ],
+    [
+     -5.59,
+     -1.106,
+     -24.738,
+     286.789,
+     1.763
+    ],
+    [
+     -13.938,
+     -3.163,
+     10.258,
+     200.227,
+     0.912
+    ],
+    [
+     14.434,
+     -2.926,
+     8.239,
+     111.735,
+     1.565
+    ],
+    [
+     5.567,
+     -2.459,
+     -8.688,
+     229.928,
+     1.094
+    ],
+    [
+     7.752,
+     -2.613,
+     -3.807,
+     180.83,
+     1.002
+    ],
+    [
+     -20.443,
+     -2.082,
+     3.298,
+     307.389,
+     1.107
+    ],
+    [
+     -1.747,
+     -2.547,
+     -9.715,
+     275.171,
+     1.668
+    ],
+    [
+     -0.202,
+     -2.51,
+     -17.158,
+     343.022,
+     0.556
+    ],
+    [
+     -14.197,
+     -3.2,
+     11.698,
+     304.359,
+     0.69
+    ],
+    [
+     -15.325,
+     -2.629,
+     -4.67,
+     317.68,
+     1.197
+    ],
+    [
+     4.732,
+     -2.635,
+     8.491,
+     89.179,
+     1.284
+    ],
+    [
+     -8.769,
+     -2.324,
+     -21.408,
+     20.277,
+     0.67
+    ],
+    [
+     5.856,
+     -2.111,
+     -16.167,
+     95.092,
+     1.469
+    ],
+    [
+     -9.024,
+     -2.59,
+     -19.436,
+     231.232,
+     0.629
+    ],
+    [
+     10.913,
+     -2.049,
+     -13.826,
+     78.659,
+     1.67
+    ],
+    [
+     8.424,
+     -2.571,
+     -5.787,
+     160.323,
+     1.436
+    ],
+    [
+     0.937,
+     -2.712,
+     14.426,
+     172.901,
+     1.468
+    ],
+    [
+     -21.3,
+     -2.023,
+     -2.064,
+     119.506,
+     1.036
+    ],
+    [
+     11.744,
+     -2.014,
+     -20.719,
+     243.589,
+     0.884
+    ],
+    [
+     -8.675,
+     -2.672,
+     -1.837,
+     173.236,
+     1.662
+    ],
+    [
+     12.491,
+     -1.7,
+     -21.729,
+     35.063,
+     0.666
+    ],
+    [
+     6.266,
+     -2.506,
+     1.013,
+     184.76,
+     0.795
+    ],
+    [
+     19.65,
+     -1.916,
+     -11.685,
+     151.184,
+     1.555
+    ],
+    [
+     -5.252,
+     -2.587,
+     -15.443,
+     129.119,
+     1.347
+    ],
+    [
+     -3.83,
+     -2.61,
+     -7.44,
+     294.656,
+     1.509
+    ],
+    [
+     6.194,
+     -2.721,
+     -3.939,
+     43.753,
+     1.095
+    ],
+    [
+     -2.333,
+     -2.572,
+     -10.722,
+     171.545,
+     0.998
+    ],
+    [
+     8.837,
+     -2.586,
+     -6.072,
+     277.553,
+     0.821
+    ],
+    [
+     7.196,
+     -2.442,
+     -9.097,
+     260.896,
+     0.724
+    ],
+    [
+     -24.916,
+     -1.682,
+     -3.515,
+     182.483,
+     1.658
+    ],
+    [
+     7.256,
+     -2.637,
+     7.956,
+     124.667,
+     1.077
+    ],
+    [
+     -0.58,
+     -1.034,
+     -23.126,
+     6.466,
+     0.744
+    ],
+    [
+     22.937,
+     -1.981,
+     3.845,
+     110.599,
+     0.98
+    ],
+    [
+     -5.978,
+     -2.552,
+     -9.092,
+     282.039,
+     0.974
+    ],
+    [
+     -8.13,
+     -2.631,
+     -2.008,
+     305.809,
+     1.189
+    ],
+    [
+     0.728,
+     -2.582,
+     -13.586,
+     275.139,
+     1.622
+    ],
+    [
+     -14.439,
+     -2.554,
+     -16.19,
+     262.085,
+     1.001
+    ],
+    [
+     -13.555,
+     -2.749,
+     -20.087,
+     269.399,
+     1.153
+    ],
+    [
+     4.126,
+     -0.957,
+     -27.155,
+     67.624,
+     1.076
+    ],
+    [
+     -5.773,
+     -2.556,
+     -8.685,
+     31.778,
+     1.393
+    ],
+    [
+     -20.161,
+     -1.935,
+     -0.798,
+     290.907,
+     0.983
+    ],
+    [
+     -7.956,
+     -2.641,
+     -1.582,
+     215.353,
+     0.68
+    ],
+    [
+     5.668,
+     -2.709,
+     10.446,
+     98.836,
+     1.396
+    ],
+    [
+     18.086,
+     -1.916,
+     -15.706,
+     314.284,
+     1.591
+    ],
+    [
+     3.655,
+     -2.562,
+     -5.931,
+     276.093,
+     1.224
+    ],
+    [
+     5.267,
+     -1.277,
+     -24.997,
+     96.108,
+     1.468
+    ],
+    [
+     16.22,
+     -2.684,
+     -4.874,
+     63.263,
+     0.84
+    ],
+    [
+     -11.954,
+     -2.972,
+     4.671,
+     106.685,
+     1.239
+    ],
+    [
+     -13.33,
+     -2.954,
+     2.916,
+     110.709,
+     0.722
+    ],
+    [
+     -6.391,
+     -2.231,
+     -19.394,
+     190.513,
+     0.884
+    ],
+    [
+     -14.714,
+     -2.721,
+     -1.783,
+     168.935,
+     0.597
+    ],
+    [
+     0.376,
+     -2.536,
+     -12.796,
+     359.086,
+     0.766
+    ],
+    [
+     -9.1,
+     -2.806,
+     2.172,
+     3.669,
+     0.898
+    ],
+    [
+     -10.047,
+     -2.873,
+     2.951,
+     162.123,
+     1.546
+    ],
+    [
+     -12.196,
+     -2.76,
+     1.02,
+     253.168,
+     1.079
+    ],
+    [
+     10.325,
+     -2.653,
+     3.713,
+     301.819,
+     1.011
+    ],
+    [
+     1.896,
+     -1.368,
+     -22.726,
+     259.234,
+     1.013
+    ],
+    [
+     6.777,
+     -2.49,
+     2.452,
+     57.626,
+     1.32
+    ],
+    [
+     -10.765,
+     -2.905,
+     3.172,
+     241.827,
+     1.683
+    ],
+    [
+     -14.813,
+     -2.686,
+     -1.07,
+     157.742,
+     1.202
+    ],
+    [
+     -25.93,
+     -1.151,
+     -2.214,
+     346.997,
+     0.955
+    ],
+    [
+     12.309,
+     -2.816,
+     -4.244,
+     210.184,
+     0.825
+    ],
+    [
+     19.296,
+     -2.117,
+     -9.227,
+     171.467,
+     0.787
+    ],
+    [
+     -6.685,
+     -2.12,
+     -21.044,
+     251.697,
+     0.753
+    ],
+    [
+     -1.027,
+     -0.698,
+     -24.107,
+     43.208,
+     1.376
+    ],
+    [
+     -6.84,
+     -2.626,
+     0.611,
+     77.679,
+     0.78
+    ],
+    [
+     -1.421,
+     -2.578,
+     -9.89,
+     37.819,
+     0.56
+    ],
+    [
+     4.396,
+     -2.55,
+     -6.395,
+     222.994,
+     1.59
+    ]
+   ]
+  },
+  {
+   "object": "kelp_a_001",
+   "places": [
+    [
+     32.407,
+     -1.357,
+     -29.01,
+     223.311,
+     1.262
+    ],
+    [
+     31.181,
+     -1.784,
+     -32.818,
+     107.023,
+     1.194
+    ],
+    [
+     28.592,
+     -1.972,
+     -34.375,
+     200.403,
+     0.743
+    ],
+    [
+     -12.524,
+     -2.418,
+     -13.3,
+     197.96,
+     1.056
+    ],
+    [
+     -12.099,
+     -2.531,
+     -27.481,
+     217.281,
+     0.816
+    ],
+    [
+     -7.955,
+     -2.797,
+     3.847,
+     292.412,
+     1.316
+    ],
+    [
+     -2.218,
+     0.302,
+     -30.052,
+     215.902,
+     0.942
+    ],
+    [
+     -4.22,
+     -3.073,
+     19.501,
+     168.504,
+     1.073
+    ],
+    [
+     11.119,
+     -1.594,
+     -23.95,
+     201.305,
+     0.93
+    ],
+    [
+     16.062,
+     -2.664,
+     -3.632,
+     268.214,
+     0.859
+    ],
+    [
+     29.324,
+     -0.832,
+     -27.5,
+     30.46,
+     0.865
+    ],
+    [
+     3.854,
+     -1.181,
+     -24.395,
+     100.779,
+     1.326
+    ],
+    [
+     13.079,
+     -2.575,
+     -9.859,
+     239.56,
+     0.78
+    ],
+    [
+     24.592,
+     -1.128,
+     -16.758,
+     64.58,
+     1.263
+    ],
+    [
+     11.084,
+     1.899,
+     -37.993,
+     271.02,
+     0.795
+    ],
+    [
+     -4.363,
+     -2.628,
+     -16.609,
+     35.767,
+     0.95
+    ],
+    [
+     32.356,
+     -0.451,
+     -25.309,
+     254.282,
+     0.717
+    ],
+    [
+     0.339,
+     -2.184,
+     -18.904,
+     36.166,
+     1.159
+    ],
+    [
+     -15.487,
+     0.5,
+     -40.608,
+     338.065,
+     1.22
+    ],
+    [
+     35.411,
+     -1.979,
+     -14.876,
+     162.406,
+     1.186
+    ],
+    [
+     -13.342,
+     1.897,
+     -44.369,
+     239.98,
+     1.049
+    ],
+    [
+     18.113,
+     -2.618,
+     -2.727,
+     234.78,
+     1.247
+    ],
+    [
+     13.895,
+     -2.891,
+     0.366,
+     197.047,
+     1.34
+    ],
+    [
+     27.161,
+     2.158,
+     26.816,
+     36.598,
+     1.308
+    ],
+    [
+     -24.726,
+     -0.345,
+     18.897,
+     207.77,
+     1.303
+    ],
+    [
+     4.321,
+     -2.458,
+     -14.275,
+     229.34,
+     0.84
+    ],
+    [
+     28.783,
+     -0.011,
+     -20.58,
+     3.53,
+     1.192
+    ],
+    [
+     9.456,
+     -1.838,
+     -22.996,
+     58.963,
+     0.913
+    ],
+    [
+     23.912,
+     -1.431,
+     -34.946,
+     315.429,
+     0.803
+    ],
+    [
+     -33.004,
+     0.286,
+     1.336,
+     293.419,
+     1.176
+    ],
+    [
+     -23.821,
+     -3.085,
+     -16.109,
+     285.935,
+     1.097
+    ],
+    [
+     9.938,
+     -2.468,
+     -10.134,
+     343.106,
+     0.894
+    ],
+    [
+     15.351,
+     -2.814,
+     -5.007,
+     68.376,
+     0.754
+    ],
+    [
+     7.521,
+     -2.104,
+     -14.988,
+     289.732,
+     1.143
+    ],
+    [
+     -19.042,
+     -3.244,
+     -20.91,
+     310.306,
+     1.272
+    ],
+    [
+     1.827,
+     -1.074,
+     -24.574,
+     213.892,
+     1.236
+    ],
+    [
+     -8.74,
+     -2.468,
+     -14.465,
+     85.284,
+     1.185
+    ],
+    [
+     -10.651,
+     -2.572,
+     -9.49,
+     44.275,
+     0.91
+    ],
+    [
+     -14.224,
+     -2.731,
+     -1.318,
+     53.857,
+     0.79
+    ],
+    [
+     -18.267,
+     -2.364,
+     19.904,
+     16.438,
+     1.145
+    ],
+    [
+     -7.6,
+     -2.439,
+     -19.571,
+     104.11,
+     0.804
+    ],
+    [
+     25.061,
+     -1.823,
+     8.594,
+     195.469,
+     1.061
+    ],
+    [
+     -15.581,
+     -3.0,
+     7.427,
+     265.957,
+     1.185
+    ],
+    [
+     -7.594,
+     0.467,
+     -37.58,
+     278.311,
+     0.877
+    ],
+    [
+     40.569,
+     -2.032,
+     6.83,
+     12.783,
+     0.806
+    ],
+    [
+     -14.178,
+     -2.744,
+     -1.75,
+     174.381,
+     0.821
+    ],
+    [
+     33.01,
+     -0.997,
+     -5.734,
+     13.358,
+     1.094
+    ],
+    [
+     -16.464,
+     -2.709,
+     0.354,
+     309.612,
+     0.75
+    ],
+    [
+     17.079,
+     -1.412,
+     -22.042,
+     53.871,
+     1.34
+    ],
+    [
+     20.419,
+     -0.456,
+     23.023,
+     2.006,
+     1.32
+    ],
+    [
+     20.408,
+     -2.277,
+     -1.77,
+     266.224,
+     1.116
+    ],
+    [
+     6.866,
+     -2.711,
+     6.236,
+     142.667,
+     1.039
+    ],
+    [
+     34.012,
+     -1.548,
+     6.419,
+     58.377,
+     0.895
+    ],
+    [
+     11.698,
+     -3.86,
+     25.504,
+     326.73,
+     1.273
+    ],
+    [
+     -5.97,
+     -2.297,
+     -18.716,
+     51.54,
+     0.76
+    ],
+    [
+     30.815,
+     -0.755,
+     0.324,
+     356.283,
+     1.138
+    ],
+    [
+     3.204,
+     -2.765,
+     12.143,
+     82.021,
+     1.346
+    ],
+    [
+     -32.13,
+     -1.164,
+     7.484,
+     161.237,
+     0.835
+    ],
+    [
+     17.363,
+     -2.69,
+     11.573,
+     66.177,
+     0.74
+    ],
+    [
+     12.082,
+     -2.633,
+     -6.9,
+     139.764,
+     1.228
+    ],
+    [
+     39.752,
+     -2.181,
+     13.345,
+     127.192,
+     0.755
+    ],
+    [
+     -24.035,
+     -2.862,
+     -7.379,
+     174.919,
+     1.154
+    ],
+    [
+     25.829,
+     -1.776,
+     -33.362,
+     218.227,
+     1.073
+    ],
+    [
+     12.909,
+     -2.84,
+     4.581,
+     301.101,
+     0.916
+    ],
+    [
+     13.708,
+     2.511,
+     -38.957,
+     292.895,
+     0.985
+    ],
+    [
+     -11.107,
+     -3.313,
+     13.821,
+     57.864,
+     1.281
+    ],
+    [
+     -4.52,
+     -0.384,
+     -33.919,
+     247.02,
+     1.129
+    ],
+    [
+     -15.608,
+     -2.777,
+     -9.436,
+     177.598,
+     0.952
+    ],
+    [
+     -19.584,
+     -2.203,
+     -1.272,
+     273.466,
+     0.858
+    ],
+    [
+     9.761,
+     -4.02,
+     24.69,
+     39.309,
+     0.937
+    ],
+    [
+     28.126,
+     -0.999,
+     -2.9,
+     258.917,
+     0.846
+    ],
+    [
+     -5.165,
+     -1.836,
+     -20.989,
+     143.745,
+     1.011
+    ],
+    [
+     13.607,
+     -1.862,
+     -14.473,
+     79.697,
+     1.234
+    ],
+    [
+     24.78,
+     -1.539,
+     14.788,
+     224.25,
+     0.845
+    ],
+    [
+     -42.314,
+     1.439,
+     -14.117,
+     189.698,
+     0.927
+    ],
+    [
+     42.596,
+     -2.077,
+     -13.43,
+     23.307,
+     1.327
+    ],
+    [
+     7.512,
+     -1.369,
+     -25.459,
+     270.097,
+     0.839
+    ],
+    [
+     -29.242,
+     -1.773,
+     6.975,
+     276.064,
+     1.107
+    ],
+    [
+     37.155,
+     -2.142,
+     -9.708,
+     301.964,
+     1.124
+    ],
+    [
+     20.052,
+     -1.792,
+     -5.523,
+     124.363,
+     0.957
+    ],
+    [
+     29.784,
+     0.171,
+     -20.805,
+     251.013,
+     1.116
+    ],
+    [
+     -41.184,
+     0.249,
+     -6.26,
+     18.782,
+     1.186
+    ],
+    [
+     -9.34,
+     -2.464,
+     -23.624,
+     320.487,
+     0.859
+    ],
+    [
+     -12.738,
+     -3.301,
+     12.001,
+     34.573,
+     1.291
+    ],
+    [
+     4.771,
+     -1.641,
+     -21.788,
+     281.966,
+     0.883
+    ],
+    [
+     26.397,
+     0.957,
+     23.575,
+     32.996,
+     1.056
+    ],
+    [
+     -7.764,
+     -3.295,
+     20.59,
+     14.378,
+     0.911
+    ],
+    [
+     -4.568,
+     -0.29,
+     -34.325,
+     181.748,
+     1.231
+    ],
+    [
+     13.047,
+     -3.198,
+     16.413,
+     110.221,
+     1.196
+    ],
+    [
+     -28.105,
+     -3.112,
+     -22.855,
+     302.205,
+     1.043
+    ],
+    [
+     23.71,
+     -0.919,
+     -17.515,
+     335.122,
+     1.141
+    ],
+    [
+     16.059,
+     -3.035,
+     0.936,
+     101.594,
+     0.765
+    ],
+    [
+     -15.594,
+     -3.075,
+     19.343,
+     122.543,
+     0.856
+    ],
+    [
+     23.959,
+     -1.685,
+     4.682,
+     345.231,
+     1.214
+    ],
+    [
+     -1.677,
+     -2.761,
+     11.642,
+     89.209,
+     0.976
+    ],
+    [
+     -4.122,
+     -2.895,
+     10.58,
+     23.093,
+     1.185
+    ],
+    [
+     -22.34,
+     -1.398,
+     14.886,
+     182.929,
+     0.99
+    ],
+    [
+     2.277,
+     -2.652,
+     7.291,
+     177.332,
+     0.956
+    ],
+    [
+     -3.327,
+     1.322,
+     -40.331,
+     111.194,
+     0.926
+    ],
+    [
+     9.901,
+     -0.066,
+     -30.461,
+     266.204,
+     1.019
+    ],
+    [
+     -13.578,
+     -2.552,
+     -8.479,
+     173.76,
+     1.057
+    ],
+    [
+     18.686,
+     -1.934,
+     -13.816,
+     103.015,
+     0.871
+    ],
+    [
+     3.344,
+     -2.791,
+     13.392,
+     179.215,
+     0.947
+    ],
+    [
+     -22.825,
+     -3.047,
+     -9.038,
+     245.73,
+     0.932
+    ],
+    [
+     23.355,
+     -1.634,
+     -4.606,
+     91.198,
+     1.302
+    ],
+    [
+     -2.234,
+     0.292,
+     -29.137,
+     297.958,
+     1.135
+    ],
+    [
+     10.27,
+     -2.049,
+     -17.151,
+     321.247,
+     0.78
+    ],
+    [
+     -21.236,
+     -2.113,
+     -37.618,
+     2.884,
+     0.705
+    ],
+    [
+     -20.091,
+     -2.993,
+     -8.923,
+     261.638,
+     1.087
+    ],
+    [
+     17.602,
+     -2.871,
+     6.992,
+     231.977,
+     1.227
+    ],
+    [
+     34.642,
+     -1.0,
+     -5.464,
+     32.003,
+     0.718
+    ],
+    [
+     -18.071,
+     -2.875,
+     -8.07,
+     299.47,
+     0.861
+    ],
+    [
+     30.816,
+     -1.707,
+     9.075,
+     17.53,
+     0.842
+    ],
+    [
+     -15.822,
+     -2.731,
+     -7.876,
+     216.475,
+     1.247
+    ],
+    [
+     46.568,
+     -0.994,
+     -2.561,
+     25.678,
+     0.748
+    ],
+    [
+     8.672,
+     -2.807,
+     -0.526,
+     238.882,
+     1.104
+    ],
+    [
+     -3.732,
+     -3.959,
+     33.817,
+     18.078,
+     0.845
+    ],
+    [
+     34.665,
+     0.111,
+     -22.314,
+     250.446,
+     1.325
+    ],
+    [
+     3.166,
+     0.719,
+     -36.832,
+     323.694,
+     1.213
+    ],
+    [
+     -7.411,
+     -2.728,
+     3.063,
+     180.164,
+     1.017
+    ],
+    [
+     33.502,
+     -1.191,
+     16.423,
+     358.381,
+     1.058
+    ],
+    [
+     -0.093,
+     -3.51,
+     25.662,
+     315.437,
+     0.872
+    ],
+    [
+     -18.364,
+     -2.749,
+     -5.646,
+     160.834,
+     0.867
+    ],
+    [
+     29.967,
+     0.092,
+     -19.752,
+     258.786,
+     1.016
+    ],
+    [
+     31.465,
+     -1.783,
+     -31.623,
+     175.892,
+     0.883
+    ],
+    [
+     -6.872,
+     -2.875,
+     9.157,
+     334.014,
+     1.107
+    ],
+    [
+     9.891,
+     -2.43,
+     -11.561,
+     255.225,
+     1.177
+    ],
+    [
+     -14.74,
+     -3.021,
+     3.835,
+     297.648,
+     0.932
+    ],
+    [
+     13.359,
+     -1.877,
+     -16.67,
+     157.408,
+     0.941
+    ],
+    [
+     11.861,
+     -2.655,
+     -7.938,
+     116.403,
+     1.146
+    ],
+    [
+     -13.886,
+     -2.572,
+     -8.665,
+     315.564,
+     0.93
+    ],
+    [
+     -5.983,
+     -2.567,
+     -16.648,
+     162.975,
+     1.143
+    ],
+    [
+     8.459,
+     -3.372,
+     20.704,
+     234.075,
+     0.929
+    ],
+    [
+     -39.638,
+     2.224,
+     14.648,
+     320.926,
+     1.051
+    ],
+    [
+     -12.855,
+     -2.639,
+     -7.026,
+     52.014,
+     1.033
+    ],
+    [
+     19.835,
+     -1.876,
+     -14.466,
+     65.541,
+     1.228
+    ],
+    [
+     -30.375,
+     -1.426,
+     -6.562,
+     86.583,
+     1.325
+    ],
+    [
+     -8.66,
+     -2.782,
+     7.976,
+     52.012,
+     0.805
+    ],
+    [
+     -30.139,
+     0.69,
+     22.987,
+     357.025,
+     0.863
+    ],
+    [
+     -2.09,
+     -1.035,
+     -22.409,
+     252.545,
+     1.037
+    ],
+    [
+     -8.043,
+     0.111,
+     -35.3,
+     58.828,
+     0.842
+    ],
+    [
+     -6.141,
+     -2.623,
+     -14.248,
+     208.277,
+     0.981
+    ],
+    [
+     -15.333,
+     -2.717,
+     -8.208,
+     158.882,
+     1.052
+    ],
+    [
+     -11.758,
+     -0.422,
+     -32.623,
+     346.03,
+     0.916
+    ],
+    [
+     12.771,
+     -4.1,
+     31.875,
+     325.782,
+     0.926
+    ],
+    [
+     28.991,
+     -1.893,
+     13.895,
+     255.907,
+     1.102
+    ],
+    [
+     -37.288,
+     -0.311,
+     -12.046,
+     295.991,
+     1.284
+    ],
+    [
+     -30.685,
+     -3.255,
+     -23.562,
+     122.564,
+     0.826
+    ],
+    [
+     -20.649,
+     -3.072,
+     -11.583,
+     162.986,
+     0.755
+    ],
+    [
+     -6.588,
+     -2.661,
+     2.14,
+     81.785,
+     1.269
+    ],
+    [
+     -15.157,
+     -2.723,
+     -0.77,
+     28.371,
+     0.807
+    ],
+    [
+     3.427,
+     -1.767,
+     -20.777,
+     218.466,
+     1.253
+    ],
+    [
+     17.487,
+     1.411,
+     -39.204,
+     260.005,
+     1.238
+    ],
+    [
+     14.303,
+     2.199,
+     -35.1,
+     354.653,
+     0.806
+    ],
+    [
+     -27.52,
+     -3.98,
+     -31.804,
+     338.914,
+     0.936
+    ],
+    [
+     -2.887,
+     -0.542,
+     -24.665,
+     235.569,
+     0.961
+    ],
+    [
+     -25.807,
+     -3.051,
+     -16.759,
+     359.695,
+     1.078
+    ],
+    [
+     -11.923,
+     -2.748,
+     -19.357,
+     161.353,
+     1.144
+    ],
+    [
+     -24.55,
+     -1.033,
+     -0.732,
+     20.226,
+     1.055
+    ],
+    [
+     10.697,
+     -2.714,
+     -3.658,
+     156.125,
+     1.091
+    ],
+    [
+     -22.836,
+     -1.164,
+     15.225,
+     153.023,
+     0.863
+    ],
+    [
+     5.512,
+     -2.674,
+     5.805,
+     112.199,
+     1.06
+    ],
+    [
+     -18.241,
+     -2.929,
+     13.109,
+     279.334,
+     1.201
+    ],
+    [
+     -9.595,
+     -3.258,
+     21.657,
+     181.349,
+     0.909
+    ],
+    [
+     22.51,
+     -0.961,
+     -36.322,
+     330.033,
+     0.725
+    ],
+    [
+     21.039,
+     -0.132,
+     -28.652,
+     14.716,
+     1.089
+    ],
+    [
+     17.183,
+     -2.932,
+     5.326,
+     116.053,
+     1.006
+    ],
+    [
+     -39.088,
+     1.714,
+     0.001,
+     343.446,
+     0.834
+    ],
+    [
+     26.329,
+     1.538,
+     25.958,
+     48.484,
+     1.176
+    ],
+    [
+     -16.27,
+     -2.43,
+     28.485,
+     65.858,
+     0.96
+    ]
+   ]
+  }
+ ],
+ "title": [
+  "Deep-sea saloon",
+  "\u6df1\u6d77\u6f5c\u8247"
+ ],
+ "fog": {
+  "density": 0.045,
+  "glow": [
+   0.001,
+   0.012,
+   0.0165
+  ],
+  "volumetric": true
+ },
+ "swim": [
+  {
+   "object": "fish_silver_001",
+   "count": 170,
+   "way": "school",
+   "speed": 1.1,
+   "centre": [
+    0,
+    0.8,
+    -11
+   ],
+   "size": [
+    7.5,
+    1.9,
+    4.0
+   ],
+   "scale": [
+    0.8,
+    1.3
+   ]
+  },
+  {
+   "object": "fish_gold_001",
+   "count": 46,
+   "way": "reef",
+   "speed": 0.45,
+   "centre": [
+    0,
+    -0.6,
+    -8.0
+   ],
+   "size": [
+    7.0,
+    1.3,
+    3.0
+   ],
+   "scale": [
+    0.8,
+    1.6
+   ]
+  },
+  {
+   "object": "fish_blue_001",
+   "count": 34,
+   "way": "reef",
+   "speed": 0.55,
+   "centre": [
+    0,
+    0.2,
+    -7.4
+   ],
+   "size": [
+    8.0,
+    1.5,
+    2.6
+   ],
+   "scale": [
+    0.8,
+    1.5
+   ]
+  },
+  {
+   "object": "fish_silver_001",
+   "count": 60,
+   "way": "school",
+   "speed": 0.9,
+   "centre": [
+    9.5,
+    1.0,
+    -2.0
+   ],
+   "size": [
+    2.8,
+    1.4,
+    5.0
+   ],
+   "scale": [
+    0.8,
+    1.2
+   ]
+  },
+  {
+   "object": "fish_gold_001",
+   "count": 22,
+   "way": "reef",
+   "speed": 0.4,
+   "centre": [
+    -8.4,
+    0.3,
+    -1.5
+   ],
+   "size": [
+    2.2,
+    1.6,
+    3.6
+   ],
+   "scale": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "object": "fish_shark_001",
+   "count": 1,
+   "way": "patrol",
+   "speed": 1.3,
+   "centre": [
+    0,
+    1.5,
+    -13
+   ],
+   "size": [
+    14,
+    0.8,
+    5
+   ],
+   "scale": [
+    1,
+    1
+   ]
+  },
+  {
+   "object": "fish_ray_001",
+   "count": 2,
+   "way": "patrol",
+   "speed": 0.8,
+   "centre": [
+    1,
+    0.4,
+    -10
+   ],
+   "size": [
+    10,
+    1.0,
+    3.5
+   ],
+   "scale": [
+    0.9,
+    1.2
+   ]
+  },
+  {
+   "object": "whale_001",
+   "count": 1,
+   "way": "patrol",
+   "speed": 1.6,
+   "centre": [
+    0,
+    5.0,
+    -40
+   ],
+   "size": [
+    52,
+    3,
+    12
+   ],
+   "scale": [
+    1,
+    1
+   ]
+  },
+  {
+   "object": "jelly_001",
+   "count": 11,
+   "way": "drift",
+   "speed": 0.12,
+   "centre": [
+    0,
+    2.1,
+    -11.0
+   ],
+   "size": [
+    13,
+    2.0,
+    5
+   ],
+   "scale": [
+    0.8,
+    1.7
+   ]
+  }
+ ],
+ "nanite": [
+  "seabed_001",
+  "reef_001",
+  "reef_002",
+  "reef_003",
+  "reef_004",
+  "reef_005",
+  "reef_006",
+  "reef_007",
+  "reef_008",
+  "reef_009",
+  "reef_010",
+  "reef_011",
+  "coral_a_001",
+  "coral_b_001",
+  "coral_c_001",
+  "coral_d_001"
+ ],
+ "weather": "bubbles",
+ "views": [
+  {
+   "eye": [
+    0,
+    1.52,
+    1.16
+   ],
+   "target": [
+    0,
+    1.35,
+    -2.0
+   ],
+   "fov": 62
+  },
+  {
+   "eye": [
+    0,
+    1.6,
+    -1.6
+   ],
+   "target": [
+    0,
+    1.2,
+    3
+   ],
+   "fov": 70
+  },
+  {
+   "eye": [
+    -1.5,
+    1.5,
+    1.6
+   ],
+   "target": [
+    4,
+    1.4,
+    -1.2
+   ],
+   "fov": 65
+  },
+  {
+   "eye": [
+    1.6,
+    1.5,
+    1.4
+   ],
+   "target": [
+    -4,
+    1.4,
+    -1.0
+   ],
+   "fov": 65
+  }
+ ]
+}

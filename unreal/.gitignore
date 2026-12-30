@@ -1,0 +1,10 @@
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+Reports/
+Content/
+*.sln
+*.slnx
+.vs/
+Release/

@@ -1,0 +1,15 @@
+[package]
+name = "unreal-bridge"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "nohouse_core"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+poker-core = { path = "../poker-core" }
+session = { path = "../session" }
+mesh = { path = "../mesh" }
+update = { path = "../update" }
+serde_json = "1"

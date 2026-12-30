@@ -1,0 +1,17 @@
+[package]
+name = "godot-bridge"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "nohouse"
+crate-type = ["cdylib"]
+
+[dependencies]
+godot = { version = "=0.5.6", features = ["api-custom"] }
+poker-core = { path = "../poker-core" }
+session = { path = "../session" }
+update = { path = "../update" }
+mesh = { path = "../mesh" }
+serde_json = "1"
+serde = "1"

@@ -1,0 +1,75 @@
+{
+ "materials": {
+  "puppet": {
+   "shader": "puppet",
+   "params": {}
+  },
+  "fur_long": {
+   "shader": "fur",
+   "params": {
+    "Len": 1.0,
+    "Cell": 0.003
+   }
+  },
+  "fur_short": {
+   "shader": "fur",
+   "params": {
+    "Len": 0.35,
+    "Cell": 0.0014
+   }
+  }
+ },
+ "objects": {
+  "crow_body": [
+   "puppet"
+  ],
+  "crow_fore": [
+   "puppet"
+  ],
+  "crow_hand_fist": [
+   "puppet"
+  ],
+  "crow_hand_fist_fur": [
+   "fur_short"
+  ],
+  "crow_hand_hold": [
+   "puppet"
+  ],
+  "crow_hand_hold_fur": [
+   "fur_short"
+  ],
+  "crow_hand_rest": [
+   "puppet"
+  ],
+  "crow_hand_rest_fur": [
+   "fur_short"
+  ],
+  "crow_head": [
+   "puppet"
+  ],
+  "crow_head_fur": [
+   "fur_long"
+  ],
+  "crow_jaw": [
+   "puppet"
+  ],
+  "crow_upper": [
+   "puppet"
+  ]
+ },
+ "colours": true,
+ "nanite": [
+  "crow_body",
+  "crow_fore",
+  "crow_hand_fist",
+  "crow_hand_hold",
+  "crow_hand_rest",
+  "crow_head",
+  "crow_jaw",
+  "crow_upper"
+ ],
+ "lamps": [],
+ "views": [],
+ "exposure": 0,
+ "scatter": []
+}

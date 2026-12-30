@@ -1,0 +1,7 @@
+/target
+/dist
+client/.godot
+client/addons/nohouse/*.so
+client/addons/nohouse/*.dll
+__pycache__
+/nohouse/

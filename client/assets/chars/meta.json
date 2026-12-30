@@ -1,0 +1,151 @@
+{
+ "croc": {
+  "eyes": {
+   "pos": [
+    0.07,
+    0.24,
+    0.07
+   ],
+   "r": 0.034,
+   "iris": "#e0a020",
+   "pupil": "slit",
+   "lid": "#4c6a30",
+   "droop": 0.42,
+   "tilt": 10
+  },
+  "smoke": [
+   0.0955,
+   0.113,
+   0.352
+  ],
+  "jaw": [
+   0,
+   0.085,
+   0.0
+  ],
+  "ears": {},
+  "shoulder": 0.1998,
+  "arm": 1.08
+ },
+ "crow": {
+  "eyes": {
+   "pos": [
+    0.066,
+    0.19,
+    0.086
+   ],
+   "r": 0.032,
+   "iris": "#e8b23a",
+   "pupil": "round",
+   "lid": "#3a3c4e",
+   "droop": 0.34,
+   "tilt": 14
+  },
+  "smoke": null,
+  "jaw": [
+   0,
+   0.125,
+   0.05
+  ],
+  "ears": {},
+  "shoulder": 0.1813,
+  "arm": 0.98
+ },
+ "hare": {
+  "eyes": {
+   "pos": [
+    0.062,
+    0.198,
+    0.086
+   ],
+   "r": 0.0365,
+   "iris": "#5b8f4e",
+   "pupil": "round",
+   "lid": "#a87d54",
+   "droop": 0.22,
+   "tilt": -4,
+   "lash": true
+  },
+  "smoke": null,
+  "jaw": null,
+  "ears": {
+   "ear_l": [
+    0.048,
+    0.262,
+    -0.02
+   ],
+   "ear_r": [
+    -0.048,
+    0.262,
+    -0.02
+   ]
+  },
+  "shoulder": 0.1628,
+  "arm": 0.88
+ },
+ "bear": {
+  "eyes": {
+   "pos": [
+    0.062,
+    0.194,
+    0.083
+   ],
+   "r": 0.0275,
+   "iris": "#7a4a1c",
+   "pupil": "round",
+   "lid": "#5a3a27",
+   "droop": 0.4,
+   "tilt": 8
+  },
+  "smoke": null,
+  "jaw": [
+   0,
+   0.09,
+   0.02
+  ],
+  "ears": {},
+  "shoulder": 0.2405,
+  "arm": 1.32
+ },
+ "toad": {
+  "eyes": {
+   "pos": [
+    0.086,
+    0.242,
+    0.05
+   ],
+   "r": 0.041,
+   "iris": "#d08a1e",
+   "pupil": "wide",
+   "lid": "#6a4a78",
+   "droop": 0.45,
+   "tilt": 2,
+   "lash": true
+  },
+  "smoke": null,
+  "jaw": null,
+  "ears": {},
+  "shoulder": 0.2183,
+  "arm": 1.12
+ },
+ "cat": {
+  "eyes": {
+   "pos": [
+    0.064,
+    0.189,
+    0.079
+   ],
+   "r": 0.0335,
+   "iris": "#c7c63a",
+   "pupil": "slit",
+   "lid": "#666b75",
+   "droop": 0.36,
+   "tilt": 12
+  },
+  "smoke": null,
+  "jaw": null,
+  "ears": {},
+  "shoulder": 0.1739,
+  "arm": 0.95
+ }
+}

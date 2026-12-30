@@ -1,0 +1,557 @@
+{
+ "materials": {
+  "chip": {
+   "tex": null,
+   "tint": [
+    0.42,
+    0.035,
+    0.035
+   ],
+   "rough": 0.42,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0,
+   "shader": "chip",
+   "params": {}
+  },
+  "card_face": {
+   "tex": null,
+   "tint": [
+    0.6,
+    0.58,
+    0.55
+   ],
+   "rough": 0.5,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0,
+   "shader": "card",
+   "params": {}
+  },
+  "card_back": {
+   "tex": null,
+   "tint": [
+    0.4,
+    0.05,
+    0.05
+   ],
+   "rough": 0.5,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0,
+   "shader": "card",
+   "params": {}
+  },
+  "eye": {
+   "tex": null,
+   "tint": [
+    0.7,
+    0.6,
+    0.2
+   ],
+   "rough": 0.05,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0,
+   "shader": "eye",
+   "params": {}
+  },
+  "lid": {
+   "tex": null,
+   "tint": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "rough": 0.6,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0,
+   "shader": "lid",
+   "params": {}
+  },
+  "lash": {
+   "tex": null,
+   "tint": [
+    0.02,
+    0.015,
+    0.02
+   ],
+   "rough": 0.6,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "d_clear": {
+   "tex": null,
+   "tint": [
+    0.42,
+    0.44,
+    0.45
+   ],
+   "rough": 0.04,
+   "metal": null,
+   "glow": null,
+   "glass": 0.93,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "d_beer": {
+   "tex": null,
+   "tint": [
+    0.85,
+    0.42,
+    0.05
+   ],
+   "rough": 0.05,
+   "metal": null,
+   "glow": null,
+   "glass": 0.15,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "d_wine": {
+   "tex": null,
+   "tint": [
+    0.16,
+    0.006,
+    0.02
+   ],
+   "rough": 0.05,
+   "metal": null,
+   "glow": null,
+   "glass": 0.08,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "d_lime": {
+   "tex": null,
+   "tint": [
+    0.55,
+    0.66,
+    0.22
+   ],
+   "rough": 0.05,
+   "metal": null,
+   "glow": null,
+   "glass": 0.25,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "d_rose": {
+   "tex": null,
+   "tint": [
+    0.85,
+    0.12,
+    0.18
+   ],
+   "rough": 0.05,
+   "metal": null,
+   "glow": null,
+   "glass": 0.25,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "d_whiskey": {
+   "tex": null,
+   "tint": [
+    0.7,
+    0.27,
+    0.04
+   ],
+   "rough": 0.05,
+   "metal": null,
+   "glow": null,
+   "glass": 0.25,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "d_foam": {
+   "tex": null,
+   "tint": [
+    0.85,
+    0.8,
+    0.66
+   ],
+   "rough": 0.9,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "d_milk": {
+   "tex": null,
+   "tint": [
+    0.8,
+    0.78,
+    0.72
+   ],
+   "rough": 0.35,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "d_olive": {
+   "tex": null,
+   "tint": [
+    0.22,
+    0.3,
+    0.05
+   ],
+   "rough": 0.25,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "d_cherry": {
+   "tex": null,
+   "tint": [
+    0.45,
+    0.01,
+    0.02
+   ],
+   "rough": 0.2,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "ash_glass": {
+   "tex": null,
+   "tint": [
+    0.05,
+    0.11,
+    0.09
+   ],
+   "rough": 0.08,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "cig_paper": {
+   "tex": null,
+   "tint": [
+    0.8,
+    0.76,
+    0.69
+   ],
+   "rough": 0.9,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "cig_tip": {
+   "tex": null,
+   "tint": [
+    0.62,
+    0.34,
+    0.12
+   ],
+   "rough": 0.85,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "cig_ash": {
+   "tex": null,
+   "tint": [
+    0.3,
+    0.29,
+    0.28
+   ],
+   "rough": 1,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "cig_hot": {
+   "tex": null,
+   "tint": [
+    0.1,
+    0.02,
+    0.01
+   ],
+   "rough": 1,
+   "metal": null,
+   "glow": [
+    3,
+    0.9,
+    0.18
+   ],
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "button_bone": {
+   "tex": null,
+   "tint": [
+    0.62,
+    0.57,
+    0.46
+   ],
+   "rough": 0.3,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "button_ink": {
+   "tex": null,
+   "tint": [
+    0.03,
+    0.02,
+    0.015
+   ],
+   "rough": 0.4,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "deck_edge": {
+   "tex": null,
+   "tint": [
+    0.6,
+    0.57,
+    0.5
+   ],
+   "rough": 0.7,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "puff": {
+   "tex": null,
+   "tint": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "rough": 1,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0,
+   "shader": "smoke",
+   "params": {}
+  },
+  "heart": {
+   "tex": null,
+   "tint": [
+    0.3,
+    0.01,
+    0.02
+   ],
+   "rough": 0.4,
+   "metal": null,
+   "glow": [
+    2.6,
+    0.12,
+    0.25
+   ],
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "hatch": {
+   "tex": "wood",
+   "tint": [
+    0.42,
+    0.36,
+    0.32
+   ],
+   "rough": 1.1,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 0.8333333333333334
+  },
+  "hatch_rim": {
+   "tex": "brass",
+   "tint": [
+    1,
+    1,
+    1
+   ],
+   "rough": 1.0,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.25
+  },
+  "pit": {
+   "tex": null,
+   "tint": [
+    0,
+    0,
+    0
+   ],
+   "rough": 1,
+   "metal": null,
+   "glow": null,
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  },
+  "spark": {
+   "tex": null,
+   "tint": [
+    0,
+    0,
+    0
+   ],
+   "rough": 1,
+   "metal": null,
+   "glow": [
+    30,
+    14,
+    4
+   ],
+   "glass": 0.0,
+   "bump": 1.0,
+   "scale": 1.0
+  }
+ },
+ "lamps": [],
+ "exposure": 0.5,
+ "objects": {
+  "chip_001": [
+   "chip"
+  ],
+  "card_face_001": [
+   "card_face"
+  ],
+  "card_back_001": [
+   "card_back"
+  ],
+  "eye_001": [
+   "eye"
+  ],
+  "lid_001": [
+   "lid"
+  ],
+  "lash_l_001": [
+   "lash"
+  ],
+  "lash_r_001": [
+   "lash"
+  ],
+  "drink_bear_001": [
+   "d_clear",
+   "d_beer",
+   "d_foam"
+  ],
+  "drink_cat_001": [
+   "d_clear",
+   "d_milk"
+  ],
+  "drink_crow_001": [
+   "d_clear",
+   "d_wine"
+  ],
+  "drink_toad_001": [
+   "d_clear",
+   "d_lime",
+   "d_olive"
+  ],
+  "drink_hare_001": [
+   "d_clear",
+   "d_rose",
+   "d_cherry"
+  ],
+  "drink_croc_001": [
+   "d_clear",
+   "d_whiskey"
+  ],
+  "ashtray_001": [
+   "ash_glass",
+   "cig_ash"
+  ],
+  "cig_paper_001": [
+   "cig_paper"
+  ],
+  "cig_ash_001": [
+   "cig_ash"
+  ],
+  "cig_hot_001": [
+   "cig_hot"
+  ],
+  "cig_tip_001": [
+   "cig_tip"
+  ],
+  "button_001": [
+   "button_bone",
+   "button_ink"
+  ],
+  "deck_001": [
+   "deck_edge",
+   "card_back"
+  ],
+  "puff_001": [
+   "puff"
+  ],
+  "spark_001": [
+   "spark"
+  ],
+  "heart_001": [
+   "heart"
+  ],
+  "trap_leaf_001": [
+   "hatch",
+   "hatch_rim"
+  ],
+  "trap_frame_001": [
+   "hatch_rim",
+   "pit"
+  ]
+ },
+ "scatter": [],
+ "views": [
+  {
+   "eye": [
+    0.05,
+    0.35,
+    0.4
+   ],
+   "target": [
+    0,
+    0.03,
+    0
+   ],
+   "fov": 40
+  }
+ ]
+}

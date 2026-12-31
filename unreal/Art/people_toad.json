@@ -26,10 +26,16 @@
   "toad_fore": [
    "puppet"
   ],
+  "toad_hand_cup": [
+   "puppet"
+  ],
   "toad_hand_fist": [
    "puppet"
   ],
   "toad_hand_hold": [
+   "puppet"
+  ],
+  "toad_hand_pinch": [
    "puppet"
   ],
   "toad_hand_rest": [
@@ -46,8 +52,10 @@
  "nanite": [
   "toad_body",
   "toad_fore",
+  "toad_hand_cup",
   "toad_hand_fist",
   "toad_hand_hold",
+  "toad_hand_pinch",
   "toad_hand_rest",
   "toad_head",
   "toad_upper"

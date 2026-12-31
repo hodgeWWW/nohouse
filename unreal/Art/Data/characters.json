@@ -92,7 +92,9 @@
    "ear_r",
    "hand_rest",
    "hand_hold",
-   "hand_fist"
+   "hand_fist",
+   "hand_cup",
+   "hand_pinch"
   ]
  },
  "bear": {
@@ -123,7 +125,9 @@
    "jaw",
    "hand_rest",
    "hand_hold",
-   "hand_fist"
+   "hand_fist",
+   "hand_cup",
+   "hand_pinch"
   ]
  },
  "toad": {
@@ -171,7 +175,9 @@
    "head",
    "hand_rest",
    "hand_hold",
-   "hand_fist"
+   "hand_fist",
+   "hand_cup",
+   "hand_pinch"
   ]
  },
  "foxbar": {

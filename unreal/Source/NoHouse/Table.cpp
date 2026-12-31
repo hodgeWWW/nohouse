@@ -38,7 +38,7 @@ void FCard::Curl(double K)
 {
 	if (K == Curled) return;
 	Curled = K;
-	for (const FNodeRef& N : {Face, Back}) if (UMaterialInstanceDynamic* M = Parts::Paint(N)) M->SetScalarParameterValue(TEXT("Bend"), K * 1.15);
+	for (const FNodeRef& N : {Face, Back}) if (UMaterialInstanceDynamic* M = Parts::Paint(N)) M->SetScalarParameterValue(TEXT("Bend"), K * PeekBend);
 }
 
 TArray<int32> FChips::Change(int64 V)
@@ -96,25 +96,78 @@ TArray<FPlace> FChips::Columns(const TArray<int32>& What, int32 Seed)
 
 void FChips::Pour(const TArray<int32>& More)
 {
+	const double R = 0.0215, T = 0.0056;
 	FRandomStream Dice(Seed + At.Num());
+	auto Tilted = [](const FPlace& P) { return P.B.Y.Y < 0.9999; };
 	for (const int32 K : More)
 	{
-		// Falls somewhere near the middle and comes to lie on whatever is there.
-		const double Far = 0.020 * FMath::Sqrt(double(At.Num() + 1)) * FMath::Sqrt(Dice.FRand()), A = Dice.FRand() * TWO_PI;
-		FVector P(FMath::Cos(A) * FMath::Min(Far, 0.13) * 1.25, 0, FMath::Sin(A) * FMath::Min(Far, 0.13) * 0.85);
-		FVector Slope = FVector::ZeroVector;
-		for (const FPlace& Q : At)
+		// A chip comes to rest where something holds it: flat on the felt, flat on others with its middle over them,
+		// or with one side on the felt and the other on the rim of a single chip. Of a few such spots the lowest wins.
+		const double Wide = FMath::Min(0.0195 * FMath::Sqrt(double(At.Num() + 2)), 0.135);
+		int32 Leaning = 0;
+		for (const FPlace& Q : At) Leaning += Tilted(Q);
+		FPlace Best;
+		double Least = 1e9;
+		for (int32 Try = 0; Try < 30 || (Least > 1e8 && Try < 80); ++Try)
 		{
-			const FVector2D D(P.X - Q.O.X, P.Z - Q.O.Z);
-			const double Gap = D.Size();
-			if (Gap > 0.0405 || Q.O.Y + 0.0056 <= P.Y - 1e-6) continue;
-			P.Y = Q.O.Y + 0.0056;
-			// Half on another one it leans over.
-			Slope = Gap > 0.016 ? FVector(D.X, 0, D.Y) / Gap : FVector::ZeroVector;
+			const double Far = Wide * (1 + FMath::Max(0, Try - 29) * 0.03) * FMath::Sqrt(Dice.FRand()), A = Dice.FRand() * TWO_PI, Spin = Dice.FRand() * 360, Luck = Dice.FRand();
+			FVector P(FMath::Cos(A) * Far * 1.25, 0, FMath::Sin(A) * Far * 0.85);
+			TArray<FVector2D, TInlineAllocator<16>> Held;
+			bool bTilted = false;
+			int32 Under = 0;
+			for (const FPlace& Q : At)
+			{
+				const FVector2D D(Q.O.X - P.X, Q.O.Z - P.Z);
+				if (D.Size() >= 2 * R) continue;
+				++Under;
+				bTilted |= Tilted(Q);
+				if (Q.O.Y + T > P.Y + 1e-5) Held.Reset();
+				P.Y = FMath::Max(P.Y, Q.O.Y + T);
+				if (Q.O.Y + T > P.Y - 1e-5) Held.Add(D);
+			}
+			// Nothing lies on a chip that leans.
+			if (bTilted) continue;
+			FAxes B = FAxes::Turn(0, Spin, 0);
+			if (Under > 0)
+			{
+				// Its middle has to be over one of them, or between some.
+				bool bFlat = false;
+				for (int32 X = 0; X < Held.Num() && !bFlat; ++X)
+				{
+					bFlat = Held[X].Size() < R * (P.Y > T + 1e-5 ? 0.25 : 0.70);
+					for (int32 Z = 0; Z < X && !bFlat; ++Z) bFlat = FVector2D::DotProduct(Held[X].GetSafeNormal(), Held[Z].GetSafeNormal()) < -0.9;
+				}
+				const double Gap = Held[0].Size();
+				if (!bFlat && (Leaning * 7 > At.Num() || Under > 1 || P.Y > T + 1e-5 || Gap < R * 1.15 || Gap > R * 1.85)) continue;
+				if (!bFlat)
+				{
+					// The far side lies on the felt, the rim of the other one is GAP away from there.
+					const FVector Way(Held[0].X / Gap, 0, Held[0].Y / Gap);
+					const double Lean = FMath::Atan(T / Gap);
+					B = FAxes::About(FVector::CrossProduct(Way, FVector(0, 1, 0)).GetSafeNormal(), Lean) * B;
+					P.Y = R * FMath::Sin(Lean);
+				}
+			}
+			const double Cost = P.Y / T * 1.5 + Far / 0.05 + Luck * 1.6;
+			if (Cost >= Least) continue;
+			Least = Cost;
+			Best = {B, P};
 		}
-		const double Lean = Slope.IsZero() ? 0 : FMath::Min(0.17, P.Y / 0.045);
-		const FVector Axis = FVector::CrossProduct(FVector(0, 1, 0), Slope).GetSafeNormal(1e-9, FVector(1, 0, 0));
-		At.Add({FAxes::About(Axis, Lean) * FAxes::Turn(0, Dice.FRand() * 360, 0), P - FVector(0, Lean * 0.010, 0)});
+		if (Least > 1e8)
+		{
+			// No room: squarely on the lowest one that has nothing on it.
+			for (const FPlace& Q : At)
+			{
+				if (Tilted(Q) || Q.O.Y >= Least) continue;
+				bool bFree = true;
+				for (const FPlace& O : At) bFree &= O.O.Y < Q.O.Y + T * 0.2 || FVector2D(O.O.X - Q.O.X, O.O.Z - Q.O.Z).Size() >= 2 * R;
+				for (const FPlace& O : At) if (&O != &Q && Tilted(O)) bFree &= FVector2D(O.O.X - Q.O.X, O.O.Z - Q.O.Z).Size() >= 2 * R;
+				if (!bFree) continue;
+				Least = Q.O.Y;
+				Best = {FAxes::Turn(0, Dice.FRand() * 360, 0), Q.O + FVector(0, T, 0)};
+			}
+		}
+		At.Add(Best);
 		What.Add(K);
 	}
 	Amount = Worth();
@@ -533,21 +586,26 @@ FCo FTable::TurnOver(FCardRef C, double Long, double To, bool bJump)
 
 FPlace FTable::Lay(int32 I, int32 K) const
 {
-	return {Seats[I].Root->At.B * FAxes::About(FVector(0, 1, 0), PI + (K ? -0.10 : 0.09)), Spot(I, 0.034 - K * 0.068, I || !bMe ? 0.54 : 0.52) + FVector(0, 0.0012 * (I || !bMe ? K + 1 : 2 - K), 0)};
+	return {Seats[I].Root->At.B * FAxes::About(FVector(0, 1, 0), PI + (K ? -0.10 : 0.09)), Spot(I, I || !bMe ? 0.018 - K * 0.036 : 0.034 - K * 0.068, I || !bMe ? 0.54 : 0.52) + FVector(0, 0.0012 * (I || !bMe ? K + 1 : 2 - K), 0)};
 }
 
-FPlace FTable::BoardAt(int32 K) const { return FPlace{Mid.B * FAxes::Turn(27, 0, 0), Mid * FVector((K - 2) * 0.139, Y + 0.043, 0.09)}.Scaled(BoardScale); }
+FPlace FTable::BoardAt(int32 K) const
+{
+	// With nobody to read them they lie flat. For a player they are larger and tip up a little.
+	if (!bMe) return FPlace{Mid.B, Mid * FVector((K - 2) * 0.104, Y + 0.0012, 0.05)}.Scaled(1.28);
+	return FPlace{Mid.B * FAxes::Turn(16, 0, 0), Mid * FVector((K - 2) * 0.139, Y + 0.0265, 0.09)}.Scaled(BoardScale);
+}
 
 FPlace FTable::Under(int32 K) const
 {
 	// One card a little to the side of the other, so that both corners show once the edge is up.
-	return {Seats[0].Root->At.B * FAxes::About(FVector(0, 1, 0), PI), Spot(0, K ? -0.0105 : 0.0105, K ? 0.499 : 0.505) + FVector(0, K ? 0.0006 : 0.0020, 0)};
+	return {Seats[0].Root->At.B * FAxes::About(FVector(0, 1, 0), PI), Spot(0, K ? -0.013 : 0.013, K ? 0.499 : 0.505) + FVector(0, K ? 0.0006 : 0.0020, 0)};
 }
 
 void FTable::Peeking(double Dt)
 {
-	// The way it is done at a real table: the cards stay where they are, both hands close over them,
-	// and only the near edge comes up, just far enough for one pair of eyes.
+	// The way it is done at a real table: the cards stay where they are, one hand shields them, the thumb of the other
+	// lifts the near edge just far enough for one pair of eyes, and the head goes down to it.
 	const double Was = Peek;
 	Peek = FMath::FInterpConstantTo(Peek, bPeek && CanPeek() ? 1.0 : 0.0, Dt, bPeek ? 3.2 : 4.2);
 	if (Peek > 0 && Was == 0) Sound.Play(TEXT("card1"), Spot(0, 0, 0.5), -10, 0.8);
@@ -555,7 +613,7 @@ void FTable::Peeking(double Dt)
 	const TSharedPtr<FPuppet> P = People[0];
 	for (int32 S = 0; S < 2; ++S)
 	{
-		if (Close > 0.5) P->Grip(S, EGrip::Rest);
+		if (Peek > 0 || Was > 0) P->Grip(S, Close > 0.4 ? CoverGrip[S] : EGrip::Rest);
 		P->Hand[S] = FMath::Lerp(MyHand[S], CoverAt[S], Close) + FVector(0, FMath::Sin(Close * PI) * 0.03, 0);
 		P->Wrist[S] = FQuat::Slerp(MyWrist[S], Turned(CoverTurn[S]), Close);
 	}
@@ -634,7 +692,7 @@ FCo FTable::PickUp(TArray<FString> Cards)
 		// Between two hands it is dark, so they get a little light of their own.
 		C->Tint(FLinearColor(0.52f, 0.505f, 0.48f), 0.16f);
 		// Far enough to tell the suits apart. The lower one rolls up round the upper one.
-		for (const FNodeRef& N : {C->Face, C->Back}) if (UMaterialInstanceDynamic* M = Parts::Paint(N)) M->SetScalarParameterValue(TEXT("Reach"), K ? 0.0765f : 0.072f);
+		for (const FNodeRef& N : {C->Face, C->Back}) if (UMaterialInstanceDynamic* M = Parts::Paint(N)) M->SetScalarParameterValue(TEXT("Reach"), PeekReach[K]);
 	}
 	bDown = true;
 	co_await Wait(0.15);
@@ -652,8 +710,8 @@ FCo FTable::Glance(int32 I, double Delay)
 	People[I]->Lean = 0.55;
 	for (int32 S = 0; S < 2; ++S)
 	{
-		People[I]->Grip(S, EGrip::Rest);
-		Reach(I, S, CoverAt[S] + FVector(0, 0, 0.02), CoverTurn[S], 0.35);
+		People[I]->Grip(S, CoverGrip[S]);
+		Reach(I, S, CoverAt[S] + FVector(0, 0, 0.037), CoverTurn[S], 0.35);
 	}
 	co_await Wait(0.35);
 	const auto Curl = [Cards](double From, double To) {
@@ -661,9 +719,9 @@ FCo FTable::Glance(int32 I, double Delay)
 	};
 	if (TurnOf[I] == Mine)
 	{
-		co_await FScript::Until(Curl(0, 0.42));
+		co_await FScript::Until(Curl(0, 0.55));
 		for (double Left = Long; Left > 0 && TurnOf[I] == Mine; Left -= 0.1) co_await Wait(0.1);
-		Curl(0.42, 0);
+		Curl(0.55, 0);
 	}
 	if (TurnOf[I] != Mine) co_return;
 	Until[I] = 0;
@@ -675,7 +733,7 @@ void FTable::LetGo(int32 I)
 	++TurnOf[I];
 	Until[I] = 0;
 	if (I == 0 && bMe) bDown = false;
-	People[I]->Grip(0, EGrip::Rest);
+	for (int32 S = 0; S < 2; ++S) People[I]->Grip(S, EGrip::Rest);
 }
 
 FCo FTable::Reveal(int32 I, TArray<FString> Cards)

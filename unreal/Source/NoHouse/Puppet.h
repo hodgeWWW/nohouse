@@ -5,7 +5,8 @@
 
 class FJsonObject;
 
-enum class EGrip : uint8 { Rest, Hold, Fist };
+/** Cup and Pinch are for one's own cards: the hand that shields them and the one that lifts their edge. */
+enum class EGrip : uint8 { Rest, Hold, Fist, Cup, Pinch, Count };
 
 /** Smoke from one point: soft cards that rise, grow and thin out. */
 class FSmoke
@@ -55,7 +56,7 @@ public:
 	void Tick(double Dt);
 
 private:
-	struct FArm { double S = 1; FVector Shoulder; FNodeRef Upper, Fore, Hand, Pose[3]; };
+	struct FArm { double S = 1; FVector Shoulder; FNodeRef Upper, Fore, Hand, Pose[int32(EGrip::Count)]; };
 	struct FEar { FNodeRef Node; FVector Rest, Now; };
 
 	FNodeRef Part(FNode& To, const FString& Name);

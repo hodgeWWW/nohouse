@@ -26,6 +26,12 @@
   "bear_fore": [
    "puppet"
   ],
+  "bear_hand_cup": [
+   "puppet"
+  ],
+  "bear_hand_cup_fur": [
+   "fur_short"
+  ],
   "bear_hand_fist": [
    "puppet"
   ],
@@ -36,6 +42,12 @@
    "puppet"
   ],
   "bear_hand_hold_fur": [
+   "fur_short"
+  ],
+  "bear_hand_pinch": [
+   "puppet"
+  ],
+  "bear_hand_pinch_fur": [
    "fur_short"
   ],
   "bear_hand_rest": [
@@ -64,8 +76,10 @@
  "nanite": [
   "bear_body",
   "bear_fore",
+  "bear_hand_cup",
   "bear_hand_fist",
   "bear_hand_hold",
+  "bear_hand_pinch",
   "bear_hand_rest",
   "bear_head",
   "bear_jaw",

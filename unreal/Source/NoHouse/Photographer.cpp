@@ -88,7 +88,18 @@ FPhotographer::FPhotographer(FFront& InFront, const FString& InFolder) : Front(I
 		Front.Game->Hud.Wheel(1, false);
 		Front.Game->Hud.Wheel(1, true);
 	}});
-	Shots.Add({TEXT("menu_title"), 4, [this] { Front.Game.Reset(); Front.Title(); }});
+	// A big pot from close by: every chip has to lie on something.
+	Shots.Add({TEXT("pot"), 2, [this] {
+		if (!Front.Game) return;
+		Front.Game->Table->Pot.Set(1868);
+		const FVector At = Front.Game->Table->PotAt();
+		FStageView W;
+		W.Eye = ToUnreal(At + FVector(0.32, 0.30, 0.42));
+		W.Look = (ToUnreal(At) - W.Eye).Rotation();
+		W.Fov = 40;
+		Front.Fixed = W;
+	}});
+	Shots.Add({TEXT("menu_title"), 4, [this] { Front.Fixed.Reset(); Front.Bring(); Front.Title(); }});
 	Shots.Add({TEXT("menu_setup"), 2, [this] { Front.Setup(); }});
 	Shots.Add({TEXT("menu_settings"), 2, [this] { Front.Settings([] {}); }});
 	Shots.Add({TEXT("menu_friends"), 2, [this] { Front.Friends(); }});

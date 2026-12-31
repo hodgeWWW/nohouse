@@ -26,10 +26,16 @@
   "croc_fore": [
    "puppet"
   ],
+  "croc_hand_cup": [
+   "puppet"
+  ],
   "croc_hand_fist": [
    "puppet"
   ],
   "croc_hand_hold": [
+   "puppet"
+  ],
+  "croc_hand_pinch": [
    "puppet"
   ],
   "croc_hand_rest": [
@@ -49,8 +55,10 @@
  "nanite": [
   "croc_body",
   "croc_fore",
+  "croc_hand_cup",
   "croc_hand_fist",
   "croc_hand_hold",
+  "croc_hand_pinch",
   "croc_hand_rest",
   "croc_head",
   "croc_jaw",

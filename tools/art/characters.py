@@ -35,6 +35,10 @@ def noise(p, f, seed=0):
     return a + .5 * np.sin(q[:, 0] * 1.7 + q[:, 1] * 2.3) * np.sin(q[:, 1] * 1.3 - q[:, 2] * 2.1) * np.sin(q[:, 2] * 1.9 + q[:, 0] * 1.1)
 
 
+# Open, around the deck, closed; and for one's own cards: the hand that shields them and the one that lifts the edge.
+HANDS = ('hand_rest', 'hand_hold', 'hand_fist', 'hand_cup', 'hand_pinch')
+
+
 def near(p, pts, fold=True):
     q = np.stack([np.abs(p[:, 0]) if fold else p[:, 0], p[:, 1], p[:, 2]], 1)
     return chain(pts, [0] * len(pts))(q)
@@ -201,7 +205,7 @@ def hare():
     body = dict(wear=wear.suit, jacket='#7d1626', cloth=VELVET, shirt='#f0e2c8', bow='#17131a', lapel='#17131a', satin=True, w=.88, d=.92, nr=.082, vee=.84,
                 waistcoat='#17131a', button=wear.GOLD, hand=F, handmat=FUR, pads='#b8776a', nail='#c9a58c', fw=.90, arm=.88, trousers='#17131a')
     eyes = dict(pos=[.062, .198, .086], r=.0365, iris='#5b8f4e', pupil='round', lid='#a87d54', droop=.22, tilt=-4, lash=True)
-    return dict(head=s, extra=ears, body=body, eyes=eyes, coat=.95, trim=lambda p: smooth(.002, .014, line([(0, .142), (0, .112), (.022, .101), (.046, .106), (.056, .118)])(p) + 9 * (p[:, 2] < .05)), furry=('head', 'ear_l', 'ear_r', *('hand_rest', 'hand_hold', 'hand_fist')))
+    return dict(head=s, extra=ears, body=body, eyes=eyes, coat=.95, trim=lambda p: smooth(.002, .014, line([(0, .142), (0, .112), (.022, .101), (.046, .106), (.056, .118)])(p) + 9 * (p[:, 2] < .05)), furry=('head', 'ear_l', 'ear_r', *HANDS))
 
 
 def bear():
@@ -241,7 +245,7 @@ def bear():
     body = dict(wear=wear.suit, jacket='#4a2c1b', cloth=LEATHER, shirt='#6f7466', shirtcloth=RIB, w=1.30, d=1.22, belly=.045, nr=.146, roll='#6f7466', lapel='#3f2516', vee=.90, collar=False, gap=.078,
                 buttons=2, hand=F, handmat=FUR, pads='#3a2620', fw=1.28, finger=1.0, claw='#2a201a', arm=1.32, trousers='#2a2d36', full=1.25, reach=.026, sreach=.022)
     eyes = dict(pos=[.062, .194, .083], r=.0275, iris='#7a4a1c', pupil='round', lid='#5a3a27', droop=.40, tilt=8)
-    return dict(head=s, jaw=(j, [0, .09, .02]), body=body, eyes=eyes, coat=1.5, nose=(0, .150, .165), trim=lambda p: smooth(.002, .018, near(p, [(0, .132, .172), (0, .106, .170), (.030, .094, .160), (.058, .100, .128)])), furry=('head', 'jaw', *('hand_rest', 'hand_hold', 'hand_fist')))
+    return dict(head=s, jaw=(j, [0, .09, .02]), body=body, eyes=eyes, coat=1.5, nose=(0, .150, .165), trim=lambda p: smooth(.002, .018, near(p, [(0, .132, .172), (0, .106, .170), (.030, .094, .160), (.058, .100, .128)])), furry=('head', 'jaw', *HANDS))
 
 
 def toad():
@@ -322,7 +326,7 @@ def cat():
     body = dict(wear=wear.waistcoat, jacket='#cfc8b6', shirt='#cfc8b6', waistcoat='#22252d', bow='#8c1d22', w=.94, nr=.090, chain=True, cloth=CLOTH, garter='#22252d',
                 end='shirt', hand=F, handmat=FUR, pads='#8a5a58', claw='#d8d0c4', clawlong=.006, fw=.96, arm=.95, trousers='#22252d')
     eyes = dict(pos=[.064, .189, .079], r=.0335, iris='#c7c63a', pupil='slit', lid='#666b75', droop=.36, tilt=12)
-    return dict(head=s, body=body, eyes=eyes, coat=1.35, nose=(0, .136, .124), trim=lambda p: smooth(.002, .016, line([(0, .130), (0, .108), (.020, .097), (.040, .100), (.052, .110)])(p) + 9 * (p[:, 2] < .05)), furry=('head', *('hand_rest', 'hand_hold', 'hand_fist')))
+    return dict(head=s, body=body, eyes=eyes, coat=1.35, nose=(0, .136, .124), trim=lambda p: smooth(.002, .016, line([(0, .130), (0, .108), (.020, .097), (.040, .100), (.052, .110)])(p) + 9 * (p[:, 2] < .05)), furry=('head', *HANDS))
 
 
 def nordic(s, body):
@@ -413,12 +417,17 @@ def fox(where):
             for k in range(6):
                 t = -.9 + k * .38
                 s.add(ell((sg * .0235 * np.cos(t), .270 + .0215 * np.sin(t), .1115), (.0070, .0032, .0032), rot(0, 0, sg * np.degrees(t) + 90)), GOLD, 0, .25, METAL)
-        for sx in (1, -1):
-            s.add(squash(cap((sx * .088, .270, -.030), (sx * .122, .385, -.044), .036, .004), (0, .28, -.02), (1, 1, .55)), F, .003, .9, FUR)
-            s.cut(squash(cap((sx * .091, .285, -.008), (sx * .118, .360, -.022), .023, .003), (0, .28, 0), (1, 1, .6)), '#d8b8a0', .006)
-        s.paint(lambda p: smooth(.322, .340, p[:, 1] + .010 * noise(p, 30, 4)) * (np.abs(p[:, 0]) > .08) * (np.abs(p[:, 2] + .035) < .035), D)
+        # Made to measure: the crown has an opening for each ear, bound with dark cord.
+        whole = [squash(cap((sx * .086, .268, -.028), (sx * .128, .408, -.046), .058, .006), (0, .28, -.02), (1, 1, .50)) for sx in (1, -1)]
+        ears = [lambda p, e=e: np.maximum(e(p), .304 - p[:, 1]) for e in whole]
+        for sx, ear, e in zip((1, -1), ears, whole):
+            s.add(lambda p, e=e: np.maximum(np.hypot(e(p) - .0035, top(p) - .001) - .0042, .285 - p[:, 1]), '#15161c', .001, .7, RIB)
+            s.add(ear, F, .001, .9, FUR)
+            inner = squash(cap((sx * .090, .280, .000), (sx * .124, .386, -.020), .041, .004), (0, .28, 0), (1, 1, .55))
+            s.cut(lambda p, inner=inner: np.maximum.reduce([inner(p), .0082 - top(p), .305 - p[:, 1]]), '#d8b8a0', .004)
+        s.paint(lambda p: smooth(.356, .378, p[:, 1] + .010 * noise(p, 30, 4)) * (np.minimum(ears[0](p), ears[1](p)) < .003), D)
     eyes = dict(pos=[.059, .190, .078], r=.0300, iris='#c98a1c', pupil='slit', lid='#a34c1c', droop=.24, tilt=14)
-    return dict(head=s, jaw=(j, [0, .105, .035]), body=body, eyes=eyes, coat=1.2, nose=(0, .133, .198), trim=trim, furry=('head', 'jaw', 'hand_rest', 'hand_hold', 'hand_fist'))
+    return dict(head=s, jaw=(j, [0, .105, .035]), body=body, eyes=eyes, coat=1.2, nose=(0, .133, .198), trim=trim, furry=('head', 'jaw', *HANDS))
 
 
 ALL = dict(croc=croc, crow=crow, hare=hare, bear=bear, toad=toad, cat=cat, foxbar=lambda: fox('bar'), foxlake=lambda: fox('lake'), foxship=lambda: fox('ship'), foxsub=lambda: fox('sub'))
@@ -507,9 +516,11 @@ if __name__ == '__main__':
     for n in names:
         c = ALL[n]()
         o = c['body']
+        # The dealer has no cards to look at.
+        hands = HANDS[:3] if n.startswith('fox') else HANDS
         info[n] = dict(eyes=c['eyes'], smoke=c.get('smoke'), jaw=c['jaw'][1] if 'jaw' in c else None, ears={k: v[1] for k, v in c.get('extra', {}).items()}, shoulder=round(bones(o), 4), arm=o.get('arm', 1.0),
-                       furry=[p for p in ('head', 'jaw', 'ear_l', 'ear_r', 'hand_rest', 'hand_hold', 'hand_fist') if p in c.get('furry', ())])
-        parts = ['body', 'head'] + ['jaw'] * ('jaw' in c) + list(c.get('extra', {})) + ['upper', 'fore', 'hand_rest', 'hand_hold', 'hand_fist']
+                       furry=[p for p in ('head', 'jaw', 'ear_l', 'ear_r', *hands) if p in c.get('furry', ())])
+        parts = ['body', 'head'] + ['jaw'] * ('jaw' in c) + list(c.get('extra', {})) + ['upper', 'fore', *hands]
         parts += [p + '_fur' for p in info[n]['furry']]
         jobs += [(n, p, out, q) for p in parts if not only or any(p.startswith(k) for k in only)]
     with Pool(4) as p:

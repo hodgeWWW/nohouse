@@ -26,10 +26,16 @@
   "crow_fore": [
    "puppet"
   ],
+  "crow_hand_cup": [
+   "puppet"
+  ],
   "crow_hand_fist": [
    "puppet"
   ],
   "crow_hand_hold": [
+   "puppet"
+  ],
+  "crow_hand_pinch": [
    "puppet"
   ],
   "crow_hand_rest": [
@@ -52,8 +58,10 @@
  "nanite": [
   "crow_body",
   "crow_fore",
+  "crow_hand_cup",
   "crow_hand_fist",
   "crow_hand_hold",
+  "crow_hand_pinch",
   "crow_hand_rest",
   "crow_head",
   "crow_jaw",

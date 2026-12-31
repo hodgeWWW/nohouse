@@ -198,8 +198,10 @@ FPuppet::FPuppet(FNode& To, const FString& InKind, bool bOnlyArms) : Kind(InKind
 		A.Upper = Part(*Body, TEXT("upper"));
 		A.Fore = Part(*Body, TEXT("fore"));
 		A.Hand = Body->Add();
-		const TCHAR* Poses[3] = {TEXT("hand_rest"), TEXT("hand_hold"), TEXT("hand_fist")};
-		for (int32 K = 0; K < 3; ++K)
+		const TCHAR* Poses[] = {TEXT("hand_rest"), TEXT("hand_hold"), TEXT("hand_fist"), TEXT("hand_cup"), TEXT("hand_pinch")};
+		static_assert(UE_ARRAY_COUNT(Poses) == int32(EGrip::Count));
+		// The dealer never has cards to look at.
+		for (int32 K = 0; K < (Kind.StartsWith(TEXT("fox")) ? 3 : int32(EGrip::Count)); ++K)
 		{
 			A.Pose[K] = Part(*A.Hand, Poses[K]);
 			A.Pose[K]->At.B = FAxes().Scaled(FVector(A.S, 1, 1));
@@ -243,7 +245,7 @@ void FPuppet::Eyes(const FJsonObject& E)
 
 void FPuppet::Grip(int32 Side, EGrip Pose)
 {
-	for (int32 K = 0; K < 3; ++K) Arms[Side].Pose[K]->bShow = K == int32(Pose);
+	for (int32 K = 0; K < int32(EGrip::Count); ++K) if (Arms[Side].Pose[K]) Arms[Side].Pose[K]->bShow = K == int32(Pose);
 }
 
 void FPuppet::Tick(double Dt)

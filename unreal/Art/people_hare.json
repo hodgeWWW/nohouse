@@ -38,6 +38,12 @@
   "hare_fore": [
    "puppet"
   ],
+  "hare_hand_cup": [
+   "puppet"
+  ],
+  "hare_hand_cup_fur": [
+   "fur_short"
+  ],
   "hare_hand_fist": [
    "puppet"
   ],
@@ -48,6 +54,12 @@
    "puppet"
   ],
   "hare_hand_hold_fur": [
+   "fur_short"
+  ],
+  "hare_hand_pinch": [
+   "puppet"
+  ],
+  "hare_hand_pinch_fur": [
    "fur_short"
   ],
   "hare_hand_rest": [
@@ -72,8 +84,10 @@
   "hare_ear_l",
   "hare_ear_r",
   "hare_fore",
+  "hare_hand_cup",
   "hare_hand_fist",
   "hare_hand_hold",
+  "hare_hand_pinch",
   "hare_hand_rest",
   "hare_head",
   "hare_upper"

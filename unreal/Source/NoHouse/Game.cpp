@@ -635,10 +635,10 @@ void FGame::Tick(double Dt, double Aspect)
 		const double A = Facing.X, B = Down + Facing.Y;
 		const FVector Turned = FVector(0, 1.483, -0.140) + FAxes::Turn(-FMath::RadiansToDegrees(B), FMath::RadiansToDegrees(A), 0) * FVector(0, 0.112, 0.100) + FVector(FMath::Sin(A) * 0.035, 0, 0);
 		const FVector Breath(FMath::Sin(Time * 0.53) * 0.0022, FMath::Sin(Time * 1.2) * 0.0026, FMath::Sin(Time * 0.41 + 1) * 0.0020);
-		Eye.At = Chair * FMath::Lerp(Turned + Breath + FVector(0, -0.015, 0.05) * Drama, FVector(0, 1.30, 0.14), K) - FVector(0, Table->Fall, 0);
-		Eye.Pitch = FMath::Lerp(Down + Facing.Y, FMath::DegreesToRadians(-56.0) + Facing.Y * 0.06, K);
+		Eye.At = Chair * FMath::Lerp(Turned + Breath + FVector(0, -0.015, 0.05) * Drama, FVector(0, 1.16, 0.10), K) - FVector(0, Table->Fall, 0);
+		Eye.Pitch = FMath::Lerp(Down + Facing.Y, FMath::DegreesToRadians(-42.5) + Facing.Y * 0.06, K);
 		Eye.Yaw = Ahead + Facing.X * (1 - K * 0.94);
-		Eye.Fov = FMath::Lerp(Eye.Fov, 25.0, K);
+		Eye.Fov = FMath::Lerp(Eye.Fov, 23.0, K);
 	}
 	{
 		const double J = Jolt * Jolt, Q = 1 - 0.8 * Table->Peek;
@@ -649,7 +649,7 @@ void FGame::Tick(double Dt, double Aspect)
 		const FVector Way = Eye.Axes() * FVector(0, 0, -1);
 		const double Felt = Way.Y < -0.05 ? (0.80 - Eye.At.Y) / Way.Y : 9;
 		Eye.Focus = FMath::Lerp(Eye.Focus, FMath::Clamp(Felt, 0.3, 2.3), 1 - FMath::Exp(-Dt * 6));
-		Eye.Stop = FMath::Lerp(FMath::Lerp(7.0, 4.0, Drama), 5.6, Table->Peek);
+		Eye.Stop = FMath::Lerp(FMath::Lerp(7.0, 4.0, Drama), 8.0, Table->Peek);
 	}
 	Table->Eye = Eye.At;
 	Table->Tick(Dt);
